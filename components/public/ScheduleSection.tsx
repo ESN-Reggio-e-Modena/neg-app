@@ -63,15 +63,15 @@ export default function ScheduleSection() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [sports, setSports] = useState<Sport[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
-  const [activeDay, setActiveDay] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [activeSport, setActiveSport] = useState<string>('all');
 
   useEffect(() => {
-    if (!editionId) { setMatches([]); setSports([]); setSections([]); return; }
+    if (!editionId) return;
     const unsubM = subscribeMatches(editionId, setMatches);
     const unsubSp = subscribeSports(editionId, setSports);
     const unsubSec = subscribeSections(editionId, setSections);
-    return () => { unsubM(); unsubSp(); unsubSec(); };
+    return () => { unsubM(); unsubSp(); unsubSec(); setMatches([]); setSports([]); setSections([]); };
   }, [editionId]);
 
   const sportMap = useMemo(() => new Map(sports.map((s) => [s.id, s])), [sports]);
@@ -109,11 +109,8 @@ export default function ScheduleSection() {
       }));
   }, [matches, sportMap]);
 
-  useEffect(() => {
-    if (scheduleByDay.length > 0 && !activeDay) {
-      setActiveDay(scheduleByDay[0].date);
-    }
-  }, [scheduleByDay, activeDay]);
+  // First day is active by default until the user picks another — derived, no effect.
+  const activeDay = selectedDay ?? scheduleByDay[0]?.date ?? null;
 
   const activeDaySports = useMemo(() => {
     const day = scheduleByDay.find((d) => d.date === activeDay);
@@ -143,7 +140,7 @@ export default function ScheduleSection() {
   }, [visibleEvents]);
 
   const handleDayChange = (date: string) => {
-    setActiveDay(date);
+    setSelectedDay(date);
     setActiveSport('all');
   };
 

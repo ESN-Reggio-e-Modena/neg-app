@@ -29,11 +29,11 @@ export default function AdminDashboard() {
   const [matches, setMatches] = useState<Match[]>([]);
 
   useEffect(() => {
-    if (!editionId) { setSports([]); setSections([]); setMatches([]); return; }
+    if (!editionId) return;
     const unsubSp = subscribeSports(editionId, setSports);
     const unsubSec = subscribeSections(editionId, setSections);
     const unsubM = subscribeMatches(editionId, setMatches);
-    return () => { unsubSp(); unsubSec(); unsubM(); };
+    return () => { unsubSp(); unsubSec(); unsubM(); setSports([]); setSections([]); setMatches([]); };
   }, [editionId]);
 
   const activeSports = sports.filter((s) => s.active).length;

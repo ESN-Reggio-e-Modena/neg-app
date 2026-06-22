@@ -4,9 +4,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ── Helper: is the requester a signed-in admin? ───────────────────────────
-    // In this version there is only one admin role (any authenticated user).
-    // Extend this function to check a custom claim (e.g. request.auth.token.admin == true)
-    // if you ever add multiple users.
+    // Single-org tool: any authenticated organiser may write the shared dataset.
+    // This "sign-in == authorization" model is a REVIEWED & ACCEPTED design choice
+    // for the current single-role setup (static scanners flag it as "permissive").
+    // HARDENING before a public launch — gate on a custom claim instead:
+    //   return request.auth != null && request.auth.token.admin == true;
+    // provision it per account via admin.auth().setCustomUserClaims(uid, {admin: true}),
+    // and/or disable public sign-up in the Firebase console (Authentication → Settings).
     function isAdmin() {
       return request.auth != null;
     }

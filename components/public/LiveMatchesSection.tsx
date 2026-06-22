@@ -33,11 +33,11 @@ export default function LiveMatchesSection() {
   const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
-    if (!editionId) { setMatches([]); setSports([]); setSections([]); return; }
+    if (!editionId) return;
     const u1 = subscribeMatches(editionId, setMatches);
     const u2 = subscribeSports(editionId, setSports);
     const u3 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); u3(); };
+    return () => { u1(); u2(); u3(); setMatches([]); setSports([]); setSections([]); };
   }, [editionId]);
 
   const sportMap = useMemo(() => new Map(sports.map((s) => [s.id, s])), [sports]);

@@ -31,9 +31,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [user, loading, pathname, router]);
 
-  useEffect(() => {
+  // Close the mobile drawer on navigation — adjust during render (keyed on pathname)
+  // rather than a useEffect, so the compiler can optimize.
+  const [drawerPath, setDrawerPath] = useState(pathname);
+  if (pathname !== drawerPath) {
+    setDrawerPath(pathname);
     setDrawerOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!drawerOpen) return;

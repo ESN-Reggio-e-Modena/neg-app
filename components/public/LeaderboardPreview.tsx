@@ -13,10 +13,10 @@ export default function LeaderboardPreview() {
   const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
-    if (!editionId) { setStandings(null); setSections([]); return; }
+    if (!editionId) return;
     const u1 = subscribeStandings(editionId, setStandings);
     const u2 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); };
+    return () => { u1(); u2(); setStandings(null); setSections([]); };
   }, [editionId]);
 
   const sectionMap = new Map(sections.map((s) => [s.id, s]));

@@ -18,14 +18,14 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setError('');
     setLoading(true);
+    // ponytail: try/catch then cleanup (no `finally` — React Compiler can't lower a finalizer)
     try {
       await signIn(email, password);
       router.replace('/admin');
     } catch {
       setError('Invalid email or password.');
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }
 
   return (

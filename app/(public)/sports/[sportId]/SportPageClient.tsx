@@ -656,11 +656,11 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
   const [tab, setTab] = useState<Tab>('overview');
 
   useEffect(() => {
-    if (!editionId) { setMatches([]); setSports([]); setSections([]); return; }
+    if (!editionId) return;
     const u1 = subscribeMatches(editionId, setMatches);
     const u2 = subscribeSports(editionId, setSports);
     const u3 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); u3(); };
+    return () => { u1(); u2(); u3(); setMatches([]); setSports([]); setSections([]); };
   }, [editionId]);
 
   const sectionMap   = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);

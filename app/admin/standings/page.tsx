@@ -31,15 +31,15 @@ export default function AdminStandingsPage() {
   const [recomputeMsg, setRecomputeMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!editionId) {
-      setStandings(null); setSections([]); setSports([]); setMatches([]);
-      return;
-    }
+    if (!editionId) return;
     const unsubSt = subscribeStandings(editionId, setStandings);
     const unsubSec = subscribeSections(editionId, setSections);
     const unsubSp = subscribeSports(editionId, setSports);
     const unsubM = subscribeMatches(editionId, setMatches);
-    return () => { unsubSt(); unsubSec(); unsubSp(); unsubM(); };
+    return () => {
+      unsubSt(); unsubSec(); unsubSp(); unsubM();
+      setStandings(null); setSections([]); setSports([]); setMatches([]);
+    };
   }, [editionId]);
 
   async function handleRecompute() {
@@ -52,9 +52,8 @@ export default function AdminStandingsPage() {
       setTimeout(() => setRecomputeMsg(null), 3000);
     } catch (e) {
       setRecomputeMsg(e instanceof Error ? e.message : 'Recompute failed.');
-    } finally {
-      setRecomputing(false);
     }
+    setRecomputing(false);
   }
 
   if (editionLoading) {

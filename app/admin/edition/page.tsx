@@ -36,6 +36,16 @@ function toJsonString(val: unknown[] | undefined): string {
   return val && val.length > 0 ? JSON.stringify(val, null, 2) : EMPTY_ARRAY_JSON;
 }
 
+// Returns the parsed array, or null if the text isn't valid JSON / isn't an array.
+function parseJsonArray(json: string): unknown[] | null {
+  try {
+    const v = JSON.parse(json);
+    return Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function EditionPage() {
   const [editions, setEditions] = useState<Edition[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -73,28 +83,22 @@ export default function EditionPage() {
     setJsonError(null);
   }
 
-  // Auto-select an edition on first load: prefer current, otherwise newest.
-  useEffect(() => {
-    if (selectedId || !ready || editions.length === 0) return;
-    const target = editions.find((e) => e.id === currentId) ?? editions[0];
-    setSelectedId(target.id);
-    setForm(toFormState(target));
-    loadJsonFields(target);
-    setDirty(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, editions, currentId, selectedId]);
+  // The edition the form should reflect: the explicit selection, or — on first
+  // load, before anything is selected — the current edition, else the newest.
+  const targetEdition =
+    (selectedId ? editions.find((e) => e.id === selectedId) : undefined) ??
+    (!selectedId && ready ? (editions.find((e) => e.id === currentId) ?? editions[0]) : undefined);
 
-  // Keep the form in sync when the selected edition changes externally
-  // (e.g. another tab writes to it) AND the user hasn't started editing.
-  useEffect(() => {
-    if (!selectedId || dirty) return;
-    const match = editions.find((e) => e.id === selectedId);
-    if (match) {
-      setForm(toFormState(match));
-      loadJsonFields(match);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editions, selectedId, dirty]);
+  // Load the form from that edition whenever it changes externally (another tab
+  // writes, or first load) AND the user isn't mid-edit. Adjust during render
+  // rather than a useEffect, so the compiler can optimize.
+  const [loadedFrom, setLoadedFrom] = useState<Edition | null>(null);
+  if (targetEdition && !dirty && targetEdition !== loadedFrom) {
+    setLoadedFrom(targetEdition);
+    if (selectedId !== targetEdition.id) setSelectedId(targetEdition.id);
+    setForm(toFormState(targetEdition));
+    loadJsonFields(targetEdition);
+  }
 
   function handleChange<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -133,42 +137,22 @@ export default function EditionPage() {
     setJsonError(null);
 
     // Parse and validate JSON array fields before touching Firestore.
-    let parsedVenues: Edition['venues'];
-    let parsedOrganizers: Edition['organizers'];
-    let parsedPartners: Edition['partners'];
-    try {
-      const v = JSON.parse(venuesJson);
-      if (!Array.isArray(v)) throw new Error('not an array');
-      parsedVenues = v as Edition['venues'];
-    } catch {
-      setJsonError('Venues: invalid JSON or not an array.');
-      return;
-    }
-    try {
-      const o = JSON.parse(organizersJson);
-      if (!Array.isArray(o)) throw new Error('not an array');
-      parsedOrganizers = o as Edition['organizers'];
-    } catch {
-      setJsonError('Organizers: invalid JSON or not an array.');
-      return;
-    }
-    try {
-      const p = JSON.parse(partnersJson);
-      if (!Array.isArray(p)) throw new Error('not an array');
-      parsedPartners = p as Edition['partners'];
-    } catch {
-      setJsonError('Partners: invalid JSON or not an array.');
-      return;
-    }
+    // ponytail: no `throw` inside try/catch — React Compiler can't lower it. Parse, then array-check after.
+    const parsedVenues = parseJsonArray(venuesJson);
+    if (!parsedVenues) { setJsonError('Venues: invalid JSON or not an array.'); return; }
+    const parsedOrganizers = parseJsonArray(organizersJson);
+    if (!parsedOrganizers) { setJsonError('Organizers: invalid JSON or not an array.'); return; }
+    const parsedPartners = parseJsonArray(partnersJson);
+    if (!parsedPartners) { setJsonError('Partners: invalid JSON or not an array.'); return; }
 
     const payload: FormState = {
       ...form,
       ...(tagline.trim() ? { tagline: tagline.trim() } : {}),
       ...(rulesUrl.trim() ? { rulesUrl: rulesUrl.trim() } : {}),
       ...(rulesLabel.trim() ? { rulesLabel: rulesLabel.trim() } : {}),
-      venues: parsedVenues,
-      organizers: parsedOrganizers,
-      partners: parsedPartners,
+      venues: parsedVenues as Edition['venues'],
+      organizers: parsedOrganizers as Edition['organizers'],
+      partners: parsedPartners as Edition['partners'],
     };
 
     setSaving(true);
@@ -181,9 +165,8 @@ export default function EditionPage() {
       setTimeout(() => setJustSaved(false), 2500);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Save failed.');
-    } finally {
-      setSaving(false);
     }
+    setSaving(false);
   }
 
   async function handleDelete() {

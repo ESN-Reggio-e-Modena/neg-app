@@ -23,11 +23,11 @@ export default function OverallPage() {
   const [, tick] = useState(0);
 
   useEffect(() => {
-    if (!editionId) { setStandings(null); setSections([]); setSports([]); return; }
+    if (!editionId) return;
     const u1 = subscribeStandings(editionId, setStandings);
     const u2 = subscribeSections(editionId, setSections);
     const u3 = subscribeSports(editionId, setSports);
-    return () => { u1(); u2(); u3(); };
+    return () => { u1(); u2(); u3(); setStandings(null); setSections([]); setSports([]); };
   }, [editionId]);
 
   const pointsTable = edition?.pointsTable ?? DEFAULT_POINTS_TABLE;

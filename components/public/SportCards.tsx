@@ -15,11 +15,11 @@ export default function SportCards() {
   const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
-    if (!editionId) { setSports([]); setMatches([]); setSections([]); return; }
+    if (!editionId) return;
     const u1 = subscribeSports(editionId, setSports);
     const u2 = subscribeMatches(editionId, setMatches);
     const u3 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); u3(); };
+    return () => { u1(); u2(); u3(); setSports([]); setMatches([]); setSections([]); };
   }, [editionId]);
 
   const activeSports = sports.filter((s) => s.active);
