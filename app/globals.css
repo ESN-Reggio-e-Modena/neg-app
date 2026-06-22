@@ -77,35 +77,35 @@
 /* ─── IEG Design Tokens ──────────────────────────────────────────────────── */
 :root {
   /* Primary duo */
-  --ieg-ink:     #2E3192;  /* ESN Dark Blue — primary brand + "ink" colour */
-  --ieg-indigo:  #2E3192;  /* alias kept for admin compat */
-  --ieg-blue:    #00AEEF;  /* ESN Cyan — highlights / accents */
-  --ieg-pink:    #EC008C;  /* Athletics Magenta */
-  --ieg-paper:   #FFFFFF;
-  --ieg-soft:    #F0F0F0;  /* Light Gray — page backgrounds, soft surfaces */
-  --ieg-line:    rgba(46,49,146,.15);  /* Blue-tinted divider */
-  --ieg-mute:    #545454;  /* Dark Gray — body text / secondary */
+  --neg-ink:     #2E3192;  /* ESN Dark Blue — primary brand + "ink" colour */
+  --neg-indigo:  #2E3192;  /* alias kept for admin compat */
+  --neg-blue:    #00AEEF;  /* ESN Cyan — highlights / accents */
+  --neg-pink:    #EC008C;  /* Athletics Magenta */
+  --neg-paper:   #FFFFFF;
+  --neg-soft:    #F0F0F0;  /* Light Gray — page backgrounds, soft surfaces */
+  --neg-line:    rgba(46,49,146,.15);  /* Blue-tinted divider */
+  --neg-mute:    #545454;  /* Dark Gray — body text / secondary */
 
   /* Sport accent colours */
-  --ieg-green:   #8DC63F;  /* Futsal */
-  --ieg-orange:  #F47920;  /* Basketball */
+  --neg-green:   #8DC63F;  /* Futsal */
+  --neg-orange:  #F47920;  /* Basketball */
 
   /* Blue tint scale (for illustrations) */
-  --ieg-blue-900: #1D2069;
-  --ieg-blue-700: #2E3192;
-  --ieg-blue-500: #4D62C8;
-  --ieg-blue-300: #8AA4E4;
-  --ieg-blue-100: #C8D4F4;
+  --neg-blue-900: #1D2069;
+  --neg-blue-700: #2E3192;
+  --neg-blue-500: #4D62C8;
+  --neg-blue-300: #8AA4E4;
+  --neg-blue-100: #C8D4F4;
 
   /* Legacy aliases — kept so /app/admin keeps rendering */
-  --ieg-cyan:    var(--ieg-blue);
-  --ieg-magenta: var(--ieg-pink);
-  --ieg-white:   var(--ieg-paper);
-  --ieg-off:     var(--ieg-soft);
-  --ieg-dark:    var(--ieg-ink);
-  --ieg-grey:    var(--ieg-mute);
-  --ieg-border:  var(--ieg-line);
-  --ieg-card:    var(--ieg-paper);
+  --neg-cyan:    var(--neg-blue);
+  --neg-magenta: var(--neg-pink);
+  --neg-white:   var(--neg-paper);
+  --neg-off:     var(--neg-soft);
+  --neg-dark:    var(--neg-ink);
+  --neg-grey:    var(--neg-mute);
+  --neg-border:  var(--neg-line);
+  --neg-card:    var(--neg-paper);
 
   /* Typography */
   --font-heading: "Kelson Sans", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
@@ -136,8 +136,8 @@ html[data-scroll-behavior="smooth"] {
 
 body {
   font-family: var(--font-body);
-  background: var(--ieg-paper);
-  color: var(--ieg-mute);
+  background: var(--neg-paper);
+  color: var(--neg-mute);
   margin: 0;
   min-height: 100vh;
   font-size: 16px;
@@ -150,13 +150,13 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.05;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: var(--ieg-ink);
+  color: var(--neg-ink);
   margin: 0;
 }
 
 ::selection {
-  background: var(--ieg-blue);
-  color: var(--ieg-paper);
+  background: var(--neg-blue);
+  color: var(--neg-paper);
 }
 
 /* ─── Utility: eyebrow label ─────────────────────────────────────────────── */
@@ -166,10 +166,10 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--ieg-blue);
+  color: var(--neg-blue);
   line-height: 1;
 }
-.eyebrow--mute { color: var(--ieg-mute); }
+.eyebrow--mute { color: var(--neg-mute); }
 
 /* ─── Utility: numeric mono ──────────────────────────────────────────────── */
 .mono {
@@ -182,7 +182,7 @@ h1, h2, h3, h4, h5, h6 {
 .hairline {
   border: none;
   height: 1px;
-  background: var(--ieg-line);
+  background: var(--neg-line);
   margin: 0;
 }
 
@@ -223,8 +223,8 @@ h1, h2, h3, h4, h5, h6 {
 .flag--xl { width: 36px; height: 27px; }
 
 .flag-empty {
-  background: var(--ieg-soft);
-  border: 1px dashed var(--ieg-line);
+  background: var(--neg-soft);
+  border: 1px dashed var(--neg-line);
   box-shadow: none;
 }
 
@@ -238,18 +238,18 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--ieg-pink);
+  color: var(--neg-pink);
   padding: 4px 9px;
-  border: 1.5px solid var(--ieg-pink);
+  border: 1.5px solid var(--neg-pink);
   border-radius: var(--radius-sm);
-  background: var(--ieg-paper);
+  background: var(--neg-paper);
 }
 .badge-live::before {
   content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ieg-pink);
+  background: var(--neg-pink);
   animation: pulse-dot 1.4s ease-in-out infinite;
 }
 
@@ -261,9 +261,9 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--ieg-ink);
+  color: var(--neg-ink);
   padding: 4px 9px;
-  border: 1.5px solid var(--ieg-line);
+  border: 1.5px solid var(--neg-line);
   border-radius: var(--radius-sm);
 }
 
@@ -275,9 +275,9 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--ieg-mute);
+  color: var(--neg-mute);
   padding: 4px 9px;
-  border: 1.5px solid var(--ieg-line);
+  border: 1.5px solid var(--neg-line);
   border-radius: var(--radius-sm);
 }
 
@@ -292,8 +292,8 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--ieg-paper);
-  color: var(--ieg-ink);
+  background: var(--neg-paper);
+  color: var(--neg-ink);
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 14px;
@@ -301,20 +301,20 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.08em;
   padding: 12px 22px;
   border-radius: var(--radius-md);
-  border: 2px solid var(--ieg-ink);
+  border: 2px solid var(--neg-ink);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
   text-decoration: none;
 }
-.btn-primary:hover { background: var(--ieg-ink); color: var(--ieg-paper); }
+.btn-primary:hover { background: var(--neg-ink); color: var(--neg-paper); }
 
 .btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--ieg-pink);
-  color: var(--ieg-paper);
+  background: var(--neg-pink);
+  color: var(--neg-paper);
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 14px;
@@ -335,7 +335,7 @@ h1, h2, h3, h4, h5, h6 {
   justify-content: center;
   gap: 8px;
   background: transparent;
-  color: var(--ieg-ink);
+  color: var(--neg-ink);
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 14px;
@@ -343,33 +343,33 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.08em;
   padding: 12px 22px;
   border-radius: var(--radius-md);
-  border: 2px solid var(--ieg-ink);
+  border: 2px solid var(--neg-ink);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
   text-decoration: none;
 }
 .btn-ghost:hover {
-  background: var(--ieg-ink);
-  color: var(--ieg-paper);
+  background: var(--neg-ink);
+  color: var(--neg-paper);
 }
 
 /* ─── Form controls (admin) ──────────────────────────────────────────────── */
 .form-field { display: flex; flex-direction: column; gap: 6px; }
-.form-label { font-size: 0.85rem; font-weight: 600; color: var(--ieg-ink); }
+.form-label { font-size: 0.85rem; font-weight: 600; color: var(--neg-ink); }
 .form-input, .form-select, .form-textarea {
   width: 100%;
   padding: 10px 14px;
-  border: 1.5px solid var(--ieg-line);
+  border: 1.5px solid var(--neg-line);
   border-radius: var(--radius-md);
   font-size: 0.95rem;
   font-family: var(--font-body);
-  color: var(--ieg-ink);
-  background: var(--ieg-paper);
+  color: var(--neg-ink);
+  background: var(--neg-paper);
   transition: border-color 0.2s, box-shadow 0.2s;
   outline: none;
 }
 .form-input:focus, .form-select:focus, .form-textarea:focus {
-  border-color: var(--ieg-blue);
+  border-color: var(--neg-blue);
   box-shadow: 0 0 0 3px rgba(0,174,239,0.14);
 }
 .form-select { cursor: pointer; }
@@ -377,20 +377,20 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Cards (used by admin) ──────────────────────────────────────────────── */
 .card {
-  background: var(--ieg-paper);
-  border: 1.5px solid var(--ieg-line);
+  background: var(--neg-paper);
+  border: 1.5px solid var(--neg-line);
   border-radius: var(--radius-lg);
   padding: 24px;
 }
 
 .card-hover { transition: border-color 0.2s; }
-.card-hover:hover { border-color: var(--ieg-ink); }
+.card-hover:hover { border-color: var(--neg-ink); }
 
 /* ─── Table ──────────────────────────────────────────────────────────────── */
 .table-wrapper {
   overflow-x: auto;
-  border-top: 1px solid var(--ieg-line);
-  border-bottom: 1px solid var(--ieg-line);
+  border-top: 1px solid var(--neg-line);
+  border-bottom: 1px solid var(--neg-line);
 }
 
 table {
@@ -406,20 +406,20 @@ th {
   font-family: var(--font-heading);
   font-size: 11px;
   font-weight: 700;
-  color: var(--ieg-mute);
+  color: var(--neg-mute);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   white-space: nowrap;
-  border-bottom: 1px solid var(--ieg-line);
+  border-bottom: 1px solid var(--neg-line);
 }
 
 td {
   padding: 18px 16px;
   font-size: 0.95rem;
-  border-top: 1px solid var(--ieg-line);
+  border-top: 1px solid var(--neg-line);
 }
 
-tbody tr:hover { background: var(--ieg-soft); }
+tbody tr:hover { background: var(--neg-soft); }
 
 /* ─── Modal ──────────────────────────────────────────────────────────────── */
 .modal-overlay {
@@ -435,7 +435,7 @@ tbody tr:hover { background: var(--ieg-soft); }
   animation: fade-in 0.15s ease;
 }
 .modal {
-  background: var(--ieg-paper);
+  background: var(--neg-paper);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   max-width: 560px;
@@ -460,7 +460,7 @@ a {
   text-decoration: none;
 }
 a:focus-visible {
-  outline: 2px solid var(--ieg-blue);
+  outline: 2px solid var(--neg-blue);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -468,8 +468,8 @@ a:focus-visible {
 /* ─── Scrollbar ──────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--ieg-line); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--ieg-mute); }
+::-webkit-scrollbar-thumb { background: var(--neg-line); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--neg-mute); }
 
 /* ─── Responsive section padding ─────────────────────────────────────────── */
 .home-section { padding: 120px 32px; }
@@ -487,12 +487,12 @@ html, body { overflow-x: hidden; }
 .admin-shell {
   display: flex;
   min-height: 100vh;
-  background: var(--ieg-off);
+  background: var(--neg-off);
 }
 
 .admin-sidebar {
   width: 240px;
-  background: var(--ieg-dark);
+  background: var(--neg-dark);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -519,15 +519,15 @@ html, body { overflow-x: hidden; }
 }
 
 .admin-topbar {
-  background: var(--ieg-white);
-  border-bottom: 1px solid var(--ieg-border);
+  background: var(--neg-white);
+  border-bottom: 1px solid var(--neg-border);
   padding: 0 32px;
   height: 56px;
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 0.82rem;
-  color: var(--ieg-grey);
+  color: var(--neg-grey);
 }
 
 .admin-mobile-menu-btn {
@@ -535,9 +535,9 @@ html, body { overflow-x: hidden; }
   width: 34px;
   height: 34px;
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--ieg-line);
-  background: var(--ieg-paper);
-  color: var(--ieg-ink);
+  border: 1.5px solid var(--neg-line);
+  background: var(--neg-paper);
+  color: var(--neg-ink);
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -602,9 +602,9 @@ html, body { overflow-x: hidden; }
 }
 
 .admin-mobile-card {
-  border: 1.5px solid var(--ieg-line);
+  border: 1.5px solid var(--neg-line);
   border-radius: var(--radius-md);
-  background: var(--ieg-paper);
+  background: var(--neg-paper);
   padding: 14px;
 }
 
@@ -616,7 +616,7 @@ html, body { overflow-x: hidden; }
   width: 48px;
   text-align: center;
   padding: 4px 8px;
-  border: 1.5px solid var(--ieg-border);
+  border: 1.5px solid var(--neg-border);
   border-radius: var(--radius-sm);
   font-weight: 700;
   font-size: 1rem;
@@ -682,8 +682,8 @@ html, body { overflow-x: hidden; }
   }
 
   .table-wrapper {
-    border-left: 1px solid var(--ieg-line);
-    border-right: 1px solid var(--ieg-line);
+    border-left: 1px solid var(--neg-line);
+    border-right: 1px solid var(--neg-line);
     border-radius: var(--radius-sm);
   }
 

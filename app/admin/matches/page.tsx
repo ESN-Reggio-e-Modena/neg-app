@@ -20,9 +20,9 @@ import {
 } from '@/components/public/_time';
 
 const STATUS_ICON: Record<MatchStatus, React.ReactNode> = {
-  live:     <Radio size={14} color="var(--ieg-magenta)" />,
-  finished: <CheckCircle size={14} color="var(--ieg-green)" />,
-  upcoming: <Clock size={14} color="var(--ieg-cyan)" />,
+  live:     <Radio size={14} color="var(--neg-magenta)" />,
+  finished: <CheckCircle size={14} color="var(--neg-green)" />,
+  upcoming: <Clock size={14} color="var(--neg-cyan)" />,
 };
 
 // Controlled stage vocabulary. Legacy data outside this list is preserved
@@ -82,7 +82,7 @@ function SetEditor({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
       {sets.map((s, i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: compact ? 3 : 4 }}>
-          <span style={{ fontSize: '0.7rem', color: 'var(--ieg-grey)', width: 14, textAlign: 'right' }}>{i + 1}.</span>
+          <span style={{ fontSize: '0.7rem', color: 'var(--neg-grey)', width: 14, textAlign: 'right' }}>{i + 1}.</span>
           <input
             type="number"
             min={0}
@@ -90,17 +90,17 @@ function SetEditor({
             onChange={(e) => updateSet(i, 'scoreA', Number(e.target.value))}
             className="score-input"
             autoFocus={i === 0}
-            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--ieg-blue)', fontSize: '0.85rem' }}
+            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)', fontSize: '0.85rem' }}
             onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}
           />
-          <span style={{ fontWeight: 700, color: 'var(--ieg-ink)', fontSize: '0.8rem' }}>–</span>
+          <span style={{ fontWeight: 700, color: 'var(--neg-ink)', fontSize: '0.8rem' }}>–</span>
           <input
             type="number"
             min={0}
             value={s.scoreB}
             onChange={(e) => updateSet(i, 'scoreB', Number(e.target.value))}
             className="score-input"
-            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--ieg-blue)', fontSize: '0.85rem' }}
+            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)', fontSize: '0.85rem' }}
             onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}
           />
           <button
@@ -110,7 +110,7 @@ function SetEditor({
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              color: 'var(--ieg-grey)',
+              color: 'var(--neg-grey)',
               padding: 2,
               display: 'flex',
               alignItems: 'center',
@@ -126,11 +126,11 @@ function SetEditor({
           onClick={addSet}
           title="Add set"
           style={{
-            background: 'var(--ieg-soft)',
-            border: '1px dashed var(--ieg-line)',
+            background: 'var(--neg-soft)',
+            border: '1px dashed var(--neg-line)',
             borderRadius: 4,
             cursor: 'pointer',
-            color: 'var(--ieg-grey)',
+            color: 'var(--neg-grey)',
             fontSize: '0.7rem',
             padding: compact ? '2px 6px' : '2px 8px',
           }}
@@ -141,7 +141,7 @@ function SetEditor({
           onClick={onSave}
           title="Save score"
           style={{
-            background: 'var(--ieg-green)',
+            background: 'var(--neg-green)',
             color: '#fff',
             border: 'none',
             borderRadius: 4,
@@ -159,7 +159,7 @@ function SetEditor({
           onClick={onCancel}
           title="Cancel editing"
           style={{
-            background: 'var(--ieg-pink)',
+            background: 'var(--neg-pink)',
             color: '#fff',
             border: 'none',
             borderRadius: 4,
@@ -211,10 +211,10 @@ function MatchRow({
     <tr style={{ background: match.status === 'live' ? 'rgba(236,0,140,0.03)' : undefined }}>
       <td>
         <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
-          {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--ieg-magenta)' }}>(sport removed)</span>}
+          {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--neg-magenta)' }}>(sport removed)</span>}
         </div>
-        <div style={{ fontSize: '0.78rem', color: 'var(--ieg-grey)' }}>{match.stage} · {match.venue}</div>
-        <div style={{ fontSize: '0.75rem', color: 'var(--ieg-grey)' }}>{formatDatetime(match.datetime)}</div>
+        <div style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>{match.stage} · {match.venue}</div>
+        <div style={{ fontSize: '0.75rem', color: 'var(--neg-grey)' }}>{formatDatetime(match.datetime)}</div>
       </td>
       <td>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -241,20 +241,20 @@ function MatchRow({
                 onChange={(e) => onTempScoreAChange(Number(e.target.value))}
                 className="score-input"
                 autoFocus
-                style={{ width: 44, padding: '3px 6px', textAlign: 'center', borderColor: 'var(--ieg-blue)' }}
+                style={{ width: 44, padding: '3px 6px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSaveEditScore(match.id);
                   if (e.key === 'Escape') onCancelEditScore();
                 }}
               />
-              <span style={{ fontWeight: 700, color: 'var(--ieg-ink)' }}>:</span>
+              <span style={{ fontWeight: 700, color: 'var(--neg-ink)' }}>:</span>
               <input
                 type="number"
                 min={0}
                 value={tempScoreB}
                 onChange={(e) => onTempScoreBChange(Number(e.target.value))}
                 className="score-input"
-                style={{ width: 44, padding: '3px 6px', textAlign: 'center', borderColor: 'var(--ieg-blue)' }}
+                style={{ width: 44, padding: '3px 6px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSaveEditScore(match.id);
                   if (e.key === 'Escape') onCancelEditScore();
@@ -265,7 +265,7 @@ function MatchRow({
                   onClick={() => onSaveEditScore(match.id)}
                   title="Save score"
                   style={{
-                    background: 'var(--ieg-green)',
+                    background: 'var(--neg-green)',
                     color: '#fff',
                     border: 'none',
                     borderRadius: 4,
@@ -283,7 +283,7 @@ function MatchRow({
                   onClick={onCancelEditScore}
                   title="Cancel editing"
                   style={{
-                    background: 'var(--ieg-pink)',
+                    background: 'var(--neg-pink)',
                     color: '#fff',
                     border: 'none',
                     borderRadius: 4,
@@ -306,12 +306,12 @@ function MatchRow({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                background: 'var(--ieg-soft)',
+                background: 'var(--neg-soft)',
                 padding: '4px 10px',
                 borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--ieg-line)',
+                border: '1px solid var(--neg-line)',
                 fontVariantNumeric: 'tabular-nums',
-                color: 'var(--ieg-ink)',
+                color: 'var(--neg-ink)',
               }}>
                 {isSets && match.sets && match.sets.length > 0 ? (
                   <>
@@ -320,7 +320,7 @@ function MatchRow({
                       <span style={{ opacity: 0.4 }}>:</span>
                       <span>{setsWon(match.sets).b}</span>
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--ieg-grey)', letterSpacing: '0.04em' }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--neg-grey)', letterSpacing: '0.04em' }}>
                       {match.sets.map((s, i) => `${s.scoreA}–${s.scoreB}`).join(' ')}
                     </div>
                   </>
@@ -339,7 +339,7 @@ function MatchRow({
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: 'var(--ieg-grey)',
+                  color: 'var(--neg-grey)',
                   padding: 4,
                   display: 'flex',
                   alignItems: 'center',
@@ -354,7 +354,7 @@ function MatchRow({
             </div>
           )
         ) : (
-          <span style={{ color: 'var(--ieg-grey)', fontWeight: 700 }}>vs</span>
+          <span style={{ color: 'var(--neg-grey)', fontWeight: 700 }}>vs</span>
         )}
       </td>
       <td>
@@ -378,7 +378,7 @@ function MatchRow({
             </button>
           )}
           {match.status === 'live' && (
-            <button className="btn-primary" style={{ padding: '7px 10px', fontSize: '0.7rem', background: 'var(--ieg-green)' }}
+            <button className="btn-primary" style={{ padding: '7px 10px', fontSize: '0.7rem', background: 'var(--neg-green)' }}
               onClick={() => onStatusChange(match.id, 'finished')}>
               <CheckCircle size={12} /> Finish
             </button>
@@ -392,13 +392,13 @@ function MatchRow({
           <button
             title="Edit match"
             onClick={() => onEdit(match)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)', padding: 4 }}>
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 4 }}>
             <Edit2 size={14} />
           </button>
           <button
             title="Delete match"
             onClick={() => onDelete(match)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)', padding: 4 }}>
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 4 }}>
             <X size={15} />
           </button>
         </div>
@@ -441,10 +441,10 @@ function MatchCard({
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
         <div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-            {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--ieg-magenta)' }}>(sport removed)</span>}
+            {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--neg-magenta)' }}>(sport removed)</span>}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--ieg-grey)' }}>{match.stage || '—'} · {match.venue || '—'}</div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--ieg-grey)' }}>{formatDatetime(match.datetime)}</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--neg-grey)' }}>{match.stage || '—'} · {match.venue || '—'}</div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>{formatDatetime(match.datetime)}</div>
         </div>
         <span className={`badge-${match.status}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 'fit-content' }}>
           {STATUS_ICON[match.status]}
@@ -477,20 +477,20 @@ function MatchCard({
                 onChange={(e) => onTempScoreAChange(Number(e.target.value))}
                 className="score-input"
                 autoFocus
-                style={{ width: 40, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--ieg-blue)' }}
+                style={{ width: 40, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSaveEditScore(match.id);
                   if (e.key === 'Escape') onCancelEditScore();
                 }}
               />
-              <span style={{ fontWeight: 700, color: 'var(--ieg-ink)' }}>:</span>
+              <span style={{ fontWeight: 700, color: 'var(--neg-ink)' }}>:</span>
               <input
                 type="number"
                 min={0}
                 value={tempScoreB}
                 onChange={(e) => onTempScoreBChange(Number(e.target.value))}
                 className="score-input"
-                style={{ width: 40, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--ieg-blue)' }}
+                style={{ width: 40, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSaveEditScore(match.id);
                   if (e.key === 'Escape') onCancelEditScore();
@@ -500,7 +500,7 @@ function MatchCard({
                 <button
                   onClick={() => onSaveEditScore(match.id)}
                   style={{
-                    background: 'var(--ieg-green)',
+                    background: 'var(--neg-green)',
                     color: '#fff',
                     border: 'none',
                     borderRadius: 4,
@@ -516,7 +516,7 @@ function MatchCard({
                 <button
                   onClick={onCancelEditScore}
                   style={{
-                    background: 'var(--ieg-pink)',
+                    background: 'var(--neg-pink)',
                     color: '#fff',
                     border: 'none',
                     borderRadius: 4,
@@ -537,11 +537,11 @@ function MatchCard({
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              background: 'var(--ieg-soft)',
+              background: 'var(--neg-soft)',
               padding: '4px 8px',
               borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--ieg-line)',
-              color: 'var(--ieg-ink)',
+              border: '1px solid var(--neg-line)',
+              color: 'var(--neg-ink)',
               cursor: 'pointer',
             }} onClick={() => onStartEditScore(match.id, match.scoreA, match.scoreB)}>
               {isSets && match.sets && match.sets.length > 0 ? (
@@ -552,7 +552,7 @@ function MatchCard({
                     <span>{setsWon(match.sets).b}</span>
                     <Edit2 size={10} style={{ opacity: 0.6, marginLeft: 2 }} />
                   </div>
-                  <div style={{ fontSize: '0.68rem', color: 'var(--ieg-grey)' }}>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--neg-grey)' }}>
                     {match.sets.map((s, i) => `${s.scoreA}–${s.scoreB}`).join(' ')}
                   </div>
                 </>
@@ -567,7 +567,7 @@ function MatchCard({
             </div>
           )
         ) : (
-          <span style={{ color: 'var(--ieg-grey)', fontWeight: 700 }}>vs</span>
+          <span style={{ color: 'var(--neg-grey)', fontWeight: 700 }}>vs</span>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end', minWidth: 0 }}>
@@ -583,7 +583,7 @@ function MatchCard({
           </button>
         )}
         {match.status === 'live' && (
-          <button className="btn-primary" style={{ padding: '8px 12px', fontSize: '0.7rem', background: 'var(--ieg-green)' }} onClick={() => onStatusChange(match.id, 'finished')}>
+          <button className="btn-primary" style={{ padding: '8px 12px', fontSize: '0.7rem', background: 'var(--neg-green)' }} onClick={() => onStatusChange(match.id, 'finished')}>
             <CheckCircle size={12} /> Finish
           </button>
         )}
@@ -893,7 +893,7 @@ export default function MatchesPage() {
   }
 
   if (editionLoading) {
-    return <div style={{ color: 'var(--ieg-grey)' }}>Loading…</div>;
+    return <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>;
   }
   if (!editionId) {
     return <NoCurrentEdition />;
@@ -906,7 +906,7 @@ export default function MatchesPage() {
       <div className="admin-page-header">
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Matches</h1>
-          <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
             Create matches, enter results and manage live scores.
           </p>
         </div>
@@ -922,13 +922,13 @@ export default function MatchesPage() {
           background: 'rgba(244,121,32,0.06)',
           border: '1px solid rgba(244,121,32,0.3)',
           borderRadius: 'var(--radius-md)',
-          fontSize: '0.88rem', color: 'var(--ieg-dark)',
+          fontSize: '0.88rem', color: 'var(--neg-dark)',
         }}>
-          <AlertCircle size={18} color="var(--ieg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
+          <AlertCircle size={18} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             You need at least one sport and two sections before creating matches.{' '}
-            <Link href="/admin/sports" style={{ color: 'var(--ieg-cyan)' }}>Add sports</Link> ·{' '}
-            <Link href="/admin/sections" style={{ color: 'var(--ieg-cyan)' }}>Add sections</Link>
+            <Link href="/admin/sports" style={{ color: 'var(--neg-cyan)' }}>Add sports</Link> ·{' '}
+            <Link href="/admin/sections" style={{ color: 'var(--neg-cyan)' }}>Add sections</Link>
           </div>
         </div>
       )}
@@ -948,9 +948,9 @@ export default function MatchesPage() {
             style={{
               padding: '12px 20px',
               borderRadius: 'var(--radius-md)',
-              border: `1.5px solid ${selectedDay === 'all' ? 'var(--ieg-ink)' : 'var(--ieg-line)'}`,
-              background: selectedDay === 'all' ? 'var(--ieg-ink)' : 'var(--ieg-paper)',
-              color: selectedDay === 'all' ? '#fff' : 'var(--ieg-ink)',
+              border: `1.5px solid ${selectedDay === 'all' ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
+              background: selectedDay === 'all' ? 'var(--neg-ink)' : 'var(--neg-paper)',
+              color: selectedDay === 'all' ? '#fff' : 'var(--neg-ink)',
               cursor: 'pointer',
               textAlign: 'center',
               minWidth: 100,
@@ -975,9 +975,9 @@ export default function MatchesPage() {
                 style={{
                   padding: '12px 20px',
                   borderRadius: 'var(--radius-md)',
-                  border: `1.5px solid ${isActive ? 'var(--ieg-ink)' : 'var(--ieg-line)'}`,
-                  background: isActive ? 'var(--ieg-ink)' : 'var(--ieg-paper)',
-                  color: isActive ? '#fff' : 'var(--ieg-ink)',
+                  border: `1.5px solid ${isActive ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
+                  background: isActive ? 'var(--neg-ink)' : 'var(--neg-paper)',
+                  color: isActive ? '#fff' : 'var(--neg-ink)',
                   cursor: 'pointer',
                   textAlign: 'center',
                   minWidth: 120,
@@ -1002,8 +1002,8 @@ export default function MatchesPage() {
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        background: 'var(--ieg-paper)',
-        border: '1.5px solid var(--ieg-line)',
+        background: 'var(--neg-paper)',
+        border: '1.5px solid var(--neg-line)',
         borderRadius: 'var(--radius-lg)',
         padding: 20,
         marginBottom: 24,
@@ -1018,7 +1018,7 @@ export default function MatchesPage() {
         }}>
           {/* Search Box */}
           <div style={{ position: 'relative', flex: 1, minWidth: 260 }}>
-            <Search size={16} color="var(--ieg-grey)" style={{
+            <Search size={16} color="var(--neg-grey)" style={{
               position: 'absolute',
               left: 12,
               top: '50%',
@@ -1042,11 +1042,11 @@ export default function MatchesPage() {
                 style={{
                   padding: '6px 14px',
                   borderRadius: 'var(--radius-xl)',
-                  border: `1.5px solid ${filter === f ? 'var(--ieg-blue)' : 'var(--ieg-line)'}`,
+                  border: `1.5px solid ${filter === f ? 'var(--neg-blue)' : 'var(--neg-line)'}`,
                   cursor: 'pointer',
                   fontSize: '0.8rem',
-                  background: filter === f ? 'var(--ieg-blue)' : 'transparent',
-                  color: filter === f ? '#fff' : 'var(--ieg-grey)',
+                  background: filter === f ? 'var(--neg-blue)' : 'transparent',
+                  color: filter === f ? '#fff' : 'var(--neg-grey)',
                   fontWeight: filter === f ? 700 : 500,
                   transition: 'all 0.15s',
                 }}>
@@ -1067,18 +1067,18 @@ export default function MatchesPage() {
           gap: 8,
           flexWrap: 'wrap',
           alignItems: 'center',
-          borderTop: '1px solid var(--ieg-line)',
+          borderTop: '1px solid var(--neg-line)',
           paddingTop: 16,
         }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ieg-grey)', marginRight: 4 }}>Sport:</span>
+          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--neg-grey)', marginRight: 4 }}>Sport:</span>
           <button
             onClick={() => setSelectedSport('all')}
             style={{
               padding: '5px 12px',
               borderRadius: 'var(--radius-xl)',
-              border: `1.5px solid ${selectedSport === 'all' ? 'var(--ieg-ink)' : 'var(--ieg-line)'}`,
-              background: selectedSport === 'all' ? 'var(--ieg-ink)' : 'transparent',
-              color: selectedSport === 'all' ? '#fff' : 'var(--ieg-grey)',
+              border: `1.5px solid ${selectedSport === 'all' ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
+              background: selectedSport === 'all' ? 'var(--neg-ink)' : 'transparent',
+              color: selectedSport === 'all' ? '#fff' : 'var(--neg-grey)',
               fontSize: '0.8rem',
               fontWeight: 700,
               cursor: 'pointer',
@@ -1096,9 +1096,9 @@ export default function MatchesPage() {
                 style={{
                   padding: '5px 12px',
                   borderRadius: 'var(--radius-xl)',
-                  border: `1.5px solid ${isActive ? 'var(--ieg-ink)' : 'var(--ieg-line)'}`,
-                  background: isActive ? 'var(--ieg-ink)' : 'transparent',
-                  color: isActive ? '#fff' : 'var(--ieg-grey)',
+                  border: `1.5px solid ${isActive ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
+                  background: isActive ? 'var(--neg-ink)' : 'transparent',
+                  color: isActive ? '#fff' : 'var(--neg-grey)',
                   fontSize: '0.8rem',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -1148,7 +1148,7 @@ export default function MatchesPage() {
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', color: 'var(--ieg-grey)', padding: '40px 0' }}>
+                <td colSpan={6} style={{ textAlign: 'center', color: 'var(--neg-grey)', padding: '40px 0' }}>
                   <div style={{ marginBottom: 12 }}>No matches found.</div>
                   <button className="btn-ghost" style={{ padding: '6px 12px', fontSize: '0.75rem' }} onClick={clearFilters}>
                     Clear Filters
@@ -1179,7 +1179,7 @@ export default function MatchesPage() {
             onDelete={handleDelete} />
         ))}
         {filtered.length === 0 && (
-          <div className="card" style={{ textAlign: 'center', color: 'var(--ieg-grey)', padding: '30px 16px' }}>
+          <div className="card" style={{ textAlign: 'center', color: 'var(--neg-grey)', padding: '30px 16px' }}>
             <div style={{ marginBottom: 12 }}>No matches found.</div>
             <button className="btn-ghost" style={{ padding: '6px 12px', fontSize: '0.75rem' }} onClick={clearFilters}>
               Clear Filters
@@ -1193,7 +1193,7 @@ export default function MatchesPage() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
               <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Match' : 'Add Match'}</h2>
-              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)' }}>
+              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)' }}>
                 <X size={20} />
               </button>
             </div>
@@ -1230,7 +1230,7 @@ export default function MatchesPage() {
                 </div>
               </div>
               {form.sportId && teamOptions.length < 2 && (
-                <div style={{ fontSize: '0.82rem', color: 'var(--ieg-orange)' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--neg-orange)' }}>
                   Only {teamOptions.length} section(s) are assigned to this sport. Assign more on the Sections page.
                 </div>
               )}
@@ -1270,7 +1270,7 @@ export default function MatchesPage() {
                   onChange={(e) => setForm((p) => ({ ...p, venue: e.target.value }))} />
               </div>
 
-              {error && <div style={{ color: 'var(--ieg-magenta)', fontSize: '0.85rem' }}>{error}</div>}
+              {error && <div style={{ color: 'var(--neg-magenta)', fontSize: '0.85rem' }}>{error}</div>}
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
                 <button className="btn-ghost" onClick={closeModal}>Cancel</button>
@@ -1289,10 +1289,10 @@ export default function MatchesPage() {
 function NoCurrentEdition() {
   return (
     <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', maxWidth: 640 }}>
-      <AlertCircle size={22} color="var(--ieg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
+      <AlertCircle size={22} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
       <div>
         <h2 style={{ fontSize: '1.05rem', margin: '0 0 6px' }}>No current edition set</h2>
-        <p style={{ color: 'var(--ieg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
+        <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
           Matches belong to an edition. Create one and mark it as current first.
         </p>
         <Link href="/admin/edition" className="btn-primary" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>

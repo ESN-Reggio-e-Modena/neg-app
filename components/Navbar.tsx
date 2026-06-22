@@ -40,9 +40,9 @@ export default function Navbar() {
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   // Dark text on white background
-  const logoIEG   = 'var(--ieg-ink)';
-  const logoPORTO = 'var(--ieg-blue)';
-  const logoYear  = 'var(--ieg-ink)';
+  const logoIEG   = 'var(--neg-ink)';
+  const logoPORTO = 'var(--neg-blue)';
+  const logoYear  = 'var(--neg-ink)';
   const linkColor = 'rgba(0,0,0,0.55)';
   const dateColor = 'rgba(0,0,0,0.4)';
 
@@ -85,7 +85,7 @@ export default function Navbar() {
               const active = isActive(href);
               return (
                 <Link key={href} href={href} className="nav-link" data-active={active}
-                  style={{ color: active ? 'var(--ieg-ink)' : linkColor }}>
+                  style={{ color: active ? 'var(--neg-ink)' : linkColor }}>
                   {label}
                 </Link>
               );
@@ -100,7 +100,7 @@ export default function Navbar() {
                   href={`/sports/${sport.id}`}
                   className="nav-link"
                   data-active={active}
-                  style={{ color: active ? 'var(--ieg-ink)' : linkColor }}
+                  style={{ color: active ? 'var(--neg-ink)' : linkColor }}
                 >
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: theme.color, display: 'inline-block', flexShrink: 0 }} />
                   {sport.name}
@@ -112,7 +112,7 @@ export default function Navbar() {
               const active = isActive(href);
               return (
                 <Link key={href} href={href} className="nav-link" data-active={active}
-                  style={{ color: active ? 'var(--ieg-ink)' : linkColor }}>
+                  style={{ color: active ? 'var(--neg-ink)' : linkColor }}>
                   {label}
                 </Link>
               );
@@ -121,7 +121,7 @@ export default function Navbar() {
 
           {/* Mobile toggle */}
           <button aria-label="Toggle menu" onClick={() => setOpen((o) => !o)} className="mobile-menu-btn"
-            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', padding: 6, color: 'var(--ieg-ink)', marginLeft: 'auto' }}>
+            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', padding: 6, color: 'var(--neg-ink)', marginLeft: 'auto' }}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
@@ -139,7 +139,7 @@ export default function Navbar() {
                   padding: '13px 4px',
                   fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.82rem',
                   textTransform: 'uppercase', letterSpacing: '0.08em',
-                  color: active ? 'var(--ieg-ink)' : 'rgba(0,0,0,0.5)',
+                  color: active ? 'var(--neg-ink)' : 'rgba(0,0,0,0.5)',
                   textDecoration: 'none',
                   borderBottom: '1px solid rgba(0,0,0,0.07)',
                 }}>
@@ -175,7 +175,7 @@ export default function Navbar() {
             position: absolute;
             left: 12px; right: 12px; bottom: 2px;
             height: 2px;
-            background: var(--ieg-ink);
+            background: var(--neg-ink);
             transform: scaleX(0);
             transform-origin: left;
             transition: transform 0.22s cubic-bezier(0.2, 0.6, 0.2, 1);

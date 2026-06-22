@@ -43,34 +43,34 @@ export default function AdminDashboard() {
   const cards = [
     {
       href: '/admin/edition',
-      icon: <Globe size={24} color="var(--ieg-cyan)" />,
+      icon: <Globe size={24} color="var(--neg-cyan)" />,
       title: 'Edition',
       desc: 'Manage event details, status and description.',
-      accent: 'var(--ieg-cyan)',
+      accent: 'var(--neg-cyan)',
       stat: edition ? `NEG ${edition.year}` : 'No edition',
     },
     {
       href: '/admin/sports',
-      icon: <Dumbbell size={24} color="var(--ieg-green)" />,
+      icon: <Dumbbell size={24} color="var(--neg-green)" />,
       title: 'Sports',
       desc: 'Add and configure sports, formats and scoring rules.',
-      accent: 'var(--ieg-green)',
+      accent: 'var(--neg-green)',
       stat: `${activeSports} active`,
     },
     {
       href: '/admin/sections',
-      icon: <Users size={24} color="var(--ieg-orange)" />,
+      icon: <Users size={24} color="var(--neg-orange)" />,
       title: 'Sections',
       desc: 'Register participating ESN sections and assign them to sports.',
-      accent: 'var(--ieg-orange)',
+      accent: 'var(--neg-orange)',
       stat: `${sections.length} section${sections.length === 1 ? '' : 's'}`,
     },
     {
       href: '/admin/matches',
-      icon: <CalendarDays size={24} color="var(--ieg-magenta)" />,
+      icon: <CalendarDays size={24} color="var(--neg-magenta)" />,
       title: 'Matches',
       desc: 'Create matches, enter results, and manage live scores.',
-      accent: 'var(--ieg-magenta)',
+      accent: 'var(--neg-magenta)',
       stat: liveMatches > 0 ? `${liveMatches} live` : `${upcomingMatches} upcoming`,
     },
   ];
@@ -79,14 +79,14 @@ export default function AdminDashboard() {
     <div>
       <div style={{ marginBottom: 40 }}>
         <h1 style={{ fontSize: '1.8rem', marginBottom: 6 }}>Dashboard</h1>
-        <p style={{ color: 'var(--ieg-grey)', margin: 0 }}>
+        <p style={{ color: 'var(--neg-grey)', margin: 0 }}>
           Welcome back. Manage the National Erasmus Games from here.
         </p>
       </div>
 
       {/* Status banner */}
       {loading ? (
-        <div style={{ padding: '20px 24px', marginBottom: 40, color: 'var(--ieg-grey)' }}>Loading…</div>
+        <div style={{ padding: '20px 24px', marginBottom: 40, color: 'var(--neg-grey)' }}>Loading…</div>
       ) : edition ? (
         <div className="admin-dashboard-banner" style={{
           background: 'linear-gradient(135deg, rgba(0,174,239,0.08), rgba(236,0,140,0.06))',
@@ -101,12 +101,12 @@ export default function AdminDashboard() {
           gap: 16,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Activity size={20} color="var(--ieg-cyan)" />
+            <Activity size={20} color="var(--neg-cyan)" />
             <div>
               <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
                 NEG {edition.year}{edition.city ? ` — ${edition.city}${edition.country ? `, ${edition.country}` : ''}` : ''}
               </div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--neg-grey)' }}>
                 {edition.startDate && edition.endDate
                   ? `${formatDateRange(edition.startDate, edition.endDate)} · `
                   : ''}
@@ -129,10 +129,10 @@ export default function AdminDashboard() {
           alignItems: 'center',
           gap: 14,
         }}>
-          <AlertCircle size={20} color="var(--ieg-orange)" />
+          <AlertCircle size={20} color="var(--neg-orange)" />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 2 }}>No current edition set</div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)' }}>
+            <div style={{ fontSize: '0.82rem', color: 'var(--neg-grey)' }}>
               Create an edition and mark it as current to start managing sports, sections and matches.
             </div>
           </div>
@@ -173,8 +173,8 @@ export default function AdminDashboard() {
                   {card.stat}
                 </span>
               </div>
-              <h2 style={{ fontSize: '1.05rem', marginBottom: 8, color: 'var(--ieg-dark)' }}>{card.title}</h2>
-              <p style={{ fontSize: '0.85rem', color: 'var(--ieg-grey)', margin: 0, lineHeight: 1.6 }}>{card.desc}</p>
+              <h2 style={{ fontSize: '1.05rem', marginBottom: 8, color: 'var(--neg-dark)' }}>{card.title}</h2>
+              <p style={{ fontSize: '0.85rem', color: 'var(--neg-grey)', margin: 0, lineHeight: 1.6 }}>{card.desc}</p>
             </div>
           </Link>
         ))}

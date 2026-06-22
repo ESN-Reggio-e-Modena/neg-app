@@ -46,7 +46,7 @@ interface StaffTeam {
 const STAFF: StaffTeam[] = [
   {
     team: 'Partnerships Team',
-    accentVar: '--ieg-blue',
+    accentVar: '--neg-blue',
     members: [
       { name: 'José Cotrim', photo: '/volunteers/jose-cotrim.jpeg' },
       { name: 'Pedro Loureiro', photo: '/volunteers/pedro_loureiro.jpeg' },
@@ -54,7 +54,7 @@ const STAFF: StaffTeam[] = [
   },
   {
     team: 'Communication Team',
-    accentVar: '--ieg-pink',
+    accentVar: '--neg-pink',
     members: [
       { name: 'José Porto', photo: '/volunteers/jose_porto.jpeg' },
       { name: 'Lívia Bernardes', photo: '/volunteers/livia_bernardes.png' },
@@ -63,7 +63,7 @@ const STAFF: StaffTeam[] = [
   },
   {
     team: 'Social & Cultural Team',
-    accentVar: '--ieg-green',
+    accentVar: '--neg-green',
     members: [
       { name: 'João Fernandes', photo: '/volunteers/joão_fernandes.png' },
       { name: 'Marta Mouta',    photo: '/volunteers/marta.png' },
@@ -71,7 +71,7 @@ const STAFF: StaffTeam[] = [
   },
   {
     team: 'Logistics Team',
-    accentVar: '--ieg-orange',
+    accentVar: '--neg-orange',
     members: [
       { name: 'Amanda Japiassu', photo: '/volunteers/amanda_japiassu.jpg' },
       { name: 'Bárbara Ferreira', photo: '/volunteers/barbara_ferreira.png' },
@@ -79,7 +79,7 @@ const STAFF: StaffTeam[] = [
   },
   {
     team: 'IT',
-    accentVar: '--ieg-ink',
+    accentVar: '--neg-ink',
     members: [
       { name: 'Adriano Machado', photo: '/volunteers/adriano_machado.jpg' },
     ],
@@ -115,8 +115,8 @@ function MemberCard({
       className="oc-card"
       style={{
         position: 'relative',
-        background: 'var(--ieg-paper)',
-        border: '1.5px solid var(--ieg-line)',
+        background: 'var(--neg-paper)',
+        border: '1.5px solid var(--neg-line)',
         borderRadius: 'var(--radius-lg)',
         overflow: 'hidden',
         display: 'flex',
@@ -130,7 +130,7 @@ function MemberCard({
           position: 'relative',
           width: '100%',
           paddingBottom: '100%',
-          background: 'var(--ieg-soft)',
+          background: 'var(--neg-soft)',
           overflow: 'hidden',
           flexShrink: 0,
         }}
@@ -149,11 +149,11 @@ function MemberCard({
             style={{
               position: 'absolute', inset: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'var(--ieg-soft)',
+              background: 'var(--neg-soft)',
               fontFamily: 'var(--font-heading)',
               fontWeight: 700,
               fontSize: '2rem',
-              color: 'var(--ieg-mute)',
+              color: 'var(--neg-mute)',
               letterSpacing: '-0.02em',
             }}
           >
@@ -167,7 +167,7 @@ function MemberCard({
         {role && (
           <div
             className="eyebrow"
-            style={{ color: 'var(--ieg-mute)', marginBottom: 5, fontSize: 10 }}
+            style={{ color: 'var(--neg-mute)', marginBottom: 5, fontSize: 10 }}
           >
             {role}
           </div>
@@ -177,7 +177,7 @@ function MemberCard({
             fontFamily: 'var(--font-heading)',
             fontWeight: 700,
             fontSize: '1rem',
-            color: 'var(--ieg-ink)',
+            color: 'var(--neg-ink)',
             textTransform: 'uppercase',
             letterSpacing: '-0.01em',
             lineHeight: 1.1,
@@ -216,7 +216,7 @@ export default function OrganizersPage() {
         </h1>
         <p
           style={{
-            color: 'var(--ieg-mute)',
+            color: 'var(--neg-mute)',
             fontSize: '1.05rem',
             maxWidth: 600,
             lineHeight: 1.6,
@@ -242,7 +242,7 @@ export default function OrganizersPage() {
             style={{
               width: 3,
               height: 32,
-              background: 'var(--ieg-blue)',
+              background: 'var(--neg-blue)',
               borderRadius: 2,
               flexShrink: 0,
             }}
@@ -286,7 +286,7 @@ export default function OrganizersPage() {
             style={{
               width: 3,
               height: 32,
-              background: 'var(--ieg-pink)',
+              background: 'var(--neg-pink)',
               borderRadius: 2,
               flexShrink: 0,
             }}
@@ -294,7 +294,7 @@ export default function OrganizersPage() {
           <div>
             <div
               className="eyebrow"
-              style={{ color: 'var(--ieg-pink)', marginBottom: 4 }}
+              style={{ color: 'var(--neg-pink)', marginBottom: 4 }}
             >
               Volunteers
             </div>
@@ -320,7 +320,7 @@ export default function OrganizersPage() {
                   gap: 10,
                   marginBottom: 24,
                   paddingBottom: 16,
-                  borderBottom: '1px solid var(--ieg-line)',
+                  borderBottom: '1px solid var(--neg-line)',
                 }}
               >
                 <span

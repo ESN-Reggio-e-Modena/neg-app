@@ -51,7 +51,7 @@ export default function VenuesSection() {
   }, [activeVenue, venues, edition]);
 
   return (
-    <section className="home-section" style={{ borderBottom: '1px solid var(--ieg-line)' }}>
+    <section className="home-section" style={{ borderBottom: '1px solid var(--neg-line)' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         {/* Simplified Header */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 40 }}>
@@ -73,14 +73,14 @@ export default function VenuesSection() {
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
-            borderTop: '1px solid var(--ieg-line)'
+            borderTop: '1px solid var(--neg-line)'
           }}>
             {venues.length === 0 ? (
               <p className="mono" style={{
                 fontSize: 12,
                 letterSpacing: '0.16em',
                 textTransform: 'uppercase',
-                color: 'var(--ieg-mute)',
+                color: 'var(--neg-mute)',
                 padding: '32px 0',
               }}>
                 — Venues to be confirmed —
@@ -96,7 +96,7 @@ export default function VenuesSection() {
                     gap: 16,
                     alignItems: 'center',
                     padding: '18px 0',
-                    borderBottom: '1px solid var(--ieg-line)',
+                    borderBottom: '1px solid var(--neg-line)',
                     background: 'none',
                     borderLeft: 'none',
                     borderRight: 'none',
@@ -112,7 +112,7 @@ export default function VenuesSection() {
                 >
                   <span className="mono" style={{
                     fontSize: 11,
-                    color: 'var(--ieg-mute)',
+                    color: 'var(--neg-mute)',
                     letterSpacing: '0.08em',
                     fontVariantNumeric: 'tabular-nums',
                   }}>
@@ -121,14 +121,14 @@ export default function VenuesSection() {
                   <span className="venue-name" style={{
                     fontSize: '0.98rem',
                     fontWeight: 600,
-                    color: 'var(--ieg-ink)',
+                    color: 'var(--neg-ink)',
                     letterSpacing: '-0.01em',
                   }}>
                     {v}
                   </span>
                   <span className="venue-indicator" style={{
                     fontSize: '0.9rem',
-                    color: 'var(--ieg-blue)',
+                    color: 'var(--neg-blue)',
                     opacity: activeVenue === v ? 1 : 0,
                     transition: 'opacity 0.15s ease',
                   }}>
@@ -142,7 +142,7 @@ export default function VenuesSection() {
           {/* Map Frame */}
           {mapQuery && (
             <div style={{
-              border: '1.5px solid var(--ieg-line)',
+              border: '1.5px solid var(--neg-line)',
               borderRadius: 'var(--radius-lg)',
               overflow: 'hidden',
               aspectRatio: '16 / 10',
@@ -188,7 +188,7 @@ export default function VenuesSection() {
           padding-right: 8px !important;
         }
         .venue-row-btn[data-active="true"] .venue-name {
-          color: var(--ieg-blue) !important;
+          color: var(--neg-blue) !important;
         }
         @media (max-width: 820px) {
           .venues-grid-layout {

@@ -139,7 +139,7 @@ export default function SportsPage() {
   }
 
   if (editionLoading) {
-    return <div style={{ color: 'var(--ieg-grey)' }}>Loading…</div>;
+    return <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>;
   }
   if (!editionId) {
     return <NoCurrentEdition />;
@@ -150,7 +150,7 @@ export default function SportsPage() {
       <div className="admin-page-header">
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Sports</h1>
-          <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
             Manage the sports running this edition. All sports follow the NEG group-stage → knockout format.
           </p>
         </div>
@@ -162,7 +162,7 @@ export default function SportsPage() {
       <RulebookReference edition={edition} editionId={editionId} />
 
       {sports.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--ieg-grey)' }}>
+        <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--neg-grey)' }}>
           No sports yet. Click <strong>Add Sport</strong> to create the first one.
         </div>
       ) : (
@@ -174,7 +174,7 @@ export default function SportsPage() {
                   <span style={{ fontSize: '2rem' }}>{s.icon}</span>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '1rem' }}>{s.name}</div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--ieg-grey)' }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--neg-grey)' }}>
                       Group stage → Semi-finals → Final + 3rd-place
                     </div>
                   </div>
@@ -186,14 +186,14 @@ export default function SportsPage() {
                   <button
                     title={s.active ? 'Deactivate' : 'Activate'}
                     onClick={() => toggleActive(s)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: s.active ? 'var(--ieg-green)' : 'var(--ieg-grey)', padding: 4 }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: s.active ? 'var(--neg-green)' : 'var(--neg-grey)', padding: 4 }}
                   >
                     {s.active ? <ToggleRight size={22} /> : <ToggleLeft size={22} />}
                   </button>
                   <button
                     title="Delete"
                     onClick={() => handleDelete(s)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)', padding: 4 }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 4 }}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -209,7 +209,7 @@ export default function SportsPage() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
               <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Sport' : 'Add Sport'}</h2>
-              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)' }}>
+              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)' }}>
                 <X size={20} />
               </button>
             </div>
@@ -302,13 +302,13 @@ export default function SportsPage() {
                 />
               </div>
 
-              <p style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)', margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--neg-grey)', margin: 0, lineHeight: 1.5 }}>
                 Scoring follows the NEG 2026 Rulebook — overall points per placement are set in the editable points table below.
                 Group-stage match points are set above (win / draw / loss).
               </p>
 
               {error && (
-                <div style={{ color: 'var(--ieg-magenta)', fontSize: '0.85rem' }}>{error}</div>
+                <div style={{ color: 'var(--neg-magenta)', fontSize: '0.85rem' }}>{error}</div>
               )}
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
@@ -398,12 +398,12 @@ function RulebookReference({
                   }
                   min={0}
                 />
-                <span style={{ fontSize: '0.78rem', color: 'var(--ieg-grey)' }}>pts</span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>pts</span>
               </div>
             ))}
           </div>
           {ptsError && (
-            <div style={{ color: 'var(--ieg-magenta)', fontSize: '0.8rem', marginTop: 6 }}>{ptsError}</div>
+            <div style={{ color: 'var(--neg-magenta)', fontSize: '0.8rem', marginTop: 6 }}>{ptsError}</div>
           )}
           <button
             className="btn-primary"
@@ -418,14 +418,14 @@ function RulebookReference({
           <div className="eyebrow" style={{ marginBottom: 8 }}>Group stage</div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 4 }}>Match points</div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-            <span style={{ background: 'var(--ieg-off)', border: '1px solid var(--ieg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
-              Win: <span style={{ color: 'var(--ieg-cyan)' }}>{GROUP_MATCH_POINTS.win}</span>
+            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
+              Win: <span style={{ color: 'var(--neg-cyan)' }}>{GROUP_MATCH_POINTS.win}</span>
             </span>
-            <span style={{ background: 'var(--ieg-off)', border: '1px solid var(--ieg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
-              Draw: <span style={{ color: 'var(--ieg-cyan)' }}>{GROUP_MATCH_POINTS.draw}</span>
+            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
+              Draw: <span style={{ color: 'var(--neg-cyan)' }}>{GROUP_MATCH_POINTS.draw}</span>
             </span>
-            <span style={{ background: 'var(--ieg-off)', border: '1px solid var(--ieg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
-              Loss: <span style={{ color: 'var(--ieg-cyan)' }}>{GROUP_MATCH_POINTS.loss}</span>
+            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
+              Loss: <span style={{ color: 'var(--neg-cyan)' }}>{GROUP_MATCH_POINTS.loss}</span>
             </span>
           </div>
         </div>
@@ -437,10 +437,10 @@ function RulebookReference({
 function NoCurrentEdition() {
   return (
     <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', maxWidth: 640 }}>
-      <AlertCircle size={22} color="var(--ieg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
+      <AlertCircle size={22} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
       <div>
         <h2 style={{ fontSize: '1.05rem', margin: '0 0 6px' }}>No current edition set</h2>
-        <p style={{ color: 'var(--ieg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
+        <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
           Sports belong to an edition of the games. Create an edition and mark it as current before adding sports.
         </p>
         <Link href="/admin/edition" className="btn-primary" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>

@@ -59,7 +59,7 @@ export default function LiveMatchesSection() {
   if (displayMatches.length === 0) return null;
 
   return (
-    <section className="home-section" style={{ borderBottom: '1px solid var(--ieg-line)' }}>
+    <section className="home-section" style={{ borderBottom: '1px solid var(--neg-line)' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, flexWrap: 'wrap', gap: 16 }}>
@@ -70,7 +70,7 @@ export default function LiveMatchesSection() {
                   width: 7,
                   height: 7,
                   borderRadius: '50%',
-                  background: 'var(--ieg-pink)',
+                  background: 'var(--neg-pink)',
                   animation: 'pulse-dot 1.4s ease-in-out infinite',
                   display: 'inline-block',
                 }} />
@@ -96,7 +96,7 @@ export default function LiveMatchesSection() {
         <div className="live-matches-grid">
           {displayMatches.map((match) => {
             const sport = sportMap.get(match.sportId);
-            const theme = sport ? getSportTheme(sport.name) : { color: '#545454', cssVar: 'var(--ieg-mute)', vector: '' };
+            const theme = sport ? getSportTheme(sport.name) : { color: '#545454', cssVar: 'var(--neg-mute)', vector: '' };
             const teamA = sectionMap.get(match.teamAId);
             const teamB = match.teamBId === 'BYE' ? undefined : sectionMap.get(match.teamBId);
             const isBye = match.teamBId === 'BYE';
@@ -109,15 +109,15 @@ export default function LiveMatchesSection() {
                 href={`/sports/${match.sportId}`}
                 className="live-match-card"
                 style={{
-                  background: 'var(--ieg-paper)',
-                  border: '1.5px solid var(--ieg-line)',
+                  background: 'var(--neg-paper)',
+                  border: '1.5px solid var(--neg-line)',
                   borderRadius: 'var(--radius-lg)',
                   padding: '20px 22px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 16,
                   textDecoration: 'none',
-                  borderTop: `3px solid ${isLive ? 'var(--ieg-pink)' : theme.color}`,
+                  borderTop: `3px solid ${isLive ? 'var(--neg-pink)' : theme.color}`,
                   transition: 'border-color 0.2s, box-shadow 0.2s',
                 }}
               >
@@ -138,14 +138,14 @@ export default function LiveMatchesSection() {
                       fontWeight: 700,
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: 'var(--ieg-ink)',
+                      color: 'var(--neg-ink)',
                     }}>
                       {sport?.name ?? 'Sport'}
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     {isLive && <span className="badge-live" style={{ fontSize: 9, padding: '2px 7px' }}>Live</span>}
-                    <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ieg-mute)' }}>
+                    <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>
                       {match.stage}
                     </span>
                   </div>
@@ -155,8 +155,8 @@ export default function LiveMatchesSection() {
                 {isBye ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <Flag section={teamA} />
-                    <span style={{ fontWeight: 600, color: 'var(--ieg-ink)' }}>{teamA?.name ?? 'TBD'}</span>
-                    <span className="mono" style={{ fontSize: 10, color: 'var(--ieg-mute)', letterSpacing: '0.1em' }}>— BYE</span>
+                    <span style={{ fontWeight: 600, color: 'var(--neg-ink)' }}>{teamA?.name ?? 'TBD'}</span>
+                    <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.1em' }}>— BYE</span>
                   </div>
                 ) : (
                   <div style={{
@@ -170,7 +170,7 @@ export default function LiveMatchesSection() {
                       <span style={{
                         fontWeight: 600,
                         fontSize: '0.9rem',
-                        color: 'var(--ieg-ink)',
+                        color: 'var(--neg-ink)',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -183,21 +183,21 @@ export default function LiveMatchesSection() {
                         <span className="mono" style={{
                           fontSize: '1.25rem',
                           fontWeight: 600,
-                          color: 'var(--ieg-ink)',
+                          color: 'var(--neg-ink)',
                           fontVariantNumeric: 'tabular-nums',
                           letterSpacing: '-0.02em',
                         }}>
                           {match.scoreA}<span style={{ opacity: 0.3, margin: '0 4px' }}>–</span>{match.scoreB}
                         </span>
                       ) : (
-                        <span className="mono" style={{ fontSize: 10, color: 'var(--ieg-mute)', letterSpacing: '0.16em' }}>vs</span>
+                        <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.16em' }}>vs</span>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, justifyContent: 'flex-end' }}>
                       <span style={{
                         fontWeight: 600,
                         fontSize: '0.9rem',
-                        color: 'var(--ieg-ink)',
+                        color: 'var(--neg-ink)',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -215,8 +215,8 @@ export default function LiveMatchesSection() {
                   fontSize: 10,
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
-                  color: 'var(--ieg-mute)',
-                  borderTop: '1px solid var(--ieg-line)',
+                  color: 'var(--neg-mute)',
+                  borderTop: '1px solid var(--neg-line)',
                   paddingTop: 12,
                   display: 'flex',
                   gap: 12,
@@ -237,7 +237,7 @@ export default function LiveMatchesSection() {
           gap: 16px;
         }
         .live-match-card:hover {
-          border-color: var(--ieg-ink) !important;
+          border-color: var(--neg-ink) !important;
           box-shadow: var(--shadow-md);
         }
         @media (max-width: 700px) {
