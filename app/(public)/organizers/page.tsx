@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import StaffList from './StaffList';
 
 export const metadata: Metadata = {
   title: 'Organizers — NEG Cesenatico 2026',
@@ -32,59 +33,6 @@ const OC = [
   },
 ];
 
-interface StaffMember {
-  name: string;
-  photo?: string;
-}
-
-interface StaffTeam {
-  team: string;
-  accentVar: string;
-  members: StaffMember[];
-}
-
-const STAFF: StaffTeam[] = [
-  {
-    team: 'Partnerships Team',
-    accentVar: '--neg-blue',
-    members: [
-      { name: 'José Cotrim', photo: '/volunteers/jose-cotrim.jpeg' },
-      { name: 'Pedro Loureiro', photo: '/volunteers/pedro_loureiro.jpeg' },
-    ],
-  },
-  {
-    team: 'Communication Team',
-    accentVar: '--neg-pink',
-    members: [
-      { name: 'José Porto', photo: '/volunteers/jose_porto.jpeg' },
-      { name: 'Lívia Bernardes', photo: '/volunteers/livia_bernardes.png' },
-      { name: 'Marlon Gomes',    photo: '/volunteers/marlon_gomez.png' },
-    ],
-  },
-  {
-    team: 'Social & Cultural Team',
-    accentVar: '--neg-green',
-    members: [
-      { name: 'João Fernandes', photo: '/volunteers/joão_fernandes.png' },
-      { name: 'Marta Mouta',    photo: '/volunteers/marta.png' },
-    ],
-  },
-  {
-    team: 'Logistics Team',
-    accentVar: '--neg-orange',
-    members: [
-      { name: 'Amanda Japiassu', photo: '/volunteers/amanda_japiassu.jpg' },
-      { name: 'Bárbara Ferreira', photo: '/volunteers/barbara_ferreira.png' },
-    ],
-  },
-  {
-    team: 'IT',
-    accentVar: '--neg-ink',
-    members: [
-      { name: 'Adriano Machado', photo: '/volunteers/adriano_machado.jpg' },
-    ],
-  },
-];
 
 /* ─── Helpers ───────────────────────────────────────────────────────────── */
 
@@ -309,46 +257,7 @@ export default function OrganizersPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
-          {STAFF.map(({ team, accentVar, members }) => (
-            <div key={team}>
-              {/* Team name */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  marginBottom: 24,
-                  paddingBottom: 16,
-                  borderBottom: '1px solid var(--neg-line)',
-                }}
-              >
-                <span
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    background: `var(${accentVar})`,
-                    flexShrink: 0,
-                  }}
-                />
-                <span
-                  className="eyebrow"
-                  style={{ color: `var(${accentVar})`, fontSize: 11 }}
-                >
-                  {team}
-                </span>
-              </div>
-
-              {/* Members row */}
-              <div className="oc-grid">
-                {members.map((member) => (
-                  <MemberCard key={member.name} name={member.name} photo={member.photo} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <StaffList />
       </section>
 
       {/* ── Scoped styles ──────────────────────────────────────────────── */}
