@@ -12,11 +12,23 @@ import type { Sport } from '@/types';
 interface FormState {
   name: string;
   icon: string;
+  groups: string;
+  statType: 'goals' | 'points' | 'sets';
+  win: number;
+  drawsAllowed: boolean;
+  draw: number;
+  advancing: number;
 }
 
 const BLANK_FORM: FormState = {
   name: '',
   icon: '🏆',
+  groups: 'Group 1',
+  statType: 'goals',
+  win: 3,
+  drawsAllowed: true,
+  draw: 1,
+  advancing: 4,
 };
 
 export default function SportsPage() {
@@ -43,7 +55,16 @@ export default function SportsPage() {
 
   function openEdit(s: Sport) {
     setEditId(s.id);
-    setForm({ name: s.name, icon: s.icon });
+    setForm({
+      name: s.name,
+      icon: s.icon,
+      groups: s.groups.join('\n'),
+      statType: s.statType,
+      win: s.scoring.win,
+      drawsAllowed: s.scoring.draw !== null,
+      draw: s.scoring.draw ?? 1,
+      advancing: s.advancing,
+    });
     setError(null);
     setShowModal(true);
   }
@@ -57,6 +78,25 @@ export default function SportsPage() {
   async function handleSave() {
     if (!editionId) return;
     if (!form.name.trim()) { setError('Name is required.'); return; }
+
+    // Parse groups: split on newlines and commas, trim, drop empties
+    const parsedGroups = form.groups
+      .split(/[\n,]/)
+      .map((g) => g.trim())
+      .filter(Boolean);
+    const groups = parsedGroups.length > 0 ? parsedGroups : ['Group 1'];
+
+    // Validate
+    if (parsedGroups.length === 0) { setError('At least one group is required.'); return; }
+    const winVal = Number(form.win);
+    if (!Number.isInteger(winVal) || winVal <= 0) { setError('Win points must be a positive integer.'); return; }
+    const advancingVal = Number(form.advancing);
+    if (!Number.isInteger(advancingVal) || advancingVal <= 0) { setError('Advancing must be a positive integer.'); return; }
+    if (form.drawsAllowed) {
+      const drawVal = Number(form.draw);
+      if (!Number.isInteger(drawVal) || drawVal < 0) { setError('Draw points must be a non-negative integer.'); return; }
+    }
+
     setSaving(true);
     setError(null);
     try {
@@ -65,11 +105,13 @@ export default function SportsPage() {
         editionId,
         name: form.name.trim(),
         icon: form.icon || '🏆',
-        // Preserve existing config when editing; use defaults only for new sports
-        groups: existing?.groups ?? ['Group 1'],
-        scoring: existing?.scoring ?? { win: 3, draw: 1 },
-        statType: existing?.statType ?? 'goals',
-        advancing: existing?.advancing ?? 4,
+        groups,
+        scoring: {
+          win: Number(form.win),
+          draw: form.drawsAllowed ? Number(form.draw) : null,
+        },
+        statType: form.statType,
+        advancing: Number(form.advancing),
         active: existing?.active ?? true,
       }, editId ?? undefined);
       closeModal();
@@ -188,10 +230,82 @@ export default function SportsPage() {
                 </div>
               </div>
 
+              <div className="form-field">
+                <label className="form-label">Groups (one per line)</label>
+                <textarea
+                  className="form-input"
+                  rows={4}
+                  value={form.groups}
+                  onChange={(e) => setForm((p) => ({ ...p, groups: e.target.value }))}
+                  placeholder="Group 1&#10;Group 2&#10;Group 3"
+                  style={{ resize: 'vertical', fontFamily: 'inherit' }}
+                />
+              </div>
+
+              <div className="form-field">
+                <label className="form-label">Stat type</label>
+                <select
+                  className="form-input"
+                  value={form.statType}
+                  onChange={(e) => setForm((p) => ({ ...p, statType: e.target.value as 'goals' | 'points' | 'sets' }))}
+                >
+                  <option value="goals">Goals</option>
+                  <option value="points">Points</option>
+                  <option value="sets">Sets</option>
+                </select>
+              </div>
+
+              <div className="form-field">
+                <label className="form-label">Win points</label>
+                <input
+                  type="number"
+                  className="form-input"
+                  min={1}
+                  value={form.win}
+                  onChange={(e) => setForm((p) => ({ ...p, win: Number(e.target.value) }))}
+                  style={{ width: 96 }}
+                />
+              </div>
+
+              <div className="form-field">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}>
+                  <input
+                    type="checkbox"
+                    checked={form.drawsAllowed}
+                    onChange={(e) => setForm((p) => ({ ...p, drawsAllowed: e.target.checked }))}
+                  />
+                  Draws allowed
+                </label>
+                {form.drawsAllowed && (
+                  <div style={{ marginTop: 8 }}>
+                    <label className="form-label">Draw points</label>
+                    <input
+                      type="number"
+                      className="form-input"
+                      min={0}
+                      value={form.draw}
+                      onChange={(e) => setForm((p) => ({ ...p, draw: Number(e.target.value) }))}
+                      style={{ width: 96 }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="form-field">
+                <label className="form-label">Teams advancing (per group)</label>
+                <input
+                  type="number"
+                  className="form-input"
+                  min={1}
+                  value={form.advancing}
+                  onChange={(e) => setForm((p) => ({ ...p, advancing: Number(e.target.value) }))}
+                  style={{ width: 96 }}
+                />
+              </div>
+
               <p style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)', margin: 0, lineHeight: 1.5 }}>
-                Scoring follows the NEG 2026 Rulebook — points awarded per final placement
-                (1st = 9, 2nd = 6, 3rd = 4, 4th = 3, 5th = 2, 6th = 1).
-                Group-stage match points are 3 / 1 / 0 for win / draw / loss.
+                Scoring follows the NEG 2026 Rulebook — overall points per placement are set in the editable points table below.
+                Group-stage match points are set above (win / draw / loss).
               </p>
 
               {error && (
