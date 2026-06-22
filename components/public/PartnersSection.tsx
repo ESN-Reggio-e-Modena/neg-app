@@ -12,16 +12,16 @@ interface PartnerItem {
 }
 
 const FALLBACK_TIER_1: PartnerItem[] = [
-  { name: 'ESN Italy',       src: '/partners/fadeup.png',    href: 'https://www.esnitaly.org/'            },
+  { name: 'ESN Italy',       src: '',                        href: 'https://www.esnitaly.org/'            },
   { name: 'Innocent Drinks', src: '/partners/innocent.png',  href: 'https://www.innocentdrinks.co.uk/'   },
   { name: 'Red Bull',        src: '/partners/redbull.png',   href: 'https://www.redbull.com/'             },
 ];
 
 const FALLBACK_TIER_2: PartnerItem[] = [
-  { name: 'Erasmus Student Network', src: '/partners/aefadeup.webp', href: 'https://esn.org/'                          },
-  { name: 'Comune di Cesenatico',    src: '/partners/ipdj.png',      href: 'https://www.cesenatico.it/'               },
-  { name: 'Pilates Studio 22',       src: '/partners/Pilates__Studio_22.png', href: 'https://www.instagram.com/pilatesstudio22/' },
-  { name: 'PANS & Company',          src: '/partners/pans.png',      href: 'https://www.pans.pt/'                     },
+  { name: 'Erasmus Student Network', src: '',                                   href: 'https://esn.org/'                          },
+  { name: 'Comune di Cesenatico',    src: '',                                   href: 'https://www.cesenatico.it/'               },
+  { name: 'Pilates Studio 22',       src: '/partners/Pilates__Studio_22.png',   href: 'https://www.instagram.com/pilatesstudio22/' },
+  { name: 'PANS & Company',          src: '/partners/pans.png',                 href: 'https://www.pans.pt/'                     },
 ];
 
 /* ─── Component ──────────────────────────────────────────────────────────── */
