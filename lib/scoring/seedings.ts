@@ -17,6 +17,9 @@ export function isRealTeam(id: string | undefined): boolean {
 export function computeSFSeedings(
   sportMatches: Match[],
 ): { sfMatchId: string; teamAId: string; teamBId: string }[] | null {
+  // Bespoke bracket present (quarter-finals) => the OC seeds the knockout manually.
+  if (sportMatches.some((mm) => stageType(mm.stage) === 'QF')) return null;
+
   // All group matches must be finished with real team IDs.
   const groupMatches = sportMatches.filter((m) => isGroupStage(m.stage));
   if (groupMatches.length === 0) return null;
