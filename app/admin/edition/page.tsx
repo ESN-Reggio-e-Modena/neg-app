@@ -42,6 +42,8 @@ export default function EditionPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(BLANK_FORM);
   const [tagline, setTagline] = useState('');
+  const [rulesUrl, setRulesUrl] = useState('');
+  const [rulesLabel, setRulesLabel] = useState('');
   const [venuesJson, setVenuesJson] = useState(EMPTY_ARRAY_JSON);
   const [organizersJson, setOrganizersJson] = useState(EMPTY_ARRAY_JSON);
   const [partnersJson, setPartnersJson] = useState(EMPTY_ARRAY_JSON);
@@ -63,6 +65,8 @@ export default function EditionPage() {
 
   function loadJsonFields(e: Edition) {
     setTagline(e.tagline ?? '');
+    setRulesUrl(e.rulesUrl ?? '');
+    setRulesLabel(e.rulesLabel ?? '');
     setVenuesJson(toJsonString(e.venues));
     setOrganizersJson(toJsonString(e.organizers));
     setPartnersJson(toJsonString(e.partners));
@@ -115,6 +119,8 @@ export default function EditionPage() {
     setSelectedId(null);
     setForm({ ...BLANK_FORM, year: new Date().getFullYear() });
     setTagline('');
+    setRulesUrl('');
+    setRulesLabel('');
     setVenuesJson(EMPTY_ARRAY_JSON);
     setOrganizersJson(EMPTY_ARRAY_JSON);
     setPartnersJson(EMPTY_ARRAY_JSON);
@@ -158,6 +164,8 @@ export default function EditionPage() {
     const payload: FormState = {
       ...form,
       ...(tagline.trim() ? { tagline: tagline.trim() } : {}),
+      ...(rulesUrl.trim() ? { rulesUrl: rulesUrl.trim() } : {}),
+      ...(rulesLabel.trim() ? { rulesLabel: rulesLabel.trim() } : {}),
       venues: parsedVenues,
       organizers: parsedOrganizers,
       partners: parsedPartners,
@@ -369,6 +377,28 @@ export default function EditionPage() {
             placeholder="Short promotional tagline shown on the landing page"
             value={tagline}
             onChange={(e) => { setTagline(e.target.value); setDirty(true); setJustSaved(false); }} />
+        </div>
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="rulesUrl">Rules PDF URL</label>
+          <input id="rulesUrl" className="form-input" type="text"
+            placeholder="/rules/NEG 2026 Rulebook.pdf"
+            value={rulesUrl}
+            onChange={(e) => { setRulesUrl(e.target.value); setDirty(true); setJustSaved(false); }} />
+          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+            Path to the PDF in /public/rules/ (e.g. /rules/NEG 2027 Rulebook.pdf).
+          </p>
+        </div>
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="rulesLabel">Rules PDF Label</label>
+          <input id="rulesLabel" className="form-input" type="text"
+            placeholder="NEG 2026 Rulebook"
+            value={rulesLabel}
+            onChange={(e) => { setRulesLabel(e.target.value); setDirty(true); setJustSaved(false); }} />
+          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+            Display name for the rules PDF link.
+          </p>
         </div>
 
         {jsonError && (

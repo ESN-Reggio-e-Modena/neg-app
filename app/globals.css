@@ -74,7 +74,7 @@
 
 @import "tailwindcss";
 
-/* ─── IEG Design Tokens ──────────────────────────────────────────────────── */
+/* ─── NEG Design Tokens ──────────────────────────────────────────────────── */
 :root {
   /* Primary duo */
   --neg-ink:     #2E3192;  /* ESN Dark Blue — primary brand + "ink" colour */
