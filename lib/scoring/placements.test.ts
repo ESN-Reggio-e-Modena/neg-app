@@ -39,4 +39,18 @@ describe('derivePlacements', () => {
     expect(p.get('b')).toBe(5);
     expect(p.get('d')).toBe(5);
   });
+
+  it('QF loser gets placement 5, QF winner who advances to SF does not', () => {
+    // qfWinner beats qfLoser in QF, then advances to SF
+    const matches = [
+      mt('QF', 'qfWinner', 'qfLoser', 2, 1),
+      mt('SF', 'qfWinner', 'x', 1, 0),
+      mt('SF', 'y', 'z', 1, 0),
+    ];
+    const p = derivePlacements(matches, ['qfWinner', 'qfLoser', 'x', 'y', 'z']);
+    // qfLoser lost in QF — never reaches SF/F/3rd — must get placement 5
+    expect(p.get('qfLoser')).toBe(5);
+    // qfWinner is in SF so it has a real placement (SF loser gets 3, not 5)
+    expect(p.get('qfWinner')).not.toBe(5);
+  });
 });
