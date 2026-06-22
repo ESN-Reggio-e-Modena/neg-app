@@ -18,6 +18,10 @@ export interface Edition {
   organizers?: { name: string; role: string; photoUrl?: string; email?: string }[];
   // Sponsors and institutional partners
   partners?: { name: string; logoUrl?: string; url?: string }[];
+  // URL of the official rules PDF served from /public/rules/
+  rulesUrl?: string;
+  // Display label for the rules PDF download link
+  rulesLabel?: string;
 }
 
 // ─── Sport ──────────────────────────────────────────────────────────────────

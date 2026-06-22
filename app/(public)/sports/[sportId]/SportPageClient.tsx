@@ -18,9 +18,13 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'rules',     label: 'Rules' },
 ];
 
-// All sports use the unified NEG 2026 rulebook
-function getSportRulesPdf(sportName: string): string {
-  return '/rules/NEG 2026 Rulebook.pdf';
+// All sports use the unified NEG rulebook; falls back to today's baked PDF path
+function getSportRulesPdf(editionOverride?: { rulesUrl?: string } | null): string {
+  return editionOverride?.rulesUrl || '/rules/NEG 2026 Rulebook.pdf';
+}
+
+function getSportRulesLabel(editionOverride?: { rulesLabel?: string } | null): string {
+  return editionOverride?.rulesLabel || 'NEG 2026 Rulebook';
 }
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -580,9 +584,9 @@ function Empty({ title, body }: { title: string; body: string }) {
   );
 }
 
-function RulesTab({ sport }: { sport: Sport }) {
-  const pdfUrl = getSportRulesPdf(sport.name);
-  const fileName = pdfUrl.split('/').pop()!;
+function RulesTab({ sport, edition }: { sport: Sport; edition?: { rulesUrl?: string; rulesLabel?: string } | null }) {
+  const pdfUrl = getSportRulesPdf(edition);
+  const fileName = getSportRulesLabel(edition);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -644,7 +648,7 @@ function RulesTab({ sport }: { sport: Sport }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SportPageClient({ sportId }: { sportId: string }) {
-  const { editionId, loading } = useCurrentEdition();
+  const { editionId, edition, loading } = useCurrentEdition();
 
   const [matches,  setMatches]  = useState<Match[]>([]);
   const [sports,   setSports]   = useState<Sport[]>([]);
@@ -777,7 +781,7 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
         {tab === 'overview'  && <OverviewTab sport={sport} matches={matches} sectionMap={sectionMap} sportMatches={sportMatches} />}
         {tab === 'standings' && <GroupStandingsTab sport={sport} sportMatches={sportMatches} sectionMap={sectionMap} advancing={advancing} />}
         {tab === 'bracket'   && <BracketTab sport={sport} sportId={sportId} sportMatches={sportMatches} matches={matches} sectionMap={sectionMap} config={config} />}
-        {tab === 'rules'     && <RulesTab sport={sport} />}
+        {tab === 'rules'     && <RulesTab sport={sport} edition={edition} />}
       </div>
 
       <style>{`
