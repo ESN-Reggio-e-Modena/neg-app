@@ -4,29 +4,16 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 
-/* ─── Fallback OC data (used when edition.organizers is absent/empty) ──── */
+/* ─── Fallback OC data (used when edition.organizers is absent/empty) ────
+   No photo paths: the assets aren't shipped, so omitting them renders the
+   initials avatar directly instead of firing a 404 first. Set photos per
+   member via edition.organizers[].photoUrl in the admin. */
 
 const FALLBACK_OC = [
-  {
-    name: 'Vittoria Olivero',
-    role: 'First Contact Centre',
-    photo: '/volunteers/vittoria_olivero.jpg',
-  },
-  {
-    name: 'Nicola Zatti',
-    role: 'First Contact Centre',
-    photo: '/volunteers/nicola_zatti.jpg',
-  },
-  {
-    name: 'Andrea Damone',
-    role: 'First Contact Centre',
-    photo: '/volunteers/andrea_damone.jpg',
-  },
-  {
-    name: 'Gaia Dalfino',
-    role: 'First Contact Centre',
-    photo: '/volunteers/gaia_dalfino.jpg',
-  },
+  { name: 'Vittoria Olivero', role: 'First Contact Centre' },
+  { name: 'Nicola Zatti', role: 'First Contact Centre' },
+  { name: 'Andrea Damone', role: 'First Contact Centre' },
+  { name: 'Gaia Dalfino', role: 'First Contact Centre' },
 ];
 
 /* ─── Helpers ───────────────────────────────────────────────────────────── */
