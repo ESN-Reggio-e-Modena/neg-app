@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
@@ -16,51 +17,6 @@ interface StaffTeam {
   members: StaffMember[];
 }
 
-/* ─── Hardcoded fallback (used when edition.organizers is absent/empty) ─── */
-
-const FALLBACK_STAFF: StaffTeam[] = [
-  {
-    team: 'Partnerships Team',
-    accentVar: '--neg-blue',
-    members: [
-      { name: 'José Cotrim', photo: '/volunteers/jose-cotrim.jpeg' },
-      { name: 'Pedro Loureiro', photo: '/volunteers/pedro_loureiro.jpeg' },
-    ],
-  },
-  {
-    team: 'Communication Team',
-    accentVar: '--neg-pink',
-    members: [
-      { name: 'José Porto', photo: '/volunteers/jose_porto.jpeg' },
-      { name: 'Lívia Bernardes', photo: '/volunteers/livia_bernardes.png' },
-      { name: 'Marlon Gomes',    photo: '/volunteers/marlon_gomez.png' },
-    ],
-  },
-  {
-    team: 'Social & Cultural Team',
-    accentVar: '--neg-green',
-    members: [
-      { name: 'João Fernandes', photo: '/volunteers/joão_fernandes.png' },
-      { name: 'Marta Mouta',    photo: '/volunteers/marta.png' },
-    ],
-  },
-  {
-    team: 'Logistics Team',
-    accentVar: '--neg-orange',
-    members: [
-      { name: 'Amanda Japiassu', photo: '/volunteers/amanda_japiassu.jpg' },
-      { name: 'Bárbara Ferreira', photo: '/volunteers/barbara_ferreira.png' },
-    ],
-  },
-  {
-    team: 'IT',
-    accentVar: '--neg-ink',
-    members: [
-      { name: 'Adriano Machado', photo: '/volunteers/adriano_machado.jpg' },
-    ],
-  },
-];
-
 /* ─── Helpers ───────────────────────────────────────────────────────────── */
 
 function initials(name: string) {
@@ -75,6 +31,8 @@ function initials(name: string) {
 /* ─── MemberCard (no role shown in staff section) ───────────────────────── */
 
 function StaffMemberCard({ name, photo }: { name: string; photo?: string }) {
+  // ponytail: a set-but-missing photo URL would render a broken-image icon; fall back to initials on load error
+  const [imgFailed, setImgFailed] = useState(false);
   return (
     <div
       className="oc-card"
@@ -100,13 +58,14 @@ function StaffMemberCard({ name, photo }: { name: string; photo?: string }) {
           flexShrink: 0,
         }}
       >
-        {photo ? (
+        {photo && !imgFailed ? (
           <Image
             src={photo}
             alt={name}
             fill
             sizes="(max-width: 640px) 90vw, (max-width: 1024px) 33vw, 280px"
             style={{ objectFit: 'cover', objectPosition: 'top center' }}
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <div
@@ -151,19 +110,31 @@ function StaffMemberCard({ name, photo }: { name: string; photo?: string }) {
 export default function StaffList() {
   const { edition } = useCurrentEdition();
 
-  // When edition.organizers is set and non-empty, group them into a single
-  // "Staff" team (no per-team colour info in the edition shape); otherwise
-  // fall back to the hardcoded FALLBACK_STAFF teams.
-  const staffTeams: StaffTeam[] = (() => {
-    if (edition?.organizers?.length) {
-      return [{
+  // Staff roster is admin-driven via edition.organizers. When unset, show a
+  // neutral "to be announced" state — never a stale roster from a prior edition.
+  const staffTeams: StaffTeam[] = edition?.organizers?.length
+    ? [{
         team: 'Staff',
         accentVar: '--neg-blue',
         members: edition.organizers.map((o) => ({ name: o.name, photo: o.photoUrl })),
-      }];
-    }
-    return FALLBACK_STAFF;
-  })();
+      }]
+    : [];
+
+  if (staffTeams.length === 0) {
+    return (
+      <div
+        style={{
+          padding: '48px 24px',
+          textAlign: 'center',
+          color: 'var(--neg-mute)',
+          border: '1px dashed var(--neg-line)',
+          borderRadius: 'var(--radius-lg)',
+        }}
+      >
+        Volunteer teams will be announced closer to the event.
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
