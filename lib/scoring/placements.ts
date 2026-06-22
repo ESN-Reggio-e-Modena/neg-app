@@ -43,7 +43,7 @@ export function derivePlacements(
     const inKnockouts = new Set<string>();
     for (const mm of matches) {
       const t = stageType(mm.stage);
-      if (t === 'QF' || t === 'SF' || t === 'F' || t === '3rd') {
+      if (t === 'SF' || t === 'F' || t === '3rd') {
         if (mm.teamAId && mm.teamAId !== 'BYE') inKnockouts.add(mm.teamAId);
         if (mm.teamBId && mm.teamBId !== 'BYE') inKnockouts.add(mm.teamBId);
       }
