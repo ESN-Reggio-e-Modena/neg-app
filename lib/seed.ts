@@ -22,6 +22,31 @@ const EDITION: Omit<Edition, 'id'> = {
   coverImageUrl: '',
   openingCeremonyDate: '2026-05-29T15:00',
   pointsTable: { 1: 9, 2: 6, 3: 4, 4: 3, 5: 2, 6: 1 },
+  tagline: 'National Erasmus Games 2026 — Cesenatico, Italy',
+  venues: [
+    {
+      name: 'Centro Sportivo Ponente Ghezzi',
+      address: 'Via Andrea Costa, Cesenatico FC, Italy',
+    },
+    {
+      name: 'Pala Cesenatico',
+      address: 'Via Dei Mille 1, Cesenatico FC, Italy',
+    },
+    {
+      name: 'EuroCamp Cesenatico',
+      address: 'Viale Carducci, Cesenatico FC, Italy',
+    },
+  ],
+  organizers: [
+    { name: 'ESN Italy', role: 'Main Organiser' },
+    { name: 'ESN Cesena', role: 'Local Organiser' },
+    { name: 'NEG 2026 Sports Committee', role: 'Sports Coordination' },
+  ],
+  partners: [
+    { name: 'ESN Italy', url: 'https://www.esnitaly.eu' },
+    { name: 'Comune di Cesenatico', url: 'https://www.comune.cesenatico.fc.it' },
+    { name: 'Regione Emilia-Romagna', url: 'https://www.regione.emilia-romagna.it' },
+  ],
 };
 
 // ─── Sport IDs ───────────────────────────────────────────────────────────────
