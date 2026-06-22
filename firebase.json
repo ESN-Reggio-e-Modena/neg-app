@@ -19,6 +19,11 @@
       ]
     }
   ],
+  "hosting": {
+    "public": "out",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "cleanUrls": true
+  },
   "emulators": {
     "auth": { "port": 9099 },
     "firestore": { "port": 8080 },

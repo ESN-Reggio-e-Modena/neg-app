@@ -1,38 +1,58 @@
 'use client';
 
 import Image from 'next/image';
+import { useCurrentEdition } from '@/lib/edition';
 
-/* ─── Partner data ───────────────────────────────────────────────────────── */
+/* ─── Fallback partner data (NEG-neutral) ────────────────────────────────── */
 
-const TIER_1 = [
-  { name: 'FADEUP',          src: '/partners/fadeup.png',    href: 'https://www.up.pt/fadeup/en/'          },
-  { name: 'AEFADEUP',        src: '/partners/aefadeup.webp', href: 'https://www.instagram.com/aefadeup/'  },
-  { name: 'IPDJ',            src: '/partners/ipdj.png',      href: 'https://ipdj.gov.pt/'                 },
-  { name: 'Doce Alto',       src: '/partners/doce_alto.jpg', href: 'https://docealto.pt/'                 },
-  { name: 'Porto City Hall', src: '/partners/cmporto.jpg',   href: 'https://www.cm-porto.pt/'             },
+interface PartnerItem {
+  name: string;
+  src: string;
+  href: string;
+}
+
+const FALLBACK_TIER_1: PartnerItem[] = [
+  { name: 'ESN Italy',       src: '',                        href: 'https://www.esnitaly.org/'            },
+  { name: 'Innocent Drinks', src: '/partners/innocent.png',  href: 'https://www.innocentdrinks.co.uk/'   },
+  { name: 'Red Bull',        src: '/partners/redbull.png',   href: 'https://www.redbull.com/'             },
 ];
 
-const TIER_2 = [
-  { name: 'Polytechnic of Porto', src: '/partners/pporto.png',             href: 'https://www.ipp.pt/?set_language=en'                              },
-  { name: 'Innocent Drinks',      src: '/partners/innocent.png',           href: 'https://www.innocentdrinks.co.uk/home'                            },
-  { name: 'MadLobos',             src: '/partners/madlobos.png',           href: 'https://www.madloboscarhire.com/en/porto.html'                    },
-  { name: 'Fenianos',             src: '/partners/fenianos.jpg',           href: 'https://www.clubefenianos.pt/'                                    },
-  { name: 'Red Bull',             src: '/partners/redbull.png',            href: 'https://www.redbull.com/'                                         },
-  { name: 'Rangel',               src: '/partners/rangel.png',             href: 'https://www.rangel.com/en/'                                       },
-  { name: 'Milho Rei',            src: '/partners/milho_rei.jpeg',         href: 'https://www.facebook.com/milhoreiconfeitariapadaria/'             },
-  { name: 'Pilates Studio 22',    src: '/partners/Pilates__Studio_22.png', href: 'https://www.instagram.com/pilatesstudio22/'                       },
-  { name: 'ISEP',                 src: '/partners/isep.png',               href: 'https://www.isep.ipp.pt/ISEP/History'                             },
-  { name: 'PANS & Company',       src: '/partners/pans.png',               href: 'https://www.pans.pt/'                                             },
-  { name: 'Saborosa',             src: '/partners/saborosa.jpeg',          href: 'https://saborosa.pt/'                                             },
+const FALLBACK_TIER_2: PartnerItem[] = [
+  { name: 'Erasmus Student Network', src: '',                                   href: 'https://esn.org/'                          },
+  { name: 'Comune di Cesenatico',    src: '',                                   href: 'https://www.cesenatico.it/'               },
+  { name: 'Pilates Studio 22',       src: '/partners/Pilates__Studio_22.png',   href: 'https://www.instagram.com/pilatesstudio22/' },
+  { name: 'PANS & Company',          src: '/partners/pans.png',                 href: 'https://www.pans.pt/'                     },
 ];
 
 /* ─── Component ──────────────────────────────────────────────────────────── */
 
 export default function PartnersSection() {
+  const { edition } = useCurrentEdition();
+
+  // When edition.partners is set and non-empty, split into two tiers by index;
+  // else fall back to the hardcoded NEG-neutral constants above.
+  const hasEditionPartners = !!(edition?.partners?.length);
+
+  const tier1: PartnerItem[] = hasEditionPartners
+    ? (edition!.partners!.slice(0, Math.ceil(edition!.partners!.length / 2)).map((p) => ({
+        name: p.name,
+        src: p.logoUrl ?? '',
+        href: p.url ?? '#',
+      })))
+    : FALLBACK_TIER_1;
+
+  const tier2: PartnerItem[] = hasEditionPartners
+    ? (edition!.partners!.slice(Math.ceil(edition!.partners!.length / 2)).map((p) => ({
+        name: p.name,
+        src: p.logoUrl ?? '',
+        href: p.url ?? '#',
+      })))
+    : FALLBACK_TIER_2;
+
   return (
     <section
       className="home-section partners-section"
-      style={{ background: 'var(--ieg-soft)', borderBottom: '1px solid var(--ieg-line)' }}
+      style={{ background: 'var(--neg-soft)', borderBottom: '1px solid var(--neg-line)' }}
     >
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
 
@@ -50,19 +70,19 @@ export default function PartnersSection() {
           <p style={{
             fontFamily: 'var(--font-body)',
             fontSize: '1rem',
-            color: 'var(--ieg-mute)',
+            color: 'var(--neg-mute)',
             maxWidth: 560,
             margin: '0 auto',
             lineHeight: 1.65,
           }}>
-            The National Erasmus Games Cesenatico 2026 is proudly supported by
+            The National Erasmus Games are proudly supported by
             these organisations and brands.
           </p>
         </div>
 
         {/* ── Tier 1 ── Large, full-colour, elevated cards */}
         <div className="partners-tier1">
-          {TIER_1.map((p) => (
+          {tier1.map((p) => (
             <a
               key={p.name}
               href={p.href}
@@ -72,13 +92,19 @@ export default function PartnersSection() {
               className="partner-card partner-card--t1"
             >
               <div className="partner-logo-wrap">
-                <Image
-                  src={p.src}
-                  alt={p.name}
-                  fill
-                  sizes="(max-width: 600px) 140px, 190px"
-                  style={{ objectFit: 'contain' }}
-                />
+                {p.src ? (
+                  <Image
+                    src={p.src}
+                    alt={p.name}
+                    fill
+                    sizes="(max-width: 600px) 140px, 190px"
+                    style={{ objectFit: 'contain' }}
+                  />
+                ) : (
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--neg-mute)', textAlign: 'center', padding: '0 8px' }}>
+                    {p.name}
+                  </span>
+                )}
               </div>
             </a>
           ))}
@@ -89,7 +115,7 @@ export default function PartnersSection() {
 
         {/* ── Tier 2 ── Medium, slightly muted until hover */}
         <div className="partners-tier2">
-          {TIER_2.map((p) => (
+          {tier2.map((p) => (
             <a
               key={p.name}
               href={p.href}
@@ -99,13 +125,19 @@ export default function PartnersSection() {
               className="partner-card partner-card--t2"
             >
               <div className="partner-logo-wrap">
-                <Image
-                  src={p.src}
-                  alt={p.name}
-                  fill
-                  sizes="(max-width: 600px) 110px, 150px"
-                  style={{ objectFit: 'contain' }}
-                />
+                {p.src ? (
+                  <Image
+                    src={p.src}
+                    alt={p.name}
+                    fill
+                    sizes="(max-width: 600px) 110px, 150px"
+                    style={{ objectFit: 'contain' }}
+                  />
+                ) : (
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--neg-mute)', textAlign: 'center', padding: '0 6px' }}>
+                    {p.name}
+                  </span>
+                )}
               </div>
             </a>
           ))}
@@ -130,8 +162,8 @@ export default function PartnersSection() {
 
         /* ── Shared card ────────────────────────────────────────────────── */
         .partner-card {
-          background: var(--ieg-paper);
-          border: 1.5px solid var(--ieg-line);
+          background: var(--neg-paper);
+          border: 1.5px solid var(--neg-line);
           border-radius: var(--radius-lg);
           display: flex;
           align-items: center;
@@ -176,13 +208,16 @@ export default function PartnersSection() {
           position: relative;
           width: 100%;
           height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         /* ── Divider ────────────────────────────────────────────────────── */
         .partners-divider {
           width: 60px;
           height: 2px;
-          background: var(--ieg-line);
+          background: var(--neg-line);
           border-radius: 1px;
           margin: 36px auto;
         }

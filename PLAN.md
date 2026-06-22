@@ -1,13 +1,13 @@
-# International Erasmus Games
+# National Erasmus Games
 ## Website & Admin Panel — Project Brief
 
-*Prepared by ESN Porto · Stack: Next.js + Firebase*
+*Prepared by ESN Cesenatico · Stack: Next.js + Firebase*
 
 ---
 
 ## 1. Overview
 
-The International Erasmus Games (IEG) is a multi-sport event held annually for members of the Erasmus Student Network. Each edition brings together hundreds of participants from ESN sections across Europe to compete in sports such as 3x3 basketball, futsal, volleyball and athletics.
+The National Erasmus Games (NEG) is a multi-sport event held annually for members of the Erasmus Student Network. Each edition brings together hundreds of participants from ESN sections across Europe to compete in sports such as 3x3 basketball, futsal, volleyball and athletics.
 
 We need a public-facing website that (a) presents the event clearly before it starts, and (b) shows live standings, results and brackets during the competition. The site must be paired with a lightweight admin panel that allows a single organiser to add sports, register teams, record match results and publish standings without touching code or the database directly.
 
@@ -42,7 +42,7 @@ Erasmus students, ESN volunteers and section members who want to know when and w
 
 ### Admin
 
-A single organiser from ESN Porto. Logs in with email + password. Can do everything: create the edition, add sports, register teams, create matches, enter results, publish standings. No tiered roles in this version — simpler is better.
+A single organiser from ESN Cesenatico. Logs in with email + password. Can do everything: create the edition, add sports, register teams, create matches, enter results, publish standings. No tiered roles in this version — simpler is better.
 
 ---
 

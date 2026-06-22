@@ -25,7 +25,7 @@ export function derivePlacements(
     if (!placements.has(win)) placements.set(win, 3);
     if (!placements.has(los)) placements.set(los, 4);
   } else {
-    // Canonical rule (resolves IEG drift): SF losers share 3 transiently.
+    // Canonical rule (resolves historical drift): SF losers share 3 transiently.
     for (const sf of matches.filter((mm) => stageType(mm.stage) === 'SF' && decisive(mm))) {
       const los = sf.scoreA > sf.scoreB ? sf.teamBId : sf.teamAId;
       if (!placements.has(los)) placements.set(los, 3);

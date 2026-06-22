@@ -25,7 +25,7 @@ export default function LeaderboardPreview() {
   if (topRows.length === 0) return null;
 
   return (
-    <section className="home-section" style={{ borderBottom: '1px solid var(--ieg-line)' }}>
+    <section className="home-section" style={{ borderBottom: '1px solid var(--neg-line)' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         {/* Header */}
         <div style={{
@@ -54,15 +54,15 @@ export default function LeaderboardPreview() {
 
         {/* Table/List Preview */}
         <div style={{
-          background: 'var(--ieg-paper)',
-          border: '1.5px solid var(--ieg-line)',
+          background: 'var(--neg-paper)',
+          border: '1.5px solid var(--neg-line)',
           borderRadius: 'var(--radius-lg)',
           overflow: 'hidden'
         }}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ borderBottom: '1.5px solid var(--ieg-line)' }}>
+                <tr style={{ borderBottom: '1.5px solid var(--neg-line)' }}>
                   <th style={{ width: 80, padding: '16px 24px' }}>Rank</th>
                   <th style={{ padding: '16px 24px' }}>Section</th>
                   <th style={{ textAlign: 'right', padding: '16px 24px', width: 140 }}>Points</th>
@@ -80,7 +80,7 @@ export default function LeaderboardPreview() {
                     <tr
                       key={row.sectionId}
                       style={{
-                        borderBottom: i < topRows.length - 1 ? '1px solid var(--ieg-line)' : 'none',
+                        borderBottom: i < topRows.length - 1 ? '1px solid var(--neg-line)' : 'none',
                         background: 'transparent',
                         transition: 'background 0.15s ease'
                       }}
@@ -91,7 +91,7 @@ export default function LeaderboardPreview() {
                           <span className="mono" style={{
                             fontSize: 15,
                             fontWeight: isTop3 ? 700 : 500,
-                            color: isTop3 ? 'var(--ieg-ink)' : 'var(--ieg-mute)',
+                            color: isTop3 ? 'var(--neg-ink)' : 'var(--neg-mute)',
                             fontVariantNumeric: 'tabular-nums',
                           }}>
                             {String(rank).padStart(2, '0')}
@@ -115,11 +115,11 @@ export default function LeaderboardPreview() {
                             <span className="flag flag--lg flag-empty" aria-hidden="true" />
                           )}
                           <div>
-                            <div style={{ fontWeight: 600, fontSize: '0.98rem', color: 'var(--ieg-ink)' }}>
+                            <div style={{ fontWeight: 600, fontSize: '0.98rem', color: 'var(--neg-ink)' }}>
                               {section?.name ?? 'Unknown section'}
                             </div>
                             {section?.country && (
-                              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ieg-mute)', marginTop: 2 }}>
+                              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)', marginTop: 2 }}>
                                 {section.country}
                               </div>
                             )}
@@ -130,7 +130,7 @@ export default function LeaderboardPreview() {
                         <span style={{
                           fontSize: '1.4rem',
                           fontWeight: 700,
-                          color: 'var(--ieg-ink)',
+                          color: 'var(--neg-ink)',
                           letterSpacing: '-0.02em',
                           fontVariantNumeric: 'tabular-nums'
                         }}>

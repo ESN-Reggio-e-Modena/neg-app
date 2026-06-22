@@ -41,7 +41,7 @@ export default function SeedPage() {
     <div style={{ maxWidth: 720 }}>
       <div style={{ marginBottom: 32 }}>
         <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Seed demo data</h1>
-        <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+        <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
           Populate the database with a sample edition so every page has something to show.
         </p>
       </div>
@@ -52,19 +52,19 @@ export default function SeedPage() {
         background: 'rgba(244,121,32,0.06)',
         border: '1px solid rgba(244,121,32,0.3)',
         borderRadius: 'var(--radius-md)',
-        fontSize: '0.88rem', color: 'var(--ieg-dark)',
+        fontSize: '0.88rem', color: 'var(--neg-dark)',
       }}>
-        <AlertTriangle size={18} color="var(--ieg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
+        <AlertTriangle size={18} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
           All demo data is scoped to the edition ID{' '}
-          <code style={{ background: 'var(--ieg-off)', padding: '1px 6px', borderRadius: 4 }}>{DEMO_EDITION_ID}</code>{' '}
+          <code style={{ background: 'var(--neg-off)', padding: '1px 6px', borderRadius: 4 }}>{DEMO_EDITION_ID}</code>{' '}
           — seeding and wiping do not touch any other edition you may have created.
         </div>
       </div>
 
       <div className="card" style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: '1.05rem', marginTop: 0, marginBottom: 6 }}>What this creates</h2>
-        <ul style={{ color: 'var(--ieg-grey)', fontSize: '0.9rem', margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>
+        <ul style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>
           <li>1 edition — <strong>NEG 2026, Cesenatico</strong> (29–31 May 2026), marked as current</li>
           <li>4 sports — Futsal 5v5 (13 teams · 4 groups), Volleyball 6v6 (13 teams · 3 groups), Street Basket 3v3 (11 teams · 2 groups), Beach Volley 3v3 (14 teams · 3 groups)</li>
           <li>Sections — Italian ESN sections competing across all 4 sports; multi-sport sections share one doc (noId groups multi-team entries)</li>
@@ -89,10 +89,10 @@ export default function SeedPage() {
           background: 'rgba(122,193,67,0.1)',
           border: '1px solid rgba(122,193,67,0.3)',
           borderRadius: 'var(--radius-md)',
-          fontSize: '0.9rem', color: 'var(--ieg-dark)',
+          fontSize: '0.9rem', color: 'var(--neg-dark)',
         }}>
-          <CheckCircle2 size={18} color="var(--ieg-green)" />
-          Seeded <strong>{status.summary.sports}</strong> sports, <strong>{status.summary.sections}</strong> sections and <strong>{status.summary.matches}</strong> matches. Visit <a href="/" target="_blank" style={{ color: 'var(--ieg-cyan)' }}>the public site</a> to see the result.
+          <CheckCircle2 size={18} color="var(--neg-green)" />
+          Seeded <strong>{status.summary.sports}</strong> sports, <strong>{status.summary.sections}</strong> sections and <strong>{status.summary.matches}</strong> matches. Visit <a href="/" target="_blank" style={{ color: 'var(--neg-cyan)' }}>the public site</a> to see the result.
         </div>
       )}
 
@@ -102,7 +102,7 @@ export default function SeedPage() {
           background: 'rgba(0,174,239,0.06)',
           border: '1px solid rgba(0,174,239,0.2)',
           borderRadius: 'var(--radius-md)',
-          fontSize: '0.9rem', color: 'var(--ieg-dark)',
+          fontSize: '0.9rem', color: 'var(--neg-dark)',
         }}>
           Demo data wiped.
         </div>
@@ -114,7 +114,7 @@ export default function SeedPage() {
           background: 'rgba(236,0,140,0.06)',
           border: '1px solid rgba(236,0,140,0.3)',
           borderRadius: 'var(--radius-md)',
-          fontSize: '0.9rem', color: 'var(--ieg-magenta)',
+          fontSize: '0.9rem', color: 'var(--neg-magenta)',
         }}>
           {status.message}
         </div>

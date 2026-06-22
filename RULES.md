@@ -1,10 +1,10 @@
-# IEG Scoring & Competition Rules
+# NEG Scoring & Competition Rules
 
 Reference for the scoring and competition structure implemented on the site.
-Aligned with the **IEG Rulebook 2025-12-14** and the choices the OC made for
+Aligned with the **NEG Rulebook 2025-12-14** and the choices the OC made for
 this edition.
 
-The single source of truth in code is [`lib/iegPoints.ts`](lib/iegPoints.ts) —
+The single source of truth in code is [`lib/scoring/`](lib/scoring/) —
 this document mirrors its behaviour. If a discrepancy appears, the code wins
 and this doc should be updated.
 
@@ -110,7 +110,7 @@ no secondary loser-bracket UI.
 
 ---
 
-## 5. IEG points (final placement → overall points)
+## 5. NEG points (final placement → overall points)
 
 The fixed table from the rulebook:
 
@@ -124,8 +124,8 @@ The fixed table from the rulebook:
 | 6th       | 1      |
 | 7th+      | 0      |
 
-Each team's IEG points per sport are the value for its derived placement.
-Overall NO ranking is the **sum of IEG points across all sports**. The
+Each team's NEG points per sport are the value for its derived placement.
+Overall NO ranking is the **sum of NEG points across all sports**. The
 overall leaderboard ties are broken alphabetically by section name (a
 deterministic fallback only — the rulebook doesn't dictate a tiebreaker for
 total points).
@@ -141,14 +141,14 @@ rulebook's "best-team-per-NO" rule can be activated later without a rewrite.
 
 If an NO ever fields multiple teams in one sport, only its **best-placed**
 team scores. Every NO behind a filtered duplicate is **promoted by one slot**
-of the IEG table:
+of the NEG table:
 
 > Example from the rulebook — ESN Colombia takes 1st and 2nd, ESN Australia
 > takes 3rd. Colombia gets 9 (1st-slot), Australia gets **6** (2nd-slot, not
 > 4) because the 2nd slot was "consumed" by a filtered Colombia team.
 
 This is unused for now because each section = its own NO, but the logic is
-in [`awardPointsForSport`](lib/iegPoints.ts) and unit-tested.
+in [`awardPointsForSport`](lib/scoring/points.ts) and unit-tested.
 
 ### Tie rule
 
@@ -191,10 +191,10 @@ The following are exercised by the inline sanity test (`pointsFor` +
 
 | Concern                             | File                                              |
 | ----------------------------------- | ------------------------------------------------- |
-| Points table, group standings, placement derivation, NO cascade | [`lib/iegPoints.ts`](lib/iegPoints.ts) |
+| Points table, group standings, placement derivation, NO cascade | [`lib/scoring/`](lib/scoring/) |
 | Standings recompute (client-side)   | [`lib/standings.ts`](lib/standings.ts)            |
 | Standings recompute (Cloud Function safety-net) | [`functions/src/index.ts`](functions/src/index.ts) |
 | Match stage vocabulary (admin)      | [`app/admin/matches/page.tsx`](app/admin/matches/page.tsx) |
 | Public group + bracket + podium     | [`app/(public)/results/page.tsx`](app/(public)/results/page.tsx) |
-| Public standings + IEG legend       | [`app/(public)/standings/page.tsx`](app/(public)/standings/page.tsx) |
+| Public standings + NEG legend       | [`app/(public)/standings/page.tsx`](app/(public)/standings/page.tsx) |
 | Demo seed (10/6/7 teams, all matches) | [`lib/seed.ts`](lib/seed.ts)                    |
