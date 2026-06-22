@@ -1,0 +1,88 @@
+// Deterministic date helpers — avoid SSR/client TZ drift by parsing the ISO
+// string manually rather than instantiating `new Date(iso)` (which localises).
+
+export const WEEKDAYS_SHORT = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+export const WEEKDAYS_LONG  = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const MONTHS_LONG    = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MONTHS_SHORT   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function parseDateOnly(iso: string): { year: number; month: number; day: number } | null {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return { year: Number(m[1]), month: Number(m[2]) - 1, day: Number(m[3]) };
+}
+
+export function parseTime(iso: string): string {
+  const m = iso.match(/T(\d{2}):(\d{2})/);
+  return m ? `${m[1]}:${m[2]}` : '';
+}
+
+export function parseDateKey(iso: string): string {
+  const m = iso.match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : iso;
+}
+
+export function weekdayIndex(iso: string): number {
+  const d = parseDateOnly(iso);
+  if (!d) return 0;
+  return new Date(Date.UTC(d.year, d.month, d.day)).getUTCDay();
+}
+
+export function formatDayHeading(iso: string): string {
+  const d = parseDateOnly(iso);
+  if (!d) return iso;
+  return `${WEEKDAYS_LONG[weekdayIndex(iso)]}, ${d.day} ${MONTHS_LONG[d.month]}`;
+}
+
+export function formatDayShort(iso: string): string {
+  const d = parseDateOnly(iso);
+  if (!d) return iso;
+  return `${d.day} ${MONTHS_SHORT[d.month].toUpperCase()}`;
+}
+
+export function formatDateRange(startIso: string, endIso: string): string {
+  const s = parseDateOnly(startIso);
+  const e = parseDateOnly(endIso);
+  if (!s || !e) return '';
+  if (s.year === e.year && s.month === e.month) {
+    return `${s.day}–${e.day} ${MONTHS_LONG[e.month]} ${e.year}`;
+  }
+  if (s.year === e.year) {
+    return `${s.day} ${MONTHS_SHORT[s.month]} – ${e.day} ${MONTHS_SHORT[e.month]} ${e.year}`;
+  }
+  return `${s.day} ${MONTHS_SHORT[s.month]} ${s.year} – ${e.day} ${MONTHS_SHORT[e.month]} ${e.year}`;
+}
+
+export function formatDateRangeMono(startIso: string, endIso: string): string {
+  const s = parseDateOnly(startIso);
+  const e = parseDateOnly(endIso);
+  if (!s || !e) return '';
+  if (s.year === e.year && s.month === e.month) {
+    return `${String(s.day).padStart(2,'0')} — ${String(e.day).padStart(2,'0')} ${MONTHS_SHORT[e.month].toUpperCase()} ${e.year}`;
+  }
+  return `${String(s.day).padStart(2,'0')} ${MONTHS_SHORT[s.month].toUpperCase()} — ${String(e.day).padStart(2,'0')} ${MONTHS_SHORT[e.month].toUpperCase()} ${e.year}`;
+}
+
+export interface TimeLeft {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  total: number;
+}
+
+export function getTimeLeft(targetIso: string): TimeLeft {
+  if (!targetIso) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
+  const target = new Date(targetIso).getTime();
+  if (Number.isNaN(target)) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
+  const diff = Math.max(0, target - Date.now());
+  return {
+    days:    Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours:   Math.floor((diff / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((diff / 1000 / 60) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+    total:   diff,
+  };
+}
+
+export function pad2(n: number): string { return String(n).padStart(2, '0'); }
