@@ -1,36 +1,233 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# National Erasmus Games — Tournament App
 
-## Getting Started
+The official web app for the **National Erasmus Games (NEG)** — a multi‑sport
+tournament run by ESN Italy. It serves two audiences from one codebase:
 
-First, run the development server:
+- **Public site** — schedule, live scores, sport pages, overall standings and
+  the organising team, for participants and spectators.
+- **Admin console** — a password‑protected back office where organisers manage
+  the edition, sports, sections (teams), matches, the group draw and standings.
+
+Everything that changes from year to year (host city, dates, branding, rules,
+teams, schedule…) is **data**, edited from the admin UI — not code. Running a
+new edition is an admin task, not a redeploy.
+
+🔗 **Live:** https://neg-app-test.web.app
+
+---
+
+## Tech stack
+
+| Area        | Choice                                                            |
+|-------------|-------------------------------------------------------------------|
+| Framework   | [Next.js](https://nextjs.org) 16 (App Router, Turbopack)          |
+| Language    | TypeScript, React 19 (React Compiler enabled)                     |
+| Styling     | Tailwind CSS v4 + plain CSS variables                             |
+| Data        | Firebase **Firestore** (real‑time)                                |
+| Auth        | Firebase **Auth** (email/password)                                |
+| Server      | Firebase **Cloud Functions** v2 (standings recompute)             |
+| Hosting     | Firebase **Hosting** (static export)                              |
+| Tests       | [Vitest](https://vitest.dev) — the scoring engine is unit‑tested  |
+
+The site is built as a **static export** (`output: 'export'`) and served from
+Firebase Hosting. All live data is read from Firestore in the browser, so the
+static HTML never needs to be rebuilt when results change.
+
+---
+
+## Quick start
+
+### Prerequisites
+
+- **Node.js 20+** and npm
+- A **Firebase project** (Firestore + Auth + Hosting). You can reuse the
+  existing `neg-app-test` project or create your own.
+- The [Firebase CLI](https://firebase.google.com/docs/cli): `npm i -g firebase-tools`
+
+### 1. Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <this-repo-url>
+cd neg-app
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy the example file and fill in your Firebase **web app** config (Firebase
+console → Project settings → *Your apps* → SDK setup):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env.local
+```
 
-## Learn More
+```dotenv
+# .env.local — all values are public client config (safe to expose)
+NEXT_PUBLIC_FIREBASE_API_KEY=...
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=...
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=...
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=...
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
+NEXT_PUBLIC_FIREBASE_APP_ID=...
+```
 
-To learn more about Next.js, take a look at the following resources:
+> These `NEXT_PUBLIC_*` values ship in the browser bundle by design — that is
+> normal for Firebase. Access control lives in the Firestore security rules and
+> Auth, **not** in hiding the API key.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Run
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run dev        # http://localhost:3000  (public site)
+                   # http://localhost:3000/admin/login  (admin)
+```
 
-## Deploy on Vercel
+### 4. Create the first admin
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Any user who can sign in is treated as an organiser (see
+[Security](#security)). Create an account in the Firebase console
+(**Authentication → Users → Add user**), then log in at `/admin/login`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Useful commands
+
+```bash
+npm run dev      # Dev server with hot reload
+npm run build    # Production build → static export in ./out
+npm start        # Serve a production build locally
+npm test         # Run the scoring-engine unit tests (Vitest)
+npm run test:watch
+```
+
+---
+
+## Project structure
+
+```
+app/
+  (public)/          Public site (home, schedule, sports, overall, organizers)
+  admin/             Back office (login, edition, sports, sections, matches,
+                     draw, standings, seed) — gated by app/admin/layout.tsx
+components/          Shared + public UI components
+lib/
+  firebase.ts        Firebase SDK init (reads NEXT_PUBLIC_* env)
+  auth.tsx           Auth context / useAuth()
+  edition.tsx        Current-edition context / useCurrentEdition()
+  firestore.ts       All Firestore reads/writes + real-time subscriptions
+  scoring/           Pure, unit-tested scoring engine (points, standings,
+                     group advancement, placements, tie-breaks…)
+functions/
+  src/index.ts       Cloud Function: recompute standings on any match write
+  src/_shared/       COPY of lib/scoring, used server-side (see note below)
+firestore.rules      Security rules
+firebase.json        Hosting / Functions / Firestore / emulators config
+types/index.ts       Shared TypeScript types (Edition, Sport, Section, Match…)
+```
+
+### The scoring engine is shared, and it's the source of truth
+
+`lib/scoring/` (client) and `functions/src/_shared/` (server) must stay in sync
+— the Cloud Function recomputes standings as a safety net using the same logic.
+After changing anything under `lib/scoring/`, mirror it:
+
+```bash
+node functions/scripts/sync-shared.mjs
+```
+
+The engine is covered by Vitest tests — **run `npm test` before committing
+scoring changes.**
+
+---
+
+## Data model
+
+All collections live in Firestore. The "which edition is live" pointer is the
+singleton `settings/current`.
+
+| Collection         | Holds                                                         |
+|--------------------|---------------------------------------------------------------|
+| `editions/{id}`    | Year, city, dates, branding, rules link, venues, organisers…  |
+| `settings/current` | `{ editionId }` — the edition the public site displays         |
+| `sports/{id}`      | A sport: scoring rules, groups, advancement, points table     |
+| `sections/{id}`    | A team / ESN section (name, country, flag)                    |
+| `matches/{id}`     | A fixture: sport, two sections, datetime, venue, stage, score |
+| `standings/{editionId}` | Computed standings (overall + per sport)                 |
+| `draws/{editionId}`| Group-draw slot → section assignments                          |
+| `auditLog/{id}`    | Append-only admin action log (immutable)                       |
+
+---
+
+## Running a new edition (yearly playbook)
+
+No code changes needed:
+
+1. **Admin → Edition** — create a new edition (year, host city, dates, opening
+   ceremony, cover image, rules PDF link). Mark it **current** to flip the whole
+   public site over.
+2. **Admin → Sports** — add/enable the sports for this edition and their scoring
+   rules and final-placement points table.
+3. **Admin → Sections** — add the participating ESN sections (teams).
+4. **Admin → Draw** — assign sections to group slots, then *apply* the draw to
+   generate/seed matches.
+5. **Admin → Matches** — schedule fixtures (date, time, venue, stage).
+6. **During the event** — enter scores in **Matches**; standings recompute
+   automatically (client-side and via the Cloud Function safety net).
+
+The rules PDF is read from `/public/rules/` — drop the new year's PDF there and
+point the edition's *rules URL* at it (e.g. `/rules/NEG 2027 Rulebook.pdf`).
+
+---
+
+## Deployment (Firebase)
+
+```bash
+firebase login
+firebase use <your-project-id>          # e.g. neg-app-test
+
+# Hosting (static site)
+npm run build && firebase deploy --only hosting
+
+# Security rules
+firebase deploy --only firestore:rules
+
+# Cloud Functions (standings recompute)
+firebase deploy --only functions
+```
+
+`firebase.json` is already configured: Hosting serves `./out`, Functions deploy
+from `./functions` (Node 20), and the emulator suite is wired for local dev
+(`firebase emulators:start`).
+
+---
+
+## Security
+
+The Firestore rules give **public read** access (the site is public) and allow
+**writes to any signed-in user**. This is a deliberate single-organisation
+model: there is one admin role, and every authenticated organiser may edit the
+shared dataset.
+
+⚠️ **Before opening sign-up to the public**, harden this — see the commented
+guidance at the top of [`firestore.rules`](./firestore.rules): gate writes on a
+custom `admin` claim and/or disable public email/password sign-up in the
+Firebase console. Until then, only hand out credentials to trusted organisers.
+
+---
+
+## Contributing / maintenance notes
+
+- **Branch off `main`**, open a PR. Keep changes scoped.
+- **Run `npm test` and `npm run build`** before pushing; both must be green.
+- The codebase targets the **React Compiler** — avoid `setState` directly in an
+  effect body and `try/finally` in components (the compiler can't optimise them;
+  prefer derived state, the during-render adjust pattern, or cleanup-time resets).
+- Keep `lib/scoring/` and `functions/src/_shared/` in sync (see above).
+- Yearly/variable content belongs in the `edition` document, not in code, with a
+  sensible fallback for when a field is unset.
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE). Built for ESN Italy.
