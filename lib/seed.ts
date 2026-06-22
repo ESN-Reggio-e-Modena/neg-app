@@ -241,10 +241,11 @@ function roundRobin(
 // Playoff skeleton: QF × (advancing/2), SF × 2, 3rd × 1, F × 1.
 // advancing must be even. All teamAId/teamBId = 'TBD'.
 function playoffSkeleton(sportId: string, advancing: number, venue: string, startDt: string): Omit<Match, 'editionId'>[] {
+  if (advancing % 2 !== 0) throw new Error(`playoffSkeleton: advancing must be even, got ${advancing}`);
   const prefix = sportId.replace(/^sp-/, '');
   const matches: Omit<Match, 'editionId'>[] = [];
-  const qfCount = advancing / 2; // e.g. 8 advancing → 4 QFs
-  for (let i = 1; i <= qfCount; i++) {
+  const qf = Math.floor(advancing / 2); // e.g. 8 advancing → 4 QFs
+  for (let i = 1; i <= qf; i++) {
     matches.push(makeMatch(`m-${prefix}-qf${i}`, sportId, 'TBD', 'TBD', 'QF', venue, startDt));
   }
   matches.push(makeMatch(`m-${prefix}-sf1`, sportId, 'TBD', 'TBD', 'SF', venue, startDt));

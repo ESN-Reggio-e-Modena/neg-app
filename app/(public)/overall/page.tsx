@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCurrentEdition } from '@/lib/edition';
-import { subscribeStandings, subscribeSections, subscribeSports, subscribeEdition } from '@/lib/firestore';
+import { subscribeStandings, subscribeSections, subscribeSports } from '@/lib/firestore';
 import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
-import type { Edition, Standings, Section, Sport } from '@/types';
+import type { Standings, Section, Sport } from '@/types';
 import { emojiToIso } from '@/lib/flags';
 
 function ordinal(n: number): string {
@@ -16,17 +16,11 @@ function ordinal(n: number): string {
 }
 
 export default function OverallPage() {
-  const { editionId, loading } = useCurrentEdition();
-  const [edition,   setEdition]  = useState<Edition | null>(null);
+  const { editionId, edition, loading } = useCurrentEdition();
   const [standings, setStandings] = useState<Standings | null>(null);
   const [sections,  setSections]  = useState<Section[]>([]);
   const [sports,    setSports]    = useState<Sport[]>([]);
   const [, tick] = useState(0);
-
-  useEffect(() => {
-    if (!editionId) { setEdition(null); return; }
-    return subscribeEdition(editionId, setEdition);
-  }, [editionId]);
 
   useEffect(() => {
     if (!editionId) { setStandings(null); setSections([]); setSports([]); return; }
