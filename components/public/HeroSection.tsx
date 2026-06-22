@@ -12,11 +12,18 @@ export default function HeroSection() {
   const [sports, setSports] = useState<Sport[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
   const [mounted, setMounted] = useState(false);
+  const [now, setNow] = useState(0);
   const [time, setTime] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 });
 
   const targetIso = edition?.openingCeremonyDate ?? '';
 
-  useEffect(() => { setMounted(true); }, []);
+  // Read the clock from state, not during render (rules-of-react purity); tick once a second.
+  useEffect(() => {
+    setMounted(true);
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     if (!editionId) { setSports([]); setSections([]); return; }
@@ -32,7 +39,6 @@ export default function HeroSection() {
     return () => clearInterval(t);
   }, [targetIso]);
 
-  const now = mounted ? Date.now() : 0;
   const startMs = edition?.startDate ? new Date(edition.startDate).getTime() : null;
   const endMs = edition?.endDate ? new Date(edition.endDate).getTime() : null;
   // Use openingCeremonyDate as the "go live" threshold; fall back to startDate if not set
