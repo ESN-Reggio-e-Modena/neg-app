@@ -158,7 +158,7 @@ export default function ScheduleSection() {
                 fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase',
                 color: 'rgba(255,255,255,0.55)', marginBottom: 12,
               }}>
-                IEG Porto 2026
+                NEG Cesenatico 2026
               </div>
               <h1 style={{
                 fontSize: 'clamp(3rem, 7vw, 6rem)',

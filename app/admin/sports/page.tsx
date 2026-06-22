@@ -110,7 +110,7 @@ export default function SportsPage() {
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Sports</h1>
           <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
-            Manage the sports running this edition. All sports follow the IEG group-stage → knockout format.
+            Manage the sports running this edition. All sports follow the NEG group-stage → knockout format.
           </p>
         </div>
         <button className="btn-primary" onClick={openAdd}>
@@ -189,7 +189,7 @@ export default function SportsPage() {
               </div>
 
               <p style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)', margin: 0, lineHeight: 1.5 }}>
-                Scoring is fixed by the IEG Rulebook 2025 — points awarded per final placement
+                Scoring follows the NEG 2026 Rulebook — points awarded per final placement
                 (1st = 9, 2nd = 6, 3rd = 4, 4th = 3, 5th = 2, 6th = 1).
                 Group-stage match points are 3 / 1 / 0 for win / draw / loss.
               </p>
@@ -267,7 +267,7 @@ function RulebookReference({
     <div className="card" style={{ marginBottom: 20, padding: 18 }}>
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>IEG Rulebook 2025</div>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>NEG 2026 Rulebook</div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}>Final placement points</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {placements.map((p) => (

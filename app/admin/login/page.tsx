@@ -60,10 +60,10 @@ export default function AdminLoginPage() {
         }}>
           {/* Logo */}
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <Image src="/logo.png" alt="IEG" width={52} height={52} style={{ objectFit: 'contain', marginBottom: 16 }} />
+            <Image src="/logo.png" alt="NEG" width={52} height={52} style={{ objectFit: 'contain', marginBottom: 16 }} />
             <h1 style={{ fontSize: '1.3rem', color: '#fff', marginBottom: 6 }}>Admin Access</h1>
             <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>
-              International Erasmus Games
+              National Erasmus Games
             </p>
           </div>
 
@@ -164,7 +164,7 @@ export default function AdminLoginPage() {
           fontSize: '0.78rem',
           color: 'rgba(255,255,255,0.25)',
         }}>
-          Restricted access — ESN Porto organisers only
+          Restricted access — ESN Italy organisers only
         </p>
       </div>
     </div>

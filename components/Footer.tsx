@@ -26,14 +26,14 @@ export default function Footer() {
       }} className="footer-grid">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-            <Image src="/logo.png" alt="IEG" width={40} height={28} style={{ height: 'auto' }} />
+            <Image src="/logo.png" alt="NEG" width={40} height={28} style={{ height: 'auto' }} />
             <span style={{
               fontWeight: 600,
               fontSize: '1rem',
               letterSpacing: '-0.03em',
               color: 'var(--ieg-ink)',
             }}>
-              International Erasmus Games
+              National Erasmus Games
             </span>
           </div>
           <p style={{
@@ -43,7 +43,7 @@ export default function Footer() {
             maxWidth: 340,
             lineHeight: 1.55,
           }}>
-            Organised by ESN Porto. Bringing Erasmus students together through sport.
+            Organised by ESN Italy. Bringing Erasmus students together through sport.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function Footer() {
 
         <div>
           <div className="eyebrow" style={{ marginBottom: 18 }}>Organised by</div>
-          <div style={{ fontSize: '0.92rem', color: 'var(--ieg-ink)' }}>ESN Porto</div>
+          <div style={{ fontSize: '0.92rem', color: 'var(--ieg-ink)' }}>ESN Italy</div>
           <div style={{ fontSize: '0.85rem', color: 'var(--ieg-mute)', marginTop: 4 }}>
             Erasmus Student Network
           </div>
@@ -88,7 +88,7 @@ export default function Footer() {
           letterSpacing: '0.14em',
           textTransform: 'uppercase',
         }}>
-          © {new Date().getFullYear()} IEG · All rights reserved
+          © {new Date().getFullYear()} NEG · All rights reserved
         </div>
         <div className="mono" style={{
           fontSize: '10px',
@@ -96,7 +96,7 @@ export default function Footer() {
           letterSpacing: '0.14em',
           textTransform: 'uppercase',
         }}>
-          Porto · Portugal
+          Cesenatico · Italy
         </div>
       </div>
 

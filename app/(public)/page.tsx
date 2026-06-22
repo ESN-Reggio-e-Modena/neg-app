@@ -8,8 +8,8 @@ import SectionsGrid from '@/components/public/SectionsGrid';
 import PartnersSection from '@/components/public/PartnersSection';
 
 export const metadata: Metadata = {
-  title: 'International Erasmus Games',
-  description: 'The official home of the International Erasmus Games — schedule, sports, leaderboard.',
+  title: 'National Erasmus Games',
+  description: 'The official home of the National Erasmus Games — schedule, sports, leaderboard.',
 };
 
 export default function HomePage() {
