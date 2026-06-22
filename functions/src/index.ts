@@ -3,8 +3,7 @@ import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 import {
-  derivePlacements,
-  awardPointsForSport,
+  computeStandings,
   computeSFSeedings,
   computeFinalSeedings,
 } from './_shared';
@@ -52,69 +51,9 @@ interface Match {
   stage: MatchStage;
 }
 
-interface StandingRow {
-  sectionId: string;
-  points: number;
-  breakdown: Record<string, number>;
-  placement?: number;
-}
-
-// ─── Compute standings (mirror /lib/standings.ts) ────────────────────────────
-function computeStandings(matches: Match[], sports: Sport[], sections: Section[]) {
-  const sectionById = new Map(sections.map((s) => [s.id, s]));
-  const bySport: Record<string, StandingRow[]> = {};
-  const overallBreakdown = new Map<string, Record<string, number>>();
-
-  for (const sport of sports) {
-    const sportMatches = matches.filter((m) => m.sportId === sport.id);
-    const participating = sections
-      .filter((s) => s.sportIds.includes(sport.id))
-      .map((s) => s.id);
-
-    const placements = derivePlacements(sportMatches, participating);
-    const points = awardPointsForSport(placements);
-
-    const rows: StandingRow[] = participating
-      .map((sectionId) => {
-        const placement = placements.get(sectionId);
-        const row: StandingRow = {
-          sectionId,
-          points: points.get(sectionId) ?? 0,
-          breakdown: { [sport.id]: points.get(sectionId) ?? 0 },
-        };
-        if (placement !== undefined) row.placement = placement;
-        return row;
-      })
-      .sort((a, b) => {
-        if (a.placement === undefined && b.placement === undefined) return a.sectionId.localeCompare(b.sectionId);
-        if (a.placement === undefined) return 1;
-        if (b.placement === undefined) return -1;
-        return a.placement - b.placement;
-      });
-    bySport[sport.id] = rows;
-
-    for (const sectionId of participating) {
-      const pts = points.get(sectionId) ?? 0;
-      const bd = overallBreakdown.get(sectionId) ?? {};
-      bd[sport.id] = pts;
-      overallBreakdown.set(sectionId, bd);
-    }
-  }
-
-  const overall: StandingRow[] = sections
-    .map((s) => {
-      const breakdown = overallBreakdown.get(s.id) ?? {};
-      const pointsTotal = Object.values(breakdown).reduce((sum, n) => sum + n, 0);
-      return { sectionId: s.id, points: pointsTotal, breakdown };
-    })
-    .sort((a, b) => {
-      if (b.points !== a.points) return b.points - a.points;
-      const aName = sectionById.get(a.sectionId)?.name ?? '';
-      const bName = sectionById.get(b.sectionId)?.name ?? '';
-      return aName.localeCompare(bName);
-    });
-
-  return { overall, bySport, updatedAt: new Date().toISOString() };
+interface Edition {
+  id: string;
+  pointsTable?: Record<number, number>;
 }
 
 // ─── Auto-assign knockout team IDs for one edition ───────────────────────────
@@ -164,19 +103,23 @@ async function autoAssignEditionKnockouts(
 // ─── Recompute standings for one edition ──────────────────────────────────────
 async function recomputeEdition(editionId: string): Promise<void> {
   const db = getFirestore();
-  const [matchSnap, sportSnap, sectionSnap] = await Promise.all([
+  const [matchSnap, sportSnap, sectionSnap, editionSnap] = await Promise.all([
     db.collection('matches').where('editionId', '==', editionId).get(),
     db.collection('sports').where('editionId', '==', editionId).get(),
     db.collection('sections').where('editionId', '==', editionId).get(),
+    db.collection('editions').doc(editionId).get(),
   ]);
 
   const matches = matchSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Match);
   const sports = sportSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Sport);
   const sections = sectionSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Section);
+  const edition = editionSnap.exists
+    ? ({ id: editionSnap.id, ...editionSnap.data() } as Edition)
+    : undefined;
 
   await autoAssignEditionKnockouts(db, matches, sports);
 
-  const standings = computeStandings(matches, sports, sections);
+  const standings = computeStandings(matches, sports, sections, { pointsTable: edition?.pointsTable });
   await db.collection('standings').doc(editionId).set(standings, { merge: true });
   logger.info(`Recomputed standings for edition ${editionId}`, {
     editionId,
