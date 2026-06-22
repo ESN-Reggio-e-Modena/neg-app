@@ -48,7 +48,7 @@ export default function SectionsGrid() {
             }}>
               From every corner
               <br />
-              <span style={{ color: 'var(--ieg-mute)' }}>of the continent.</span>
+              <span style={{ color: 'var(--ieg-mute)' }}>of Italy.</span>
             </h2>
           </div>
         </div>
