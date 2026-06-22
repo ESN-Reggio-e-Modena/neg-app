@@ -204,13 +204,13 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Right Column: Beautiful D. Luís I Bridge Vector Illustration */}
+        {/* Right Column: Host city skyline illustration */}
         <div className="hero-right">
           <div className="hero-image-container">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/vectors/city/city_D.LuísI_vector_2.png"
-              alt="D. Luís I Bridge Vector Illustration"
+              alt="Host city skyline illustration"
               className="hero-vector-image"
               loading="eager"
             />

@@ -41,7 +41,7 @@ export default function Navbar() {
 
   // Dark text on white background
   const logoIEG   = 'var(--neg-ink)';
-  const logoPORTO = 'var(--neg-blue)';
+  const logoAccent = 'var(--neg-blue)';
   const logoYear  = 'var(--neg-ink)';
   const linkColor = 'rgba(0,0,0,0.55)';
   const dateColor = 'rgba(0,0,0,0.4)';
@@ -62,9 +62,9 @@ export default function Navbar() {
           {/* Logo + date */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 0, textDecoration: 'none', flexShrink: 0 }}>
             <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoIEG, lineHeight: 1, transition: 'color 0.3s' }}>NEG</span>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoPORTO, lineHeight: 1 }}>ITALY</span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoAccent, lineHeight: 1 }}>ITALY</span>
             <span style={{ display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.55rem', letterSpacing: '-0.01em', lineHeight: 1.05, marginLeft: 3, paddingTop: 2, alignSelf: 'flex-start' }}>
-              <span style={{ color: logoPORTO }}>20</span>
+              <span style={{ color: logoAccent }}>20</span>
               <span style={{ color: logoYear, transition: 'color 0.3s' }}>26</span>
             </span>
           </Link>
