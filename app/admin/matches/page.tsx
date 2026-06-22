@@ -10,7 +10,8 @@ import {
   autoAssignKnockoutTeams,
 } from '@/lib/firestore';
 import { recomputeAndSaveStandings } from '@/lib/standings';
-import type { Match, MatchStatus, Section, Sport } from '@/types';
+import { setsToTotals, setsWon } from '@/lib/scoring';
+import type { Match, MatchStatus, ScoreSet, Section, Sport } from '@/types';
 import {
   formatDayShort,
   parseDateKey,
@@ -49,11 +50,139 @@ const BLANK_FORM: FormState = {
 // datetime-local inputs are naïve strings; we store them as-is so round-tripping works.
 // Firestore stores them verbatim and the public site interprets them as local time.
 
+function SetEditor({
+  sets,
+  onChange,
+  onSave,
+  onCancel,
+  compact,
+}: {
+  sets: ScoreSet[];
+  onChange: (sets: ScoreSet[]) => void;
+  onSave: () => void;
+  onCancel: () => void;
+  compact?: boolean;
+}) {
+  function updateSet(i: number, field: 'scoreA' | 'scoreB', val: number) {
+    const next = sets.map((s, idx) => idx === i ? { ...s, [field]: val } : s);
+    onChange(next);
+  }
+  function addSet() {
+    onChange([...sets, { scoreA: 0, scoreB: 0 }]);
+  }
+  function removeSet(i: number) {
+    onChange(sets.filter((_, idx) => idx !== i));
+  }
+
+  const btnSize = compact ? 20 : 24;
+  const iconSize = compact ? 11 : 13;
+  const inputW = compact ? 38 : 44;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
+      {sets.map((s, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: compact ? 3 : 4 }}>
+          <span style={{ fontSize: '0.7rem', color: 'var(--ieg-grey)', width: 14, textAlign: 'right' }}>{i + 1}.</span>
+          <input
+            type="number"
+            min={0}
+            value={s.scoreA}
+            onChange={(e) => updateSet(i, 'scoreA', Number(e.target.value))}
+            className="score-input"
+            autoFocus={i === 0}
+            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--ieg-blue)', fontSize: '0.85rem' }}
+            onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}
+          />
+          <span style={{ fontWeight: 700, color: 'var(--ieg-ink)', fontSize: '0.8rem' }}>–</span>
+          <input
+            type="number"
+            min={0}
+            value={s.scoreB}
+            onChange={(e) => updateSet(i, 'scoreB', Number(e.target.value))}
+            className="score-input"
+            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--ieg-blue)', fontSize: '0.85rem' }}
+            onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}
+          />
+          <button
+            onClick={() => removeSet(i)}
+            title="Remove set"
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--ieg-grey)',
+              padding: 2,
+              display: 'flex',
+              alignItems: 'center',
+              lineHeight: 1,
+            }}
+          >
+            <X size={iconSize} />
+          </button>
+        </div>
+      ))}
+      <div style={{ display: 'flex', gap: compact ? 3 : 4, marginTop: 2 }}>
+        <button
+          onClick={addSet}
+          title="Add set"
+          style={{
+            background: 'var(--ieg-soft)',
+            border: '1px dashed var(--ieg-line)',
+            borderRadius: 4,
+            cursor: 'pointer',
+            color: 'var(--ieg-grey)',
+            fontSize: '0.7rem',
+            padding: compact ? '2px 6px' : '2px 8px',
+          }}
+        >
+          + set
+        </button>
+        <button
+          onClick={onSave}
+          title="Save score"
+          style={{
+            background: 'var(--ieg-green)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 4,
+            width: btnSize,
+            height: btnSize,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <Check size={iconSize} />
+        </button>
+        <button
+          onClick={onCancel}
+          title="Cancel editing"
+          style={{
+            background: 'var(--ieg-pink)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 4,
+            width: btnSize,
+            height: btnSize,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <X size={iconSize} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function MatchRow({
   match, sports, sections,
-  isEditingScore, tempScoreA, tempScoreB,
+  isEditingScore, tempScoreA, tempScoreB, tempSets,
   onStartEditScore, onCancelEditScore, onSaveEditScore,
-  onTempScoreAChange, onTempScoreBChange,
+  onTempScoreAChange, onTempScoreBChange, onTempSetsChange,
   onStatusChange, onEdit, onDelete,
 }: {
   match: Match;
@@ -62,11 +191,13 @@ function MatchRow({
   isEditingScore: boolean;
   tempScoreA: number;
   tempScoreB: number;
+  tempSets: ScoreSet[];
   onStartEditScore: (id: string, scoreA: number, scoreB: number) => void;
   onCancelEditScore: () => void;
   onSaveEditScore: (id: string) => void;
   onTempScoreAChange: (val: number) => void;
   onTempScoreBChange: (val: number) => void;
+  onTempSetsChange: (sets: ScoreSet[]) => void;
   onStatusChange: (id: string, status: MatchStatus) => void;
   onEdit: (m: Match) => void;
   onDelete: (m: Match) => void;
@@ -74,6 +205,7 @@ function MatchRow({
   const a = sections.find((s) => s.id === match.teamAId);
   const b = sections.find((s) => s.id === match.teamBId);
   const sport = sports.find((s) => s.id === match.sportId);
+  const isSets = (sport?.statType ?? 'goals') === 'sets';
 
   return (
     <tr style={{ background: match.status === 'live' ? 'rgba(236,0,140,0.03)' : undefined }}>
@@ -93,6 +225,14 @@ function MatchRow({
       <td style={{ textAlign: 'center' }}>
         {match.status !== 'upcoming' ? (
           isEditingScore ? (
+            isSets ? (
+              <SetEditor
+                sets={tempSets}
+                onChange={onTempSetsChange}
+                onSave={() => onSaveEditScore(match.id)}
+                onCancel={onCancelEditScore}
+              />
+            ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}>
               <input
                 type="number"
@@ -159,24 +299,38 @@ function MatchRow({
                 </button>
               </div>
             </div>
+            )
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
               <div style={{
                 display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
-                gap: 8,
                 background: 'var(--ieg-soft)',
                 padding: '4px 10px',
                 borderRadius: 'var(--radius-sm)',
                 border: '1px solid var(--ieg-line)',
-                fontWeight: 700,
                 fontVariantNumeric: 'tabular-nums',
                 color: 'var(--ieg-ink)',
-                fontSize: '0.95rem',
               }}>
-                <span>{match.scoreA}</span>
-                <span style={{ opacity: 0.4 }}>:</span>
-                <span>{match.scoreB}</span>
+                {isSets && match.sets && match.sets.length > 0 ? (
+                  <>
+                    <div style={{ fontWeight: 700, fontSize: '0.95rem', display: 'flex', gap: 6, alignItems: 'center' }}>
+                      <span>{setsWon(match.sets).a}</span>
+                      <span style={{ opacity: 0.4 }}>:</span>
+                      <span>{setsWon(match.sets).b}</span>
+                    </div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--ieg-grey)', letterSpacing: '0.04em' }}>
+                      {match.sets.map((s, i) => `${s.scoreA}–${s.scoreB}`).join(' ')}
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem', display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <span>{match.scoreA}</span>
+                    <span style={{ opacity: 0.4 }}>:</span>
+                    <span>{match.scoreB}</span>
+                  </div>
+                )}
               </div>
               <button
                 onClick={() => onStartEditScore(match.id, match.scoreA, match.scoreB)}
@@ -255,9 +409,9 @@ function MatchRow({
 
 function MatchCard({
   match, sports, sections,
-  isEditingScore, tempScoreA, tempScoreB,
+  isEditingScore, tempScoreA, tempScoreB, tempSets,
   onStartEditScore, onCancelEditScore, onSaveEditScore,
-  onTempScoreAChange, onTempScoreBChange,
+  onTempScoreAChange, onTempScoreBChange, onTempSetsChange,
   onStatusChange, onEdit, onDelete,
 }: {
   match: Match;
@@ -266,11 +420,13 @@ function MatchCard({
   isEditingScore: boolean;
   tempScoreA: number;
   tempScoreB: number;
+  tempSets: ScoreSet[];
   onStartEditScore: (id: string, scoreA: number, scoreB: number) => void;
   onCancelEditScore: () => void;
   onSaveEditScore: (id: string) => void;
   onTempScoreAChange: (val: number) => void;
   onTempScoreBChange: (val: number) => void;
+  onTempSetsChange: (sets: ScoreSet[]) => void;
   onStatusChange: (id: string, status: MatchStatus) => void;
   onEdit: (m: Match) => void;
   onDelete: (m: Match) => void;
@@ -278,6 +434,7 @@ function MatchCard({
   const a = sections.find((s) => s.id === match.teamAId);
   const b = sections.find((s) => s.id === match.teamBId);
   const sport = sports.find((s) => s.id === match.sportId);
+  const isSets = (sport?.statType ?? 'goals') === 'sets';
 
   return (
     <div className="admin-mobile-card" style={{ background: match.status === 'live' ? 'rgba(236,0,140,0.03)' : undefined }}>
@@ -303,6 +460,15 @@ function MatchCard({
 
         {match.status !== 'upcoming' ? (
           isEditingScore ? (
+            isSets ? (
+              <SetEditor
+                sets={tempSets}
+                onChange={onTempSetsChange}
+                onSave={() => onSaveEditScore(match.id)}
+                onCancel={onCancelEditScore}
+                compact
+              />
+            ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <input
                 type="number"
@@ -365,24 +531,39 @@ function MatchCard({
                 </button>
               </div>
             </div>
+            )
           ) : (
             <div style={{
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              gap: 6,
               background: 'var(--ieg-soft)',
               padding: '4px 8px',
               borderRadius: 'var(--radius-sm)',
               border: '1px solid var(--ieg-line)',
-              fontWeight: 700,
               color: 'var(--ieg-ink)',
-              fontSize: '0.9rem',
               cursor: 'pointer',
             }} onClick={() => onStartEditScore(match.id, match.scoreA, match.scoreB)}>
-              <span>{match.scoreA}</span>
-              <span style={{ opacity: 0.4 }}>:</span>
-              <span>{match.scoreB}</span>
-              <Edit2 size={10} style={{ opacity: 0.6, marginLeft: 2 }} />
+              {isSets && match.sets && match.sets.length > 0 ? (
+                <>
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', gap: 4, alignItems: 'center' }}>
+                    <span>{setsWon(match.sets).a}</span>
+                    <span style={{ opacity: 0.4 }}>:</span>
+                    <span>{setsWon(match.sets).b}</span>
+                    <Edit2 size={10} style={{ opacity: 0.6, marginLeft: 2 }} />
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--ieg-grey)' }}>
+                    {match.sets.map((s, i) => `${s.scoreA}–${s.scoreB}`).join(' ')}
+                  </div>
+                </>
+              ) : (
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <span>{match.scoreA}</span>
+                  <span style={{ opacity: 0.4 }}>:</span>
+                  <span>{match.scoreB}</span>
+                  <Edit2 size={10} style={{ opacity: 0.6, marginLeft: 2 }} />
+                </div>
+              )}
             </div>
           )
         ) : (
@@ -446,6 +627,7 @@ export default function MatchesPage() {
   const [editingScoreId, setEditingScoreId] = useState<string | null>(null);
   const [tempScoreA, setTempScoreA] = useState<number>(0);
   const [tempScoreB, setTempScoreB] = useState<number>(0);
+  const [tempSets, setTempSets] = useState<ScoreSet[]>([]);
 
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -525,6 +707,21 @@ export default function MatchesPage() {
     setEditingScoreId(id);
     setTempScoreA(scoreA);
     setTempScoreB(scoreB);
+    // Seed set editor for set-sport matches
+    const match = matches.find((x) => x.id === id);
+    const sport = sports.find((s) => s.id === match?.sportId);
+    if (sport?.statType === 'sets') {
+      if (match?.sets && match.sets.length > 0) {
+        setTempSets(match.sets);
+      } else if (match && (match.scoreA || match.scoreB)) {
+        // finished match with no sets array — seed one set from totals
+        setTempSets([{ scoreA: match.scoreA, scoreB: match.scoreB }]);
+      } else {
+        setTempSets([{ scoreA: 0, scoreB: 0 }]);
+      }
+    } else {
+      setTempSets([]);
+    }
   }
 
   function handleCancelEditScore() {
@@ -532,9 +729,23 @@ export default function MatchesPage() {
   }
 
   async function handleSaveEditScore(id: string) {
-    if (tempScoreA < 0 || tempScoreB < 0) return;
-    setEditingScoreId(null);
-    await handleScoreChange(id, tempScoreA, tempScoreB);
+    const match = matches.find((x) => x.id === id);
+    const sport = sports.find((s) => s.id === match?.sportId);
+    if (sport?.statType === 'sets') {
+      // drop fully-empty trailing rows
+      const cleanSets = [...tempSets];
+      while (cleanSets.length > 0) {
+        const last = cleanSets[cleanSets.length - 1];
+        if (last.scoreA === 0 && last.scoreB === 0) cleanSets.pop();
+        else break;
+      }
+      setEditingScoreId(null);
+      await handleSetScoreChange(id, cleanSets.length > 0 ? cleanSets : tempSets);
+    } else {
+      if (tempScoreA < 0 || tempScoreB < 0) return;
+      setEditingScoreId(null);
+      await handleScoreChange(id, tempScoreA, tempScoreB);
+    }
   }
 
   // Sections that are assigned to the currently-selected sport, for the modal's team pickers.
@@ -649,6 +860,21 @@ export default function MatchesPage() {
     try {
       await saveMatch({ ...m, scoreA, scoreB }, id);
       const next = matches.map((x) => (x.id === id ? { ...x, scoreA, scoreB } : x));
+      await triggerRecompute(next);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Could not save score.');
+    }
+  }
+
+  async function handleSetScoreChange(id: string, sets: ScoreSet[]) {
+    const m = matches.find((x) => x.id === id);
+    if (!m) return;
+    try {
+      const totals = setsToTotals(sets);
+      await saveMatch({ ...m, sets, scoreA: totals.scoreA, scoreB: totals.scoreB }, id);
+      const next = matches.map((x) =>
+        x.id === id ? { ...x, sets, scoreA: totals.scoreA, scoreB: totals.scoreB } : x
+      );
       await triggerRecompute(next);
     } catch (e) {
       alert(e instanceof Error ? e.message : 'Could not save score.');
@@ -909,11 +1135,13 @@ export default function MatchesPage() {
                 isEditingScore={editingScoreId === m.id}
                 tempScoreA={tempScoreA}
                 tempScoreB={tempScoreB}
+                tempSets={tempSets}
                 onStartEditScore={handleStartEditScore}
                 onCancelEditScore={handleCancelEditScore}
                 onSaveEditScore={handleSaveEditScore}
                 onTempScoreAChange={setTempScoreA}
                 onTempScoreBChange={setTempScoreB}
+                onTempSetsChange={setTempSets}
                 onStatusChange={handleStatusChange}
                 onEdit={openEdit}
                 onDelete={handleDelete} />
@@ -939,11 +1167,13 @@ export default function MatchesPage() {
             isEditingScore={editingScoreId === m.id}
             tempScoreA={tempScoreA}
             tempScoreB={tempScoreB}
+            tempSets={tempSets}
             onStartEditScore={handleStartEditScore}
             onCancelEditScore={handleCancelEditScore}
             onSaveEditScore={handleSaveEditScore}
             onTempScoreAChange={setTempScoreA}
             onTempScoreBChange={setTempScoreB}
+            onTempSetsChange={setTempSets}
             onStatusChange={handleStatusChange}
             onEdit={openEdit}
             onDelete={handleDelete} />
