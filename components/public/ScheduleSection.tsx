@@ -4,8 +4,10 @@ import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
-import type { Match, Sport, Section } from '@/types';
+import type { Match, Sport, Section, StatType, ScoreSet } from '@/types';
 import { emojiToIso } from '@/lib/flags';
+import { getSportTheme } from '@/lib/sportTheme';
+import { setsWon } from '@/lib/scoring';
 import {
   formatDayShort,
   parseDateKey,
@@ -26,14 +28,8 @@ interface ScheduleEvent {
   scoreA: number;
   scoreB: number;
   status: string;
-}
-
-function getSportColor(name: string): string {
-  const n = name.toLowerCase();
-  if (n.includes('futsal')) return 'var(--ieg-green)';
-  if (n.includes('basketball')) return 'var(--ieg-orange)';
-  if (n.includes('volleyball')) return 'var(--ieg-blue)';
-  return 'var(--ieg-ink)';
+  statType?: StatType;
+  sets?: ScoreSet[];
 }
 
 function computeDayLabel(events: ScheduleEvent[]): string {
@@ -98,6 +94,8 @@ export default function ScheduleSection() {
         scoreA: m.scoreA,
         scoreB: m.scoreB,
         status: m.status,
+        statType: sport?.statType,
+        sets: m.sets,
       };
       const arr = groups.get(key);
       if (arr) arr.push(evt); else groups.set(key, [evt]);
@@ -302,7 +300,7 @@ export default function ScheduleSection() {
                 All Sports
               </button>
               {activeDaySports.map((sport) => {
-                const color = getSportColor(sport.name);
+                const color = getSportTheme(sport.name).color;
                 const isActive = activeSport === sport.id;
                 return (
                   <button
@@ -385,7 +383,7 @@ export default function ScheduleSection() {
                         const isBye = ev.teamBId === 'BYE';
                         const isLive = ev.status === 'live';
                         const hasScore = ev.status === 'finished' || isLive;
-                        const sportColor = getSportColor(ev.sportName);
+                        const sportColor = getSportTheme(ev.sportName).color;
 
                         return (
                           <div
@@ -468,7 +466,13 @@ export default function ScheduleSection() {
                                       fontVariantNumeric: 'tabular-nums',
                                       letterSpacing: '-0.02em',
                                     }}>
-                                      {ev.scoreA}<span style={{ opacity: 0.3, margin: '0 4px' }}>–</span>{ev.scoreB}
+                                      {(() => {
+                                        if (ev.statType === 'sets' && ev.sets?.length) {
+                                          const sw = setsWon(ev.sets);
+                                          return <>{sw.a}<span style={{ opacity: 0.3, margin: '0 4px' }}>–</span>{sw.b}</>;
+                                        }
+                                        return <>{ev.scoreA}<span style={{ opacity: 0.3, margin: '0 4px' }}>–</span>{ev.scoreB}</>;
+                                      })()}
                                     </span>
                                   ) : (
                                     <span className="mono" style={{ fontSize: 10, color: 'var(--ieg-mute)', letterSpacing: '0.16em' }}>vs</span>
