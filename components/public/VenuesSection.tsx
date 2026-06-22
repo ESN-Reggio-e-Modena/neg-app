@@ -41,11 +41,12 @@ export default function VenuesSection() {
 
     // Exact queries to pin the correct locations
     const VENUE_QUERIES: Record<string, string> = {
-      'Sports Centre — P.PORTO': 'Sports Center POLYTECHNIC OF PORTO, Porto, Portugal',
-      'Sports Faculty FADEUP': 'Faculty of Sport of University of Porto, Porto, Portugal',
+      'Centro Sportivo Ponente Ghezzi': 'Centro Sportivo Comunale Ponente Giorgio Ghezzi, Cesenatico, Italy',
+      'Pala Cesenatico': 'Pala Cesenatico, Cesenatico, Italy',
+      'EuroCamp Cesenatico': 'EuroCamp, Cesenatico, Italy',
     };
 
-    const query = VENUE_QUERIES[venueName] || `${venueName}, ${edition?.city ?? 'Porto'}`;
+    const query = VENUE_QUERIES[venueName] || `${venueName}, ${edition?.city ?? 'Cesenatico'}`;
     return encodeURIComponent(query);
   }, [activeVenue, venues, edition]);
 

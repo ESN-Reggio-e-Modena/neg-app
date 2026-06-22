@@ -189,7 +189,7 @@ export default function ScheduleSection() {
             }}>
               <Image
                 src="/vectors/city/city_Douro_riverbank_with_rabelo_boats_vector_3.png"
-                alt="Porto — Douro riverbank with rabelo boats illustration"
+                alt="Cesenatico — Adriatic seaside illustration"
                 fill
                 priority
                 style={{ objectFit: 'contain', objectPosition: 'center' }}

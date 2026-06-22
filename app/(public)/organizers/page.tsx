@@ -10,45 +10,25 @@ export const metadata: Metadata = {
 
 const OC = [
   {
-    name: 'Gonçalo Sousa',
-    role: 'Head of the OC',
-    photo: '/volunteers/goncalo_sousa.jpeg',
+    name: 'Vittoria Olivero',
+    role: 'First Contact Centre',
+    photo: '/volunteers/vittoria_olivero.jpg',
     highlight: true,
   },
   {
-    name: 'Maria João Silva',
-    role: 'Vice Head of the OC',
-    photo: '/volunteers/maria_joao_silva.jpeg',
+    name: 'Nicola Zatti',
+    role: 'First Contact Centre',
+    photo: '/volunteers/nicola_zatti.jpg',
   },
   {
-    name: 'Filipe Cerqueira',
-    role: 'Treasury',
-    photo: '/volunteers/filipe_cerqueira.jpeg',
+    name: 'Andrea Damone',
+    role: 'First Contact Centre',
+    photo: '/volunteers/andrea_damone.jpg',
   },
   {
-    name: 'Margarida Delduque',
-    role: 'Logistics',
-    photo: '/volunteers/margarida_delduque.jpg',
-  },
-  {
-    name: 'Pedro Machado',
-    role: 'Partnerships',
-    photo: '/volunteers/pedro_machado.jpg',
-  },
-  {
-    name: 'Tiago Moreira',
-    role: 'Sports',
-    photo: '/volunteers/tiago_moreira.jpeg',
-  },
-  {
-    name: 'Heloísa Santos',
-    role: 'Communication',
-    photo: '/volunteers/heloisa_santos.jpg',
-  },
-  {
-    name: 'Maria Miguel Santos',
-    role: 'Social & Cultural Programme',
-    photo: '/volunteers/maria_miguel_santos.png',
+    name: 'Gaia Dalfino',
+    role: 'First Contact Centre',
+    photo: '/volunteers/gaia_dalfino.jpg',
   },
 ];
 
