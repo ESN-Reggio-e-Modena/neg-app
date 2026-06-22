@@ -20,6 +20,8 @@ interface FormState {
 
 const BLANK: FormState = { name: '', country: '', flagEmoji: '🏳️', logoUrl: '', sportIds: [] };
 
+const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
 export default function SectionsPage() {
   const { editionId, loading: editionLoading } = useCurrentEdition();
   const [sections, setSections] = useState<Section[]>([]);
@@ -76,6 +78,7 @@ export default function SectionsPage() {
         flagEmoji: form.flagEmoji || '🏳️',
         logoUrl: form.logoUrl.trim(),
         sportIds: form.sportIds,
+        noId: slugify(form.name),
       }, editId ?? undefined);
       closeModal();
     } catch (e) {
