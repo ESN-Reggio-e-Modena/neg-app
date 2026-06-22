@@ -181,20 +181,22 @@ export default function ScheduleSection() {
                 Every match, every slot, across all venues. Live and finished matches update on this page; tomorrow&apos;s slots will fill in as group stages resolve.
               </p>
             </div>
-            <div className="schedule-hero-vector" style={{
-              width: 'clamp(220px, 28vw, 400px)',
-              height: 'clamp(160px, 20vw, 280px)',
-              flexShrink: 0,
-              position: 'relative',
-            }}>
-              <Image
-                src="/vectors/city/city_Douro_riverbank_with_rabelo_boats_vector_3.png"
-                alt="Cesenatico — Adriatic seaside illustration"
-                fill
-                priority
-                style={{ objectFit: 'contain', objectPosition: 'center' }}
-              />
-            </div>
+            {edition?.coverImageUrl && (
+              <div className="schedule-hero-vector" style={{
+                width: 'clamp(220px, 28vw, 400px)',
+                height: 'clamp(160px, 20vw, 280px)',
+                flexShrink: 0,
+                position: 'relative',
+              }}>
+                <Image
+                  src={edition.coverImageUrl}
+                  alt={`${edition?.city || 'Host city'} illustration`}
+                  fill
+                  priority
+                  style={{ objectFit: 'contain', objectPosition: 'center' }}
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
