@@ -4,6 +4,7 @@ import {
 import { db } from './firebase';
 import { setCurrentEditionId } from './firestore';
 import { recomputeAndSaveStandings } from './standings';
+import { makeNoId } from '@/lib/scoring';
 import type { Edition, Sport, Section, Match, MatchStatus } from '@/types';
 
 // Everything seeded by this script is scoped to DEMO_EDITION_ID so it can
@@ -76,12 +77,6 @@ const SPORTS: (Omit<Sport, 'editionId'>)[] = [
 // slugify: lowercase, non-alphanumeric → '-', trim leading/trailing '-'
 function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-}
-// noId: strip trailing " N" number (e.g. "ESN Roma ASE 1" → "ESN Roma ASE"),
-// then slugify and prefix 'no-'.
-function makeNoId(name: string): string {
-  const base = name.replace(/\s+\d+$/, '').trim();
-  return 'no-' + slugify(base);
 }
 function makeId(name: string): string {
   return 'sec-' + slugify(name);
