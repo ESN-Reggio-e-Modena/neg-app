@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports, subscribeMatches, subscribeSections } from '@/lib/firestore';
 import { getSportTheme } from '@/lib/sportTheme';
-import { getGroupLabels } from '@/lib/iegPoints';
+import { getGroupLabels } from '@/lib/scoring';
 import type { Sport, Match, Section } from '@/types';
 
 export default function SportCards() {
