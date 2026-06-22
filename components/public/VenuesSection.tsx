@@ -5,6 +5,20 @@ import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches } from '@/lib/firestore';
 import type { Match } from '@/types';
 
+/* ─── Venue shape (mirrors Edition.venues) ───────────────────────────────── */
+interface VenueItem {
+  name: string;
+  address: string;
+  mapUrl?: string;
+}
+
+/* ─── Exact map queries for known venues ─────────────────────────────────── */
+const VENUE_MAP_QUERIES: Record<string, string> = {
+  'Centro Sportivo Ponente Ghezzi': 'Centro Sportivo Comunale Ponente Giorgio Ghezzi, Cesenatico, Italy',
+  'Pala Cesenatico':                'Pala Cesenatico, Cesenatico, Italy',
+  'EuroCamp Cesenatico':            'EuroCamp, Cesenatico, Italy',
+};
+
 export default function VenuesSection() {
   const { edition, editionId } = useCurrentEdition();
   const [matches, setMatches] = useState<Match[]>([]);
@@ -16,39 +30,54 @@ export default function VenuesSection() {
     return () => unsub();
   }, [editionId]);
 
-  const venues = useMemo(() => {
+  /* When edition.venues is set, use those; otherwise derive names from matches
+     and map them onto VenueItem objects (no address/mapUrl in that path). */
+  const venues = useMemo<VenueItem[]>(() => {
+    if (edition?.venues?.length) return edition.venues;
+
     const set = new Set<string>();
     for (const m of matches) {
       if (m.venue) set.add(m.venue);
     }
-    return [...set].sort();
-  }, [matches]);
+    const names = [...set].sort();
+    if (names.length) {
+      return names.map((n) => ({ name: n, address: edition?.city ?? '' }));
+    }
+    return [];
+  }, [matches, edition]);
 
   // Set the first venue as active by default once loaded
   useEffect(() => {
     if (venues.length > 0 && !activeVenue) {
-      setActiveVenue(venues[0]);
+      setActiveVenue(venues[0].name);
     }
   }, [venues, activeVenue]);
 
+  const activeVenueItem = useMemo(
+    () => venues.find((v) => v.name === activeVenue) ?? venues[0] ?? null,
+    [venues, activeVenue],
+  );
+
   const mapQuery = useMemo(() => {
-    const venueName = activeVenue || (venues.length > 0 ? venues[0] : null);
-    if (!venueName) {
+    if (!activeVenueItem) {
       return edition?.city
         ? encodeURIComponent(`${edition.city}${edition.country ? `, ${edition.country}` : ''}`)
         : '';
     }
+    // If the edition venue has an explicit mapUrl, use it directly (returned as-is, not as a query)
+    if (activeVenueItem.mapUrl) return null; // handled separately in the iframe src
 
-    // Exact queries to pin the correct locations
-    const VENUE_QUERIES: Record<string, string> = {
-      'Centro Sportivo Ponente Ghezzi': 'Centro Sportivo Comunale Ponente Giorgio Ghezzi, Cesenatico, Italy',
-      'Pala Cesenatico': 'Pala Cesenatico, Cesenatico, Italy',
-      'EuroCamp Cesenatico': 'EuroCamp, Cesenatico, Italy',
-    };
-
-    const query = VENUE_QUERIES[venueName] || `${venueName}, ${edition?.city ?? 'Cesenatico'}`;
+    const lookup = VENUE_MAP_QUERIES[activeVenueItem.name];
+    const query = lookup ?? `${activeVenueItem.name}${activeVenueItem.address ? `, ${activeVenueItem.address}` : ''}`;
     return encodeURIComponent(query);
-  }, [activeVenue, venues, edition]);
+  }, [activeVenueItem, edition]);
+
+  // The iframe src: prefer a direct mapUrl from the edition, else compose a Maps search URL
+  const iframeSrc = useMemo(() => {
+    if (activeVenueItem?.mapUrl) return activeVenueItem.mapUrl;
+    if (mapQuery) return `https://www.google.com/maps?q=${mapQuery}&output=embed`;
+    return null;
+  }, [activeVenueItem, mapQuery]);
 
   return (
     <section className="home-section" style={{ borderBottom: '1px solid var(--neg-line)' }}>
@@ -88,8 +117,8 @@ export default function VenuesSection() {
             ) : (
               venues.map((v, i) => (
                 <button
-                  key={v}
-                  onClick={() => setActiveVenue(v)}
+                  key={v.name}
+                  onClick={() => setActiveVenue(v.name)}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '36px 1fr auto',
@@ -108,7 +137,7 @@ export default function VenuesSection() {
                     transition: 'all 0.15s ease',
                   }}
                   className="venue-row-btn"
-                  data-active={activeVenue === v}
+                  data-active={activeVenue === v.name}
                 >
                   <span className="mono" style={{
                     fontSize: 11,
@@ -124,12 +153,12 @@ export default function VenuesSection() {
                     color: 'var(--neg-ink)',
                     letterSpacing: '-0.01em',
                   }}>
-                    {v}
+                    {v.name}
                   </span>
                   <span className="venue-indicator" style={{
                     fontSize: '0.9rem',
                     color: 'var(--neg-blue)',
-                    opacity: activeVenue === v ? 1 : 0,
+                    opacity: activeVenue === v.name ? 1 : 0,
                     transition: 'opacity 0.15s ease',
                   }}>
                     📍
@@ -140,7 +169,7 @@ export default function VenuesSection() {
           </div>
 
           {/* Map Frame */}
-          {mapQuery && (
+          {iframeSrc && (
             <div style={{
               border: '1.5px solid var(--neg-line)',
               borderRadius: 'var(--radius-lg)',
@@ -150,8 +179,8 @@ export default function VenuesSection() {
               boxShadow: 'var(--shadow-sm)',
             } as React.CSSProperties}>
               <iframe
-                title={`${edition?.city ?? 'Host city'} map`}
-                src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
+                title={`${activeVenueItem?.name ?? edition?.city ?? 'Host city'} map`}
+                src={iframeSrc}
                 width="100%"
                 height="100%"
                 style={{

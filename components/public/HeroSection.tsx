@@ -81,20 +81,34 @@ export default function HeroSection() {
             )}
           </div>
 
-          {/* Title */}
-          <h1 style={{
-            fontSize: 'clamp(2.5rem, 5vw, 4.25rem)',
-            fontWeight: 700,
-            lineHeight: 1.05,
-            color: 'var(--neg-ink)',
-            textTransform: 'uppercase',
-            margin: '16px 0 28px',
-            textAlign: 'left'
-          }}>
-            Where passion
-            <br />
-            meets <span style={{ color: 'var(--neg-blue)' }}>unity</span>
-          </h1>
+          {/* Title / Tagline */}
+          {edition?.tagline ? (
+            <h1 style={{
+              fontSize: 'clamp(2.5rem, 5vw, 4.25rem)',
+              fontWeight: 700,
+              lineHeight: 1.05,
+              color: 'var(--neg-ink)',
+              textTransform: 'uppercase',
+              margin: '16px 0 28px',
+              textAlign: 'left'
+            }}>
+              {edition.tagline}
+            </h1>
+          ) : (
+            <h1 style={{
+              fontSize: 'clamp(2.5rem, 5vw, 4.25rem)',
+              fontWeight: 700,
+              lineHeight: 1.05,
+              color: 'var(--neg-ink)',
+              textTransform: 'uppercase',
+              margin: '16px 0 28px',
+              textAlign: 'left'
+            }}>
+              Where passion
+              <br />
+              meets <span style={{ color: 'var(--neg-blue)' }}>unity</span>
+            </h1>
+          )}
 
           {/* Center/Countdown/Live Blocks inside a premium card container */}
           <div className="hero-widget-card">
