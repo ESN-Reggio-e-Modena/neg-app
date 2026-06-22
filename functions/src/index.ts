@@ -13,20 +13,24 @@ initializeApp();
 
 // ─── Types (mirror /types/index.ts — duplicated so functions builds standalone) ───
 type MatchStatus = 'upcoming' | 'live' | 'finished';
-type SportFormat = 'group-knockout';
+type StatType = 'goals' | 'points' | 'sets';
 type MatchStage = string;
 
 interface Sport {
   id: string;
   name: string;
   icon: string;
-  format: SportFormat;
   active: boolean;
   editionId: string;
+  groups: string[];
+  scoring: { win: number; draw: number | null };
+  statType: StatType;
+  advancing: number;
 }
 
 interface Section {
   id: string;
+  noId: string;
   name: string;
   country: string;
   flagEmoji: string;
