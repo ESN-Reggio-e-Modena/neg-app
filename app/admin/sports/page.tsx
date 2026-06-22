@@ -84,10 +84,9 @@ export default function SportsPage() {
       .split(/[\n,]/)
       .map((g) => g.trim())
       .filter(Boolean);
-    const groups = parsedGroups.length > 0 ? parsedGroups : ['Group 1'];
-
     // Validate
     if (parsedGroups.length === 0) { setError('At least one group is required.'); return; }
+    const groups = parsedGroups;
     const winVal = Number(form.win);
     if (!Number.isInteger(winVal) || winVal <= 0) { setError('Win points must be a positive integer.'); return; }
     const advancingVal = Number(form.advancing);

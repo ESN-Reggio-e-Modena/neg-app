@@ -516,7 +516,7 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
           background: 'var(--ieg-paper)',
         }}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', minWidth: 'max-content' }}>
-            {columns.map((stageKey, colIdx) => {
+            {columns.map((stageKey) => {
               const colMatches = byStage.get(stageKey) ?? [];
               const finalMatches = stageKey === 'F' ? colMatches.filter((m) => stageType(m.stage) === 'F') : colMatches;
               const thirdMatches = stageKey === 'F' ? colMatches.filter((m) => stageType(m.stage) === '3rd') : [];
@@ -525,10 +525,6 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
 
               return (
                 <div key={stageKey} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 220 }}>
-                  {/* Column separator (except first) */}
-                  {colIdx > 0 && (
-                    <div style={{ position: 'absolute', display: 'none' }} /> // spacer handled by gap
-                  )}
                   {/* Column heading */}
                   <div style={{
                     fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 11,
