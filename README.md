@@ -1,7 +1,8 @@
 # National Erasmus Games — Tournament App
 
-The official web app for the **National Erasmus Games (NEG)** — a multi‑sport
-tournament run by ESN Italy. It serves two audiences from one codebase:
+A web app for the **National Erasmus Games (NEG)** — a multi‑sport tournament
+for Erasmus Student Network (ESN) sections. It serves two audiences from one
+codebase:
 
 - **Public site** — schedule, live scores, sport pages, overall standings and
   the organising team, for participants and spectators.
@@ -230,4 +231,4 @@ Firebase console. Until then, only hand out credentials to trusted organisers.
 
 ## License
 
-Released under the [MIT License](./LICENSE). Built for ESN Italy.
+Released under the [MIT License](./LICENSE).
