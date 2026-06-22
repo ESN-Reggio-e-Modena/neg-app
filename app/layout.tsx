@@ -15,16 +15,16 @@ const mono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "International Erasmus Games",
-  description: "The official home of the International Erasmus Games — schedule, sports, leaderboard.",
+  title: "National Erasmus Games",
+  description: "The official home of the National Erasmus Games — schedule, sports, leaderboard.",
   icons: {
     icon: "/Favicon.png",
     shortcut: "/Favicon.png",
     apple: "/Favicon.png",
   },
   openGraph: {
-    title: "International Erasmus Games",
-    description: "Live scores, leaderboards and brackets for the IEG.",
+    title: "National Erasmus Games",
+    description: "Live scores, leaderboards and brackets for the NEG.",
     type: "website",
   },
 };

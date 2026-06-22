@@ -61,7 +61,7 @@ export default function HeroSection() {
           {/* Eyebrow & Meta info row */}
           <div className="hero-eyebrow-row">
             <span className="eyebrow" style={{ color: 'var(--ieg-ink)', letterSpacing: '0.14em', fontWeight: 700 }}>
-              International Erasmus Games
+              National Erasmus Games
             </span>
             {dateRange && (
               <>

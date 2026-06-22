@@ -158,7 +158,7 @@ export default function ScheduleSection() {
                 fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase',
                 color: 'rgba(255,255,255,0.55)', marginBottom: 12,
               }}>
-                IEG Porto 2026
+                NEG Cesenatico 2026
               </div>
               <h1 style={{
                 fontSize: 'clamp(3rem, 7vw, 6rem)',
@@ -189,7 +189,7 @@ export default function ScheduleSection() {
             }}>
               <Image
                 src="/vectors/city/city_Douro_riverbank_with_rabelo_boats_vector_3.png"
-                alt="Porto — Douro riverbank with rabelo boats illustration"
+                alt="Cesenatico — Adriatic seaside illustration"
                 fill
                 priority
                 style={{ objectFit: 'contain', objectPosition: 'center' }}
