@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'var(--ieg-dark)',
+      background: 'var(--neg-dark)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -87,7 +87,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="admin@esnporto.org"
+                  placeholder="admin@esncesenatico.org"
                   className="form-input"
                   style={{
                     background: 'rgba(255,255,255,0.07)',

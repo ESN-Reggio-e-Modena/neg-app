@@ -20,8 +20,8 @@ export default function SectionsGrid() {
 
   return (
     <section className="home-section" style={{
-      borderBottom: '1px solid var(--ieg-line)',
-      background: 'var(--ieg-soft)',
+      borderBottom: '1px solid var(--neg-line)',
+      background: 'var(--neg-soft)',
     }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <div style={{
@@ -32,7 +32,7 @@ export default function SectionsGrid() {
         }} className="section-header">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="eyebrow">The Sections</div>
-            <p style={{ color: 'var(--ieg-mute)', fontSize: '0.95rem', margin: 0, lineHeight: 1.55 }}>
+            <p style={{ color: 'var(--neg-mute)', fontSize: '0.95rem', margin: 0, lineHeight: 1.55 }}>
               {sorted.length > 0
                 ? `${sorted.length} sections competing across Europe.`
                 : 'Sections to be announced.'}
@@ -48,7 +48,7 @@ export default function SectionsGrid() {
             }}>
               From every corner
               <br />
-              <span style={{ color: 'var(--ieg-mute)' }}>of Italy.</span>
+              <span style={{ color: 'var(--neg-mute)' }}>of Italy.</span>
             </h2>
           </div>
         </div>
@@ -58,9 +58,9 @@ export default function SectionsGrid() {
             fontSize: 12,
             letterSpacing: '0.16em',
             textTransform: 'uppercase',
-            color: 'var(--ieg-mute)',
+            color: 'var(--neg-mute)',
             paddingTop: 48,
-            borderTop: '1px solid var(--ieg-line)',
+            borderTop: '1px solid var(--neg-line)',
           }}>
             — Sections to be announced —
           </p>
@@ -69,9 +69,9 @@ export default function SectionsGrid() {
             className="sections-grid"
             style={{
               display: 'grid',
-              background: 'var(--ieg-line)',
+              background: 'var(--neg-line)',
               gap: 1,
-              border: '1px solid var(--ieg-line)',
+              border: '1px solid var(--neg-line)',
             }}
           >
             {sorted.map((section) => {
@@ -80,7 +80,7 @@ export default function SectionsGrid() {
                 <div
                   key={section.id}
                   style={{
-                    background: 'var(--ieg-paper)',
+                    background: 'var(--neg-paper)',
                     padding: '22px 22px',
                     display: 'flex',
                     alignItems: 'center',
@@ -102,7 +102,7 @@ export default function SectionsGrid() {
                     <div style={{
                       fontSize: '0.95rem',
                       fontWeight: 500,
-                      color: 'var(--ieg-ink)',
+                      color: 'var(--neg-ink)',
                       letterSpacing: '-0.015em',
                       lineHeight: 1.2,
                       overflow: 'hidden',
@@ -116,7 +116,7 @@ export default function SectionsGrid() {
                         fontSize: 10,
                         letterSpacing: '0.14em',
                         textTransform: 'uppercase',
-                        color: 'var(--ieg-mute)',
+                        color: 'var(--neg-mute)',
                         marginTop: 4,
                       }}>
                         {section.country}
@@ -149,7 +149,7 @@ export default function SectionsGrid() {
             grid-template-columns: 1fr;
           }
         }
-        .section-cell:hover { background: var(--ieg-soft) !important; }
+        .section-cell:hover { background: var(--neg-soft) !important; }
         @media (max-width: 900px) {
           .section-header {
             grid-template-columns: 1fr !important;

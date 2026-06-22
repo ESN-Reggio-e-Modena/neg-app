@@ -150,7 +150,7 @@ export default function ScheduleSection() {
   return (
     <>
       {/* Full-bleed page header */}
-      <section style={{ background: 'var(--ieg-ink)', overflow: 'hidden' }}>
+      <section style={{ background: 'var(--neg-ink)', overflow: 'hidden' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '56px 48px 0' }} className="schedule-hero-inner">
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 40 }} className="schedule-hero-grid">
             <div style={{ flex: 1, paddingBottom: 40 }}>
@@ -199,7 +199,7 @@ export default function ScheduleSection() {
         </div>
       </section>
 
-      <section className="home-section" style={{ borderBottom: '1px solid var(--ieg-line)', paddingTop: 72 }}>
+      <section className="home-section" style={{ borderBottom: '1px solid var(--neg-line)', paddingTop: 72 }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
 
         {scheduleByDay.length === 0 ? (
@@ -207,9 +207,9 @@ export default function ScheduleSection() {
             fontSize: 12,
             letterSpacing: '0.16em',
             textTransform: 'uppercase',
-            color: 'var(--ieg-mute)',
+            color: 'var(--neg-mute)',
             paddingTop: 48,
-            borderTop: '1px solid var(--ieg-line)',
+            borderTop: '1px solid var(--neg-line)',
           }}>
             — Schedule to be announced —
           </p>
@@ -233,9 +233,9 @@ export default function ScheduleSection() {
                     style={{
                       padding: '20px 24px',
                       borderRadius: 'var(--radius-md)',
-                      border: `1.5px solid ${isActive ? 'var(--ieg-ink)' : 'var(--ieg-line)'}`,
-                      background: isActive ? 'var(--ieg-ink)' : 'var(--ieg-paper)',
-                      color: isActive ? 'var(--ieg-paper)' : 'var(--ieg-ink)',
+                      border: `1.5px solid ${isActive ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
+                      background: isActive ? 'var(--neg-ink)' : 'var(--neg-paper)',
+                      color: isActive ? 'var(--neg-paper)' : 'var(--neg-ink)',
                       cursor: 'pointer',
                       textAlign: 'center',
                       transition: 'background 0.15s, border-color 0.15s, color 0.15s',
@@ -285,9 +285,9 @@ export default function ScheduleSection() {
                 style={{
                   padding: '7px 18px',
                   borderRadius: 'var(--radius-xl)',
-                  border: `1.5px solid ${activeSport === 'all' ? 'var(--ieg-ink)' : 'var(--ieg-line)'}`,
-                  background: activeSport === 'all' ? 'var(--ieg-ink)' : 'transparent',
-                  color: activeSport === 'all' ? 'var(--ieg-paper)' : 'var(--ieg-mute)',
+                  border: `1.5px solid ${activeSport === 'all' ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
+                  background: activeSport === 'all' ? 'var(--neg-ink)' : 'transparent',
+                  color: activeSport === 'all' ? 'var(--neg-paper)' : 'var(--neg-mute)',
                   fontFamily: 'var(--font-heading)',
                   fontSize: 11,
                   fontWeight: 700,
@@ -310,9 +310,9 @@ export default function ScheduleSection() {
                     style={{
                       padding: '7px 18px',
                       borderRadius: 'var(--radius-xl)',
-                      border: `1.5px solid ${isActive ? color : 'var(--ieg-line)'}`,
+                      border: `1.5px solid ${isActive ? color : 'var(--neg-line)'}`,
                       background: isActive ? color : 'transparent',
-                      color: isActive ? '#fff' : 'var(--ieg-mute)',
+                      color: isActive ? '#fff' : 'var(--neg-mute)',
                       fontFamily: 'var(--font-heading)',
                       fontSize: 11,
                       fontWeight: 700,
@@ -338,9 +338,9 @@ export default function ScheduleSection() {
                 fontSize: 12,
                 letterSpacing: '0.16em',
                 textTransform: 'uppercase',
-                color: 'var(--ieg-mute)',
+                color: 'var(--neg-mute)',
                 paddingTop: 32,
-                borderTop: '1px solid var(--ieg-line)',
+                borderTop: '1px solid var(--neg-line)',
               }}>
                 — No matches for this selection —
               </p>
@@ -353,7 +353,7 @@ export default function ScheduleSection() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 16,
-                      borderTop: '1px solid var(--ieg-line)',
+                      borderTop: '1px solid var(--neg-line)',
                       paddingTop: 20,
                       marginBottom: 14,
                     }}>
@@ -362,7 +362,7 @@ export default function ScheduleSection() {
                         fontSize: 26,
                         fontWeight: 700,
                         letterSpacing: '-0.02em',
-                        color: 'var(--ieg-ink)',
+                        color: 'var(--neg-ink)',
                         fontVariantNumeric: 'tabular-nums',
                         flexShrink: 0,
                       }}>
@@ -389,8 +389,8 @@ export default function ScheduleSection() {
                           <div
                             key={i}
                             style={{
-                              background: 'var(--ieg-paper)',
-                              border: '1.5px solid var(--ieg-line)',
+                              background: 'var(--neg-paper)',
+                              border: '1.5px solid var(--neg-line)',
                               borderRadius: 'var(--radius-md)',
                               padding: '14px 18px',
                               display: 'flex',
@@ -419,11 +419,11 @@ export default function ScheduleSection() {
                                 )}
                               </div>
                               <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                                <div className="mono" style={{ fontSize: 10, color: 'var(--ieg-mute)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                                <div className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                                   {ev.stage || '—'}
                                 </div>
                                 {ev.venue && (
-                                  <div style={{ fontSize: 10, color: 'var(--ieg-mute)', marginTop: 1 }}>{ev.venue}</div>
+                                  <div style={{ fontSize: 10, color: 'var(--neg-mute)', marginTop: 1 }}>{ev.venue}</div>
                                 )}
                               </div>
                             </div>
@@ -432,10 +432,10 @@ export default function ScheduleSection() {
                             {isBye ? (
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <SectionFlag section={teamA} />
-                                <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--ieg-ink)' }}>
+                                <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--neg-ink)' }}>
                                   {teamA?.name ?? 'TBD'}
                                 </span>
-                                <span className="mono" style={{ fontSize: 10, color: 'var(--ieg-mute)', letterSpacing: '0.12em' }}>— BYE</span>
+                                <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.12em' }}>— BYE</span>
                               </div>
                             ) : (
                               <div style={{
@@ -449,7 +449,7 @@ export default function ScheduleSection() {
                                   <span style={{
                                     fontSize: '0.85rem',
                                     fontWeight: 600,
-                                    color: 'var(--ieg-ink)',
+                                    color: 'var(--neg-ink)',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -462,7 +462,7 @@ export default function ScheduleSection() {
                                     <span className="mono" style={{
                                       fontSize: '1rem',
                                       fontWeight: 700,
-                                      color: 'var(--ieg-ink)',
+                                      color: 'var(--neg-ink)',
                                       fontVariantNumeric: 'tabular-nums',
                                       letterSpacing: '-0.02em',
                                     }}>
@@ -475,14 +475,14 @@ export default function ScheduleSection() {
                                       })()}
                                     </span>
                                   ) : (
-                                    <span className="mono" style={{ fontSize: 10, color: 'var(--ieg-mute)', letterSpacing: '0.16em' }}>vs</span>
+                                    <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.16em' }}>vs</span>
                                   )}
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, justifyContent: 'flex-end' }}>
                                   <span style={{
                                     fontSize: '0.85rem',
                                     fontWeight: 600,
-                                    color: 'var(--ieg-ink)',
+                                    color: 'var(--neg-ink)',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -525,7 +525,7 @@ export default function ScheduleSection() {
         }
         .day-tabs-scroll { scrollbar-width: none; }
         .day-tabs-scroll::-webkit-scrollbar { display: none; }
-        .day-tab:hover { border-color: var(--ieg-ink) !important; }
+        .day-tab:hover { border-color: var(--neg-ink) !important; }
         .sport-pill:hover { opacity: 0.85; }
       `}</style>
     </section>

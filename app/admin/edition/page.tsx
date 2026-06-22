@@ -30,11 +30,22 @@ function toFormState(e: Edition): FormState {
   return rest;
 }
 
+const EMPTY_ARRAY_JSON = '[]';
+
+function toJsonString(val: unknown[] | undefined): string {
+  return val && val.length > 0 ? JSON.stringify(val, null, 2) : EMPTY_ARRAY_JSON;
+}
+
 export default function EditionPage() {
   const [editions, setEditions] = useState<Edition[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(BLANK_FORM);
+  const [tagline, setTagline] = useState('');
+  const [venuesJson, setVenuesJson] = useState(EMPTY_ARRAY_JSON);
+  const [organizersJson, setOrganizersJson] = useState(EMPTY_ARRAY_JSON);
+  const [partnersJson, setPartnersJson] = useState(EMPTY_ARRAY_JSON);
+  const [jsonError, setJsonError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -50,13 +61,23 @@ export default function EditionPage() {
     return () => { unsubEditions(); unsubCurrent(); };
   }, []);
 
+  function loadJsonFields(e: Edition) {
+    setTagline(e.tagline ?? '');
+    setVenuesJson(toJsonString(e.venues));
+    setOrganizersJson(toJsonString(e.organizers));
+    setPartnersJson(toJsonString(e.partners));
+    setJsonError(null);
+  }
+
   // Auto-select an edition on first load: prefer current, otherwise newest.
   useEffect(() => {
     if (selectedId || !ready || editions.length === 0) return;
     const target = editions.find((e) => e.id === currentId) ?? editions[0];
     setSelectedId(target.id);
     setForm(toFormState(target));
+    loadJsonFields(target);
     setDirty(false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, editions, currentId, selectedId]);
 
   // Keep the form in sync when the selected edition changes externally
@@ -64,7 +85,11 @@ export default function EditionPage() {
   useEffect(() => {
     if (!selectedId || dirty) return;
     const match = editions.find((e) => e.id === selectedId);
-    if (match) setForm(toFormState(match));
+    if (match) {
+      setForm(toFormState(match));
+      loadJsonFields(match);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editions, selectedId, dirty]);
 
   function handleChange<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -80,6 +105,7 @@ export default function EditionPage() {
     if (!target) return;
     setSelectedId(id);
     setForm(toFormState(target));
+    loadJsonFields(target);
     setDirty(false);
     setJustSaved(false);
   }
@@ -88,15 +114,59 @@ export default function EditionPage() {
     if (dirty && !confirm('Discard unsaved changes?')) return;
     setSelectedId(null);
     setForm({ ...BLANK_FORM, year: new Date().getFullYear() });
+    setTagline('');
+    setVenuesJson(EMPTY_ARRAY_JSON);
+    setOrganizersJson(EMPTY_ARRAY_JSON);
+    setPartnersJson(EMPTY_ARRAY_JSON);
+    setJsonError(null);
     setDirty(true);
     setJustSaved(false);
   }
 
   async function handleSave() {
+    setJsonError(null);
+
+    // Parse and validate JSON array fields before touching Firestore.
+    let parsedVenues: Edition['venues'];
+    let parsedOrganizers: Edition['organizers'];
+    let parsedPartners: Edition['partners'];
+    try {
+      const v = JSON.parse(venuesJson);
+      if (!Array.isArray(v)) throw new Error('not an array');
+      parsedVenues = v as Edition['venues'];
+    } catch {
+      setJsonError('Venues: invalid JSON or not an array.');
+      return;
+    }
+    try {
+      const o = JSON.parse(organizersJson);
+      if (!Array.isArray(o)) throw new Error('not an array');
+      parsedOrganizers = o as Edition['organizers'];
+    } catch {
+      setJsonError('Organizers: invalid JSON or not an array.');
+      return;
+    }
+    try {
+      const p = JSON.parse(partnersJson);
+      if (!Array.isArray(p)) throw new Error('not an array');
+      parsedPartners = p as Edition['partners'];
+    } catch {
+      setJsonError('Partners: invalid JSON or not an array.');
+      return;
+    }
+
+    const payload: FormState = {
+      ...form,
+      ...(tagline.trim() ? { tagline: tagline.trim() } : {}),
+      venues: parsedVenues,
+      organizers: parsedOrganizers,
+      partners: parsedPartners,
+    };
+
     setSaving(true);
     setError(null);
     try {
-      const id = await saveEdition(form, selectedId ?? undefined);
+      const id = await saveEdition(payload, selectedId ?? undefined);
       setSelectedId(id);
       setDirty(false);
       setJustSaved(true);
@@ -141,7 +211,7 @@ export default function EditionPage() {
       <div className="admin-page-header" style={{ marginBottom: 24, alignItems: 'center' }}>
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Edition Management</h1>
-          <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
             Configure event details and choose which edition the public site displays.
           </p>
         </div>
@@ -162,12 +232,12 @@ export default function EditionPage() {
         gap: 16,
         flexWrap: 'wrap',
         padding: '16px 20px',
-        background: 'var(--ieg-off)',
-        border: '1px solid var(--ieg-border)',
+        background: 'var(--neg-off)',
+        border: '1px solid var(--neg-border)',
         borderRadius: 'var(--radius-md)',
         marginBottom: 24,
       }}>
-        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ieg-grey)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--neg-grey)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
           Editing
         </div>
         {editions.length > 0 && (
@@ -186,7 +256,7 @@ export default function EditionPage() {
           </select>
         )}
         {editions.length === 0 && (
-          <span style={{ fontSize: '0.9rem', color: 'var(--ieg-grey)' }}>
+          <span style={{ fontSize: '0.9rem', color: 'var(--neg-grey)' }}>
             No editions yet — fill the form and save to create one.
           </span>
         )}
@@ -197,7 +267,7 @@ export default function EditionPage() {
           isCurrent ? (
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: 6,
-              background: 'rgba(122,193,67,0.12)', color: 'var(--ieg-green)',
+              background: 'rgba(122,193,67,0.12)', color: 'var(--neg-green)',
               border: '1px solid rgba(122,193,67,0.35)',
               padding: '6px 14px', borderRadius: 999,
               fontSize: '0.78rem', fontWeight: 700,
@@ -214,7 +284,7 @@ export default function EditionPage() {
           <button
             title="Delete edition"
             onClick={handleDelete}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)', padding: 6 }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 6 }}
           >
             <Trash2 size={16} />
           </button>
@@ -227,7 +297,7 @@ export default function EditionPage() {
           background: 'rgba(236,0,140,0.08)',
           border: '1px solid rgba(236,0,140,0.3)',
           borderRadius: 'var(--radius-sm)',
-          color: 'var(--ieg-magenta)',
+          color: 'var(--neg-magenta)',
           fontSize: '0.85rem',
           marginBottom: 16,
         }}>
@@ -288,14 +358,74 @@ export default function EditionPage() {
             placeholder="https://firebasestorage..."
             value={form.coverImageUrl}
             onChange={(e) => handleChange('coverImageUrl', e.target.value)} />
-          <p style={{ fontSize: '0.78rem', color: 'var(--ieg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Upload to Firebase Storage and paste the URL here.
+          </p>
+        </div>
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="tagline">Tagline</label>
+          <input id="tagline" className="form-input" type="text"
+            placeholder="Short promotional tagline shown on the landing page"
+            value={tagline}
+            onChange={(e) => { setTagline(e.target.value); setDirty(true); setJustSaved(false); }} />
+        </div>
+
+        {jsonError && (
+          <div style={{
+            padding: '10px 14px',
+            background: 'rgba(236,0,140,0.08)',
+            border: '1px solid rgba(236,0,140,0.3)',
+            borderRadius: 'var(--radius-sm)',
+            color: 'var(--neg-magenta)',
+            fontSize: '0.85rem',
+          }}>
+            {jsonError}
+          </div>
+        )}
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="venuesJson">Venues (JSON array)</label>
+          <textarea id="venuesJson" className="form-textarea"
+            style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
+            rows={8}
+            value={venuesJson}
+            onChange={(e) => { setVenuesJson(e.target.value); setDirty(true); setJustSaved(false); setJsonError(null); }}
+          />
+          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+            Shape: {`[{ "name": "...", "address": "...", "mapUrl": "..." }]`}
+          </p>
+        </div>
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="organizersJson">Organizers (JSON array)</label>
+          <textarea id="organizersJson" className="form-textarea"
+            style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
+            rows={8}
+            value={organizersJson}
+            onChange={(e) => { setOrganizersJson(e.target.value); setDirty(true); setJustSaved(false); setJsonError(null); }}
+          />
+          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+            Shape: {`[{ "name": "...", "role": "...", "photoUrl": "...", "email": "..." }]`}
+          </p>
+        </div>
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="partnersJson">Partners (JSON array)</label>
+          <textarea id="partnersJson" className="form-textarea"
+            style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
+            rows={8}
+            value={partnersJson}
+            onChange={(e) => { setPartnersJson(e.target.value); setDirty(true); setJustSaved(false); setJsonError(null); }}
+          />
+          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+            Shape: {`[{ "name": "...", "logoUrl": "...", "url": "..." }]`}
           </p>
         </div>
       </div>
 
       {/* Footnote about current-edition mechanic */}
-      <p style={{ marginTop: 20, fontSize: '0.82rem', color: 'var(--ieg-grey)', lineHeight: 1.6 }}>
+      <p style={{ marginTop: 20, fontSize: '0.82rem', color: 'var(--neg-grey)', lineHeight: 1.6 }}>
         <StarOff size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 4 }} />
         Only the <strong>current</strong> edition appears on the public site. You can keep past editions as archives and switch which one is current at any time.
       </p>
