@@ -157,7 +157,7 @@ export default function EditionPage() {
 
     const payload: FormState = {
       ...form,
-      tagline: tagline || undefined,
+      ...(tagline.trim() ? { tagline: tagline.trim() } : {}),
       venues: parsedVenues,
       organizers: parsedOrganizers,
       partners: parsedPartners,

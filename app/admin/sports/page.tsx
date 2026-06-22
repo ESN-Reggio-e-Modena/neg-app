@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { Plus, Trash2, ToggleLeft, ToggleRight, X, AlertCircle } from 'lucide-react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports, saveSport, deleteSport, saveEdition } from '@/lib/firestore';
-import { GROUP_MATCH_POINTS } from '@/lib/scoring';
-import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
+import { GROUP_MATCH_POINTS, DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Sport } from '@/types';
 
 interface FormState {
