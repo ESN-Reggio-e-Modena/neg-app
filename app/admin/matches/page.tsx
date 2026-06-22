@@ -795,7 +795,7 @@ export default function MatchesPage() {
     if (!editionId) return;
     try {
       for (const sport of sports) {
-        await autoAssignKnockoutTeams(editionId, sport.id, nextMatches);
+        await autoAssignKnockoutTeams(editionId, sport.id, nextMatches, sport.statType);
       }
       await recomputeAndSaveStandings(nextMatches, sports, sections, editionId);
     } catch (e) {
