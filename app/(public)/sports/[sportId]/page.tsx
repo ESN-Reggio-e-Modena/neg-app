@@ -2,19 +2,14 @@
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
-import dynamic from 'next/dynamic';
-import type { Model } from 'react-tournament-bracket';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
-import { computeGroupStandings, getGroupLabels, stageType, pointsFor, sportConfigOf, matchOutcome, groupColumns, groupDiffAndFor, advancingSectionIds } from '@/lib/scoring';
+import { computeGroupStandings, getGroupLabels, stageType, pointsFor, sportConfigOf, matchOutcome, groupColumns, groupDiffAndFor, advancingSectionIds, DEFAULT_CONFIG } from '@/lib/scoring';
 import type { StatType } from '@/lib/scoring';
 import { getSportTheme } from '@/lib/sportTheme';
 import { emojiToIso } from '@/lib/flags';
 import { MONTHS_SHORT } from '@/components/public/_time';
 import type { Match, Sport, Section } from '@/types';
-
-type Game = Model.Game;
-const Bracket = dynamic(() => import('react-tournament-bracket').then((m) => m.Bracket), { ssr: false });
 
 type Tab = 'overview' | 'standings' | 'bracket' | 'rules';
 const TABS: { id: Tab; label: string }[] = [
@@ -47,40 +42,6 @@ function Flag({ section, size = 'md' }: { section: Section | undefined; size?: '
   return iso
     ? <span className={`fi fi-${iso} fis ${cls}`} aria-label={section.country || section.name} />
     : <span className={`${cls} flag-empty`} aria-hidden="true" />;
-}
-
-function buildBracket(sportId: string, matches: Match[], sectionMap: Map<string, Section>, statType: StatType): Game | null {
-  const sm = matches.filter((m) => m.sportId === sportId);
-  const final = sm.find((m) => stageType(m.stage) === 'F');
-  const semis = sm.filter((m) => stageType(m.stage) === 'SF');
-  if (!final && semis.length === 0) return null;
-
-  function toGame(m: Match | undefined, id: string, name: string, src: Game[]): Game {
-    const a = m ? sectionMap.get(m.teamAId) : null;
-    const b = m ? sectionMap.get(m.teamBId) : null;
-    const outcome = m && m.status !== 'upcoming' ? matchOutcome(m, statType) : null;
-    return {
-      id, name,
-      scheduled: m?.datetime ? new Date(m.datetime).getTime() : Date.now(),
-      court: { name: m?.venue ?? '', venue: { name: '' } },
-      sides: {
-        home: {
-          team: a ? { id: m!.teamAId, name: a.name } : undefined,
-          score: outcome ? { score: outcome.aDisplay } : undefined,
-          seed: src[0] ? { displayName: name, rank: 1, sourceGame: src[0], sourcePool: {} } : undefined,
-        },
-        visitor: {
-          team: b ? { id: m!.teamBId, name: b.name } : undefined,
-          score: outcome ? { score: outcome.bDisplay } : undefined,
-          seed: src[1] ? { displayName: name, rank: 1, sourceGame: src[1], sourcePool: {} } : undefined,
-        },
-      },
-    } as Game;
-  }
-
-  const sf1 = toGame(semis[0], `${sportId}-sf1`, 'Semi-final 1', []);
-  const sf2 = toGame(semis[1], `${sportId}-sf2`, 'Semi-final 2', []);
-  return toGame(final, `${sportId}-final`, 'Final', [sf1, sf2]);
 }
 
 function buildPodium(sportId: string, matches: Match[], statType: StatType) {
@@ -409,15 +370,118 @@ function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { spo
   );
 }
 
-function BracketTab({ sport, sportId, sportMatches, matches, sectionMap }: {
-  sport: Sport; sportId: string; sportMatches: Match[]; matches: Match[]; sectionMap: Map<string, Section>;
+// ─── Bracket column layout ────────────────────────────────────────────────────
+
+const BRACKET_STAGES: { key: ReturnType<typeof stageType>; label: string }[] = [
+  { key: 'PI',  label: 'Play-in' },
+  { key: 'QF',  label: 'Quarter-finals' },
+  { key: 'SF',  label: 'Semi-finals' },
+  { key: 'F',   label: 'Final' },
+  { key: '3rd', label: '3rd place' },
+];
+
+function BracketMatchCard({
+  match,
+  sectionMap,
+  statType,
+}: {
+  match: Match;
+  sectionMap: Map<string, Section>;
+  statType: StatType;
 }) {
-  const config = sportConfigOf(sport);
+  const isUpcoming = match.status === 'upcoming';
+  const isBye = match.teamBId === 'BYE' || match.teamAId === 'BYE';
+  const outcome = !isUpcoming && !isBye ? matchOutcome(match, statType) : null;
+  const isLive = match.status === 'live';
+
+  const sA = match.teamAId === 'TBD' || match.teamAId === 'BYE' ? null : sectionMap.get(match.teamAId);
+  const sB = match.teamBId === 'TBD' || match.teamBId === 'BYE' ? null : sectionMap.get(match.teamBId);
+  const nameA = match.teamAId === 'TBD' ? 'TBD' : match.teamAId === 'BYE' ? 'BYE' : (sA?.name ?? 'TBD');
+  const nameB = match.teamBId === 'TBD' ? 'TBD' : match.teamBId === 'BYE' ? 'BYE' : (sB?.name ?? 'TBD');
+
+  const rowStyle = (won: boolean | undefined): React.CSSProperties => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    padding: '7px 10px',
+    fontWeight: outcome?.decided && won ? 700 : 400,
+    color: outcome?.decided && won ? 'var(--ieg-ink)' : outcome?.decided ? 'var(--ieg-mute)' : 'var(--ieg-ink)',
+    borderBottom: '1px solid var(--ieg-line)',
+  });
+
+  return (
+    <div style={{
+      border: '1px solid var(--ieg-line)',
+      borderRadius: 6,
+      overflow: 'hidden',
+      background: 'var(--ieg-paper)',
+      borderLeft: isLive ? '3px solid var(--ieg-pink)' : undefined,
+      minWidth: 200,
+    }}>
+      {/* Team A */}
+      <div style={rowStyle(outcome?.aWon)}>
+        <Flag section={sA ?? undefined} size="md" />
+        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.88rem' }}>{nameA}</span>
+        {outcome ? (
+          <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.aDisplay}</span>
+        ) : (
+          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ieg-mute)', flexShrink: 0 }}>—</span>
+        )}
+      </div>
+      {/* Team B */}
+      <div style={{ ...rowStyle(outcome?.bWon), borderBottom: 'none' }}>
+        <Flag section={sB ?? undefined} size="md" />
+        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.88rem' }}>{nameB}</span>
+        {outcome ? (
+          <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.bDisplay}</span>
+        ) : (
+          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ieg-mute)', flexShrink: 0 }}>—</span>
+        )}
+      </div>
+      {/* vs indicator for upcoming */}
+      {isUpcoming && !isBye && (
+        <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--ieg-soft)' }}>
+          <span className="mono" style={{ fontSize: 9, letterSpacing: '0.2em', color: 'var(--ieg-mute)', textTransform: 'uppercase' }}>vs</span>
+        </div>
+      )}
+      {isLive && (
+        <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--ieg-soft)' }}>
+          <span className="badge-live" style={{ fontSize: 9, padding: '1px 6px' }}>Live</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config }: {
+  sport: Sport; sportId: string; sportMatches: Match[]; matches: Match[]; sectionMap: Map<string, Section>; config: ReturnType<typeof sportConfigOf>;
+}) {
   const podium = buildPodium(sportId, matches, config.statType);
-  const bracketGame = buildBracket(sportId, matches, sectionMap, config.statType);
-  const thirdMatch = sportMatches.find((m) => stageType(m.stage) === '3rd');
   const medal = (p: number) => p === 1 ? '🥇' : p === 2 ? '🥈' : '🥉';
   const medalLabel = (p: number) => p === 1 ? 'Gold' : p === 2 ? 'Silver' : 'Bronze';
+
+  // Group matches by stage key; F and 3rd share a column
+  const byStage = useMemo(() => {
+    const map = new Map<string, Match[]>();
+    for (const m of sportMatches) {
+      const sk = stageType(m.stage);
+      if (sk === 'PI' || sk === 'QF' || sk === 'SF' || sk === 'F' || sk === '3rd') {
+        const key = sk === '3rd' ? 'F' : sk; // F + 3rd share column
+        const arr = map.get(key) ?? [];
+        arr.push(m);
+        map.set(key, arr);
+      }
+    }
+    return map;
+  }, [sportMatches]);
+
+  // Columns present in bracket order (deduplicated: F covers F+3rd)
+  const columns = useMemo(() => {
+    const stageOrder: Array<ReturnType<typeof stageType>> = ['PI', 'QF', 'SF', 'F'];
+    return stageOrder.filter((k) => byStage.has(k));
+  }, [byStage]);
+
+  const hasKnockout = columns.length > 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
@@ -443,30 +507,61 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap }: {
         </div>
       )}
 
-      {bracketGame ? (
-        <div style={{ display: 'grid', gridTemplateColumns: thirdMatch ? 'minmax(0, 1fr) minmax(220px, 280px)' : '1fr', gap: 20 }} className="bracket-grid">
-          <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: '28px 16px', overflowX: 'auto' }}>
-            <Bracket game={bracketGame} gameDimensions={{ height: 80, width: 220 }} svgPadding={20} roundSeparatorWidth={48} />
-          </div>
-          {thirdMatch && (
-            <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: '20px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div className="eyebrow" style={{ color: 'var(--ieg-mute)' }}>3rd-place playoff</div>
-              {(() => {
-                const thirdOutcome = thirdMatch.status !== 'upcoming' ? matchOutcome(thirdMatch, config.statType) : null;
-                return [
-                  { section: sectionMap.get(thirdMatch.teamAId), display: thirdOutcome?.aDisplay },
-                  { section: sectionMap.get(thirdMatch.teamBId), display: thirdOutcome?.bDisplay },
-                ].map(({ section, display }, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Flag section={section} />
-                    <span style={{ flex: 1, fontSize: '0.95rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{section?.name ?? 'TBD'}</span>
-                    {display !== undefined && <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{display}</span>}
+      {hasKnockout ? (
+        <div style={{
+          overflowX: 'auto',
+          border: '1px solid var(--ieg-line)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '28px 20px',
+          background: 'var(--ieg-paper)',
+        }}>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', minWidth: 'max-content' }}>
+            {columns.map((stageKey) => {
+              const colMatches = byStage.get(stageKey) ?? [];
+              const finalMatches = stageKey === 'F' ? colMatches.filter((m) => stageType(m.stage) === 'F') : colMatches;
+              const thirdMatches = stageKey === 'F' ? colMatches.filter((m) => stageType(m.stage) === '3rd') : [];
+              const stageInfo = BRACKET_STAGES.find((s) => s.key === stageKey);
+              const colLabel = stageInfo?.label ?? stageKey;
+
+              return (
+                <div key={stageKey} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 220 }}>
+                  {/* Column heading */}
+                  <div style={{
+                    fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 11,
+                    textTransform: 'uppercase', letterSpacing: '0.1em',
+                    color: 'var(--ieg-mute)', paddingBottom: 8,
+                    borderBottom: '1px solid var(--ieg-line)',
+                  }}>
+                    {colLabel}
                   </div>
-                ));
-              })()}
-              {thirdMatch.status === 'live' && <span className="badge-live" style={{ fontSize: 9, padding: '2px 7px', alignSelf: 'flex-start' }}>Live</span>}
-            </div>
-          )}
+                  {/* Final matches */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {finalMatches.map((m) => (
+                      <BracketMatchCard key={m.id} match={m} sectionMap={sectionMap} statType={config.statType} />
+                    ))}
+                  </div>
+                  {/* 3rd-place match(es) in same column, separated */}
+                  {thirdMatches.length > 0 && (
+                    <>
+                      <div style={{
+                        fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 11,
+                        textTransform: 'uppercase', letterSpacing: '0.1em',
+                        color: 'var(--ieg-mute)', paddingBottom: 8, paddingTop: 4,
+                        borderBottom: '1px solid var(--ieg-line)',
+                      }}>
+                        3rd place
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {thirdMatches.map((m) => (
+                          <BracketMatchCard key={m.id} match={m} sectionMap={sectionMap} statType={config.statType} />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       ) : (
         <Empty title="Bracket not ready" body="The bracket will appear once semi-finals and final are scheduled." />
@@ -574,9 +669,9 @@ export default function SportPage() {
 
   // Computed hero stats
   const groupLabels = useMemo(() => getGroupLabels(sportMatches), [sportMatches]);
-  const config = sport ? sportConfigOf(sport) : undefined;
+  const config = useMemo(() => (sport ? sportConfigOf(sport) : DEFAULT_CONFIG), [sport]);
   const advancing = useMemo(
-    () => (sport && sportMatches.length > 0 && config ? advancingSectionIds(sportMatches, sport.advancing, config) : new Set<string>()),
+    () => (sport && sportMatches.length > 0 ? advancingSectionIds(sportMatches, sport.advancing, config) : new Set<string>()),
     [sport, sportMatches, config],
   );
   const teamCount = useMemo(() => {
@@ -684,7 +779,7 @@ export default function SportPage() {
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '40px 48px 120px' }} className="sport-content">
         {tab === 'overview'  && <OverviewTab sport={sport} matches={matches} sectionMap={sectionMap} sportMatches={sportMatches} />}
         {tab === 'standings' && <GroupStandingsTab sport={sport} sportMatches={sportMatches} sectionMap={sectionMap} advancing={advancing} />}
-        {tab === 'bracket'   && <BracketTab sport={sport} sportId={sportId} sportMatches={sportMatches} matches={matches} sectionMap={sectionMap} />}
+        {tab === 'bracket'   && <BracketTab sport={sport} sportId={sportId} sportMatches={sportMatches} matches={matches} sectionMap={sectionMap} config={config} />}
         {tab === 'rules'     && <RulesTab sport={sport} />}
       </div>
 
