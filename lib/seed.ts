@@ -47,6 +47,8 @@ const EDITION: Omit<Edition, 'id'> = {
     { name: 'Comune di Cesenatico', url: 'https://www.comune.cesenatico.fc.it' },
     { name: 'Regione Emilia-Romagna', url: 'https://www.regione.emilia-romagna.it' },
   ],
+  rulesUrl: '/rules/NEG 2026 Rulebook.pdf',
+  rulesLabel: 'NEG 2026 Rulebook',
 };
 
 // ─── Sport IDs ───────────────────────────────────────────────────────────────

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useCurrentEdition } from '@/lib/edition';
 
 const footerLinks = [
   { href: '/', label: 'Overview' },
@@ -10,6 +11,7 @@ const footerLinks = [
 ];
 
 export default function Footer() {
+  const { edition } = useCurrentEdition();
   return (
     <footer style={{
       borderTop: '1px solid var(--neg-line)',
@@ -96,7 +98,7 @@ export default function Footer() {
           letterSpacing: '0.14em',
           textTransform: 'uppercase',
         }}>
-          Cesenatico · Italy
+          {edition?.city || 'Cesenatico'} · {edition?.country || 'Italy'}
         </div>
       </div>
 

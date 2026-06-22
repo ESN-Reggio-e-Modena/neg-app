@@ -59,7 +59,7 @@ function SectionFlag({ section }: { section: Section | undefined }) {
 }
 
 export default function ScheduleSection() {
-  const { editionId } = useCurrentEdition();
+  const { editionId, edition } = useCurrentEdition();
   const [matches, setMatches] = useState<Match[]>([]);
   const [sports, setSports] = useState<Sport[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
@@ -158,7 +158,7 @@ export default function ScheduleSection() {
                 fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase',
                 color: 'rgba(255,255,255,0.55)', marginBottom: 12,
               }}>
-                NEG Cesenatico 2026
+                NEG {edition?.city || 'Cesenatico'} {edition?.year || 2026}
               </div>
               <h1 style={{
                 fontSize: 'clamp(3rem, 7vw, 6rem)',
