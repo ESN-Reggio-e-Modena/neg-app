@@ -65,11 +65,11 @@ export default function SeedPage() {
       <div className="card" style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: '1.05rem', marginTop: 0, marginBottom: 6 }}>What this creates</h2>
         <ul style={{ color: 'var(--ieg-grey)', fontSize: '0.9rem', margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>
-          <li>1 edition — <strong>IEG 2026, Porto</strong> (28–31 May 2026), marked as current</li>
-          <li>3 sports — Volleyball (10 teams · 2 groups), Basketball (6 · 1 group), Futsal (7 · 1 group)</li>
-          <li>12 sections — Poland, Switzerland, Italy, Germany, Sweden, Portugal, Romania, Netherlands, Montpellier, Barcelona, Rome, Denmark</li>
-          <li>61 matches — group stage + SF + 3rd + Final per sport, all upcoming with slot-placeholder teams</li>
-          <li>Use the <a href="/admin/draw" style={{ color: 'var(--ieg-cyan)' }}>Draw page</a> to assign sections to group positions, then <strong>Apply to Matches</strong></li>
+          <li>1 edition — <strong>NEG 2026, Cesenatico</strong> (29–31 May 2026), marked as current</li>
+          <li>4 sports — Futsal 5v5 (13 teams · 4 groups), Volleyball 6v6 (13 teams · 3 groups), Street Basket 3v3 (11 teams · 2 groups), Beach Volley 3v3 (14 teams · 3 groups)</li>
+          <li>Sections — Italian ESN sections competing across all 4 sports; multi-sport sections share one doc (noId groups multi-team entries)</li>
+          <li>Group-stage round-robin fixtures + QF/SF/3rd/Final playoff skeletons per sport, all upcoming</li>
+          <li>Sections are pre-assigned to groups — standings compute immediately after seed</li>
         </ul>
       </div>
 

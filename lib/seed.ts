@@ -12,285 +12,289 @@ export const DEMO_EDITION_ID = '2026';
 
 const EDITION: Omit<Edition, 'id'> = {
   year: 2026,
-  city: 'Porto',
-  country: 'Portugal',
-  startDate: '2026-05-28',
+  city: 'Cesenatico',
+  country: 'Italy',
+  startDate: '2026-05-29',
   endDate: '2026-05-31',
   description:
-    'IEG 2026 brings together ESN sections from across Europe for four days of sport, friendship and culture in Porto.',
+    'NEG 2026 — the National Erasmus Games — brings together ESN Italy sections for three days of sport, friendship and Erasmus spirit in Cesenatico. Organised by ESN Italy, this is the flagship national multi-sport tournament for Erasmus students across Italy.',
   coverImageUrl: '',
-  openingCeremonyDate: '2026-05-28T15:00',
+  openingCeremonyDate: '2026-05-29T15:00',
+  pointsTable: { 1: 9, 2: 6, 3: 4, 4: 3, 5: 2, 6: 1 },
 };
 
-// ─── Sport IDs (used both in SPORTS and in match generation) ─────────────────
-const SPORT_VOLLEY = 'sp-volleyball';
-const SPORT_BASKET = 'sp-basketball';
-const SPORT_FUTSAL = 'sp-futsal';
+// ─── Sport IDs ───────────────────────────────────────────────────────────────
+const SPORT_FUTSAL   = 'sp-futsal';
+const SPORT_VOLLEY   = 'sp-volleyball';
+const SPORT_BASKET   = 'sp-basket';
+const SPORT_BEACH    = 'sp-beach';
 
 const SPORTS: (Omit<Sport, 'editionId'>)[] = [
-  { id: SPORT_VOLLEY, name: 'Volleyball',     icon: '🏐', format: 'group-knockout', active: true },
-  { id: SPORT_BASKET, name: 'Basketball',     icon: '🏀', format: 'group-knockout', active: true },
-  { id: SPORT_FUTSAL, name: 'Futsal',         icon: '⚽', format: 'group-knockout', active: true },
+  {
+    id: SPORT_FUTSAL,
+    name: 'Futsal 5v5',
+    icon: '⚽',
+    active: true,
+    groups: ['Group 1', 'Group 2', 'Group 3', 'Group 4'],
+    scoring: { win: 3, draw: 1 },
+    statType: 'goals',
+    advancing: 8,
+  },
+  {
+    id: SPORT_VOLLEY,
+    name: 'Volleyball 6v6',
+    icon: '🏐',
+    active: true,
+    groups: ['Group 1', 'Group 2', 'Group 3'],
+    scoring: { win: 3, draw: null },
+    statType: 'sets',
+    advancing: 8,
+  },
+  {
+    id: SPORT_BASKET,
+    name: 'Street Basket 3v3',
+    icon: '🏀',
+    active: true,
+    groups: ['Group 1', 'Group 2'],
+    scoring: { win: 3, draw: 1 },
+    statType: 'points',
+    advancing: 4,
+  },
+  {
+    id: SPORT_BEACH,
+    name: 'Beach Volley 3v3',
+    icon: '🏖️',
+    active: true,
+    groups: ['Group 1', 'Group 2', 'Group 3'],
+    scoring: { win: 3, draw: null },
+    statType: 'sets',
+    advancing: 8,
+  },
 ];
 
-// ─── Sections ────────────────────────────────────────────────────────────────
-// 12 distinct sections; each opts in to the sports it actually fields a team in.
-// Volleyball uses 10; basketball uses 6; futsal uses 7.
-const SEC_POLAND      = 'sec-poland';
-const SEC_SWITZERLAND = 'sec-switzerland';
-const SEC_ITALY       = 'sec-italy';
-const SEC_GERMANY     = 'sec-germany';
-const SEC_SWEDEN      = 'sec-sweden';
-const SEC_PORTUGAL    = 'sec-portugal';
-const SEC_ROMANIA     = 'sec-romania';
-const SEC_NETHERLANDS = 'sec-netherlands';
-const SEC_MONTPELLIER = 'sec-montpellier';
-const SEC_BARCELONA   = 'sec-barcelona';
-const SEC_ROME        = 'sec-rome';
-const SEC_DENMARK     = 'sec-denmark';
+// ─── Section helpers ─────────────────────────────────────────────────────────
+// slugify: lowercase, non-alphanumeric → '-', trim leading/trailing '-'
+function slugify(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+// noId: strip trailing " N" number (e.g. "ESN Roma ASE 1" → "ESN Roma ASE"),
+// then slugify and prefix 'no-'.
+function makeNoId(name: string): string {
+  const base = name.replace(/\s+\d+$/, '').trim();
+  return 'no-' + slugify(base);
+}
+function makeId(name: string): string {
+  return 'sec-' + slugify(name);
+}
 
-const ALL_THREE = [SPORT_VOLLEY, SPORT_BASKET, SPORT_FUTSAL];
-const VOLLEY_ONLY = [SPORT_VOLLEY];
-const FUTSAL_ONLY = [SPORT_FUTSAL];
-const BASKET_AND_FUTSAL = [SPORT_BASKET, SPORT_FUTSAL];
+// ─── Raw section roster per sport+group ──────────────────────────────────────
+// Key: sportId → groupLabel → section names
+const SPORT_GROUP_NAMES: Record<string, Record<string, string[]>> = {
+  [SPORT_FUTSAL]: {
+    'Group 1': ['ESN Perugia', 'ESN GEG Genova', 'ESN Roma ASE 1'],
+    'Group 2': ['ESN Roma ASE 2', 'ESN Salerno', 'ESN Trento'],
+    'Group 3': ['ESN Napoli', 'ESN Padova', 'ESN Roma ASE 3'],
+    'Group 4': ['ESN Roma LUISS', 'ESN ASE Verona', 'ESN Pisa', 'ESN MoRe'],
+  },
+  [SPORT_VOLLEY]: {
+    'Group 1': ['ESN Roma ASE 1', 'ESN Napoli 1', 'ESN Bergamo', 'ESN Perugia'],
+    'Group 2': ['ESN Roma ASE 2', 'ESN GEG Genova', 'ESN Napoli 2', 'ESN ASE Verona'],
+    'Group 3': ['ESN Padova', 'ESN Torino', 'ESN Salerno', 'ESN Roma ASE 3', 'ESN Brescia'],
+  },
+  [SPORT_BASKET]: {
+    'Group 1': ['ESN Roma ASE 1', 'ESN Salerno', 'ESN Firenze', 'ESN Bergamo', 'ESN Padova'],
+    'Group 2': ['ESN Brescia', 'ESN Trento', 'ESN Pisa', 'ESN Roma ASE 2', 'ESN Napoli', 'ESN Perugia'],
+  },
+  [SPORT_BEACH]: {
+    'Group 1': ['ESN Bologna 1', 'ESN Padova 2', 'ESN Bergamo', 'ESN Roma LUISS'],
+    'Group 2': ['ESN Bologna 2', 'ESN Trento 1', 'ESN MoRe', 'ESN Roma ASE', 'ESN PoliMi'],
+    'Group 3': ['ESN Padova 1', 'ESN Pisa', 'ESN Udine', 'ESN Trento 2', 'ESN Florentia'],
+  },
+};
 
-const SECTIONS: (Omit<Section, 'editionId'>)[] = [
-  { id: SEC_POLAND,      name: 'ESN Poland',      country: 'Poland',         flagEmoji: '🇵🇱', logoUrl: '', sportIds: ALL_THREE },
-  { id: SEC_SWITZERLAND, name: 'ESN Switzerland', country: 'Switzerland',    flagEmoji: '🇨🇭', logoUrl: '', sportIds: ALL_THREE },
-  { id: SEC_ITALY,       name: 'ESN Italy',       country: 'Italy',          flagEmoji: '🇮🇹', logoUrl: '', sportIds: ALL_THREE },
-  { id: SEC_GERMANY,     name: 'ESN Germany',     country: 'Germany',        flagEmoji: '🇩🇪', logoUrl: '', sportIds: VOLLEY_ONLY },
-  { id: SEC_SWEDEN,      name: 'ESN Sweden',      country: 'Sweden',         flagEmoji: '🇸🇪', logoUrl: '', sportIds: VOLLEY_ONLY },
-  { id: SEC_PORTUGAL,    name: 'ESN Portugal',    country: 'Portugal',       flagEmoji: '🇵🇹', logoUrl: '', sportIds: ALL_THREE },
-  { id: SEC_ROMANIA,     name: 'ESN Romania',     country: 'Romania',        flagEmoji: '🇷🇴', logoUrl: '', sportIds: VOLLEY_ONLY },
-  { id: SEC_NETHERLANDS, name: 'ESN Netherlands', country: 'Netherlands',    flagEmoji: '🇳🇱', logoUrl: '', sportIds: VOLLEY_ONLY },
-  { id: SEC_MONTPELLIER, name: 'ESN Montpellier', country: 'France',         flagEmoji: '🇫🇷', logoUrl: '', sportIds: VOLLEY_ONLY },
-  { id: SEC_BARCELONA,   name: 'ESN Barcelona',   country: 'Spain',          flagEmoji: '🇪🇸', logoUrl: '', sportIds: ALL_THREE },
-  { id: SEC_ROME,        name: 'ESN Rome',        country: 'Italy',          flagEmoji: '🇮🇹', logoUrl: '', sportIds: FUTSAL_ONLY },
-  { id: SEC_DENMARK,     name: 'ESN Denmark',     country: 'Denmark',        flagEmoji: '🇩🇰', logoUrl: '', sportIds: BASKET_AND_FUTSAL },
-];
+// Build the deduplicated section registry.
+// One doc per distinct name; sportIds is the union of all sports the name appears in.
+function buildSections(): (Omit<Section, 'editionId'>)[] {
+  // Map: name → Set<sportId>
+  const nameToSports = new Map<string, Set<string>>();
+  for (const [sportId, groups] of Object.entries(SPORT_GROUP_NAMES)) {
+    for (const names of Object.values(groups)) {
+      for (const name of names) {
+        if (!nameToSports.has(name)) nameToSports.set(name, new Set());
+        nameToSports.get(name)!.add(sportId);
+      }
+    }
+  }
+  // Stable sort by id so the output is deterministic
+  const entries = [...nameToSports.entries()].sort((a, b) => makeId(a[0]).localeCompare(makeId(b[0])));
+  return entries.map(([name, sports]) => ({
+    id: makeId(name),
+    noId: makeNoId(name),
+    name,
+    country: 'Italy',
+    flagEmoji: '🇮🇹',
+    logoUrl: '',
+    sportIds: [...sports].sort(),
+  }));
+}
 
-// ─── Venues ──────────────────────────────────────────────────────────────────
-const VENUE_FUTSAL     = 'Sports Centre — P.PORTO';
-const VENUE_BASKETBALL = 'Sports Faculty FADEUP';
-const VENUE_VOLLEYBALL = 'Sports Faculty FADEUP';
+const SECTIONS: (Omit<Section, 'editionId'>)[] = buildSections();
+
+// Look up a section's id by name (used when building match fixtures).
+const nameToId = new Map<string, string>(SECTIONS.map(s => [s.name, s.id]));
+function sid(name: string): string {
+  const id = nameToId.get(name);
+  if (!id) throw new Error(`Unknown section name: "${name}"`);
+  return id;
+}
 
 // ─── Draw slot configuration ─────────────────────────────────────────────────
-// Defines the numbered slot placeholders for each sport's group(s).
-// The Draw admin page uses this to know what positions to display.
-// Match team IDs reference these slots until the draw is applied.
+// Populated with the real section ids so the draw admin page renders coherently.
 export const DRAW_CONFIG: Record<string, { groups: Record<string, string[]> }> = {
   [SPORT_FUTSAL]: {
     groups: {
-      'Group A': [
-        'slot-futsal-1', 'slot-futsal-2', 'slot-futsal-3', 'slot-futsal-4',
-        'slot-futsal-5', 'slot-futsal-6', 'slot-futsal-7',
-      ],
-    },
-  },
-  [SPORT_BASKET]: {
-    groups: {
-      'Group A': [
-        'slot-basketball-1', 'slot-basketball-2', 'slot-basketball-3',
-        'slot-basketball-4', 'slot-basketball-5', 'slot-basketball-6',
-      ],
+      'Group 1': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 1'].map(sid),
+      'Group 2': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 2'].map(sid),
+      'Group 3': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 3'].map(sid),
+      'Group 4': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 4'].map(sid),
     },
   },
   [SPORT_VOLLEY]: {
     groups: {
-      'Group A': [
-        'slot-volleyball-1', 'slot-volleyball-2', 'slot-volleyball-3',
-        'slot-volleyball-4', 'slot-volleyball-5',
-      ],
-      'Group B': [
-        'slot-volleyball-6', 'slot-volleyball-7', 'slot-volleyball-8',
-        'slot-volleyball-9', 'slot-volleyball-10',
-      ],
+      'Group 1': SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 1'].map(sid),
+      'Group 2': SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 2'].map(sid),
+      'Group 3': SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 3'].map(sid),
+    },
+  },
+  [SPORT_BASKET]: {
+    groups: {
+      'Group 1': SPORT_GROUP_NAMES[SPORT_BASKET]['Group 1'].map(sid),
+      'Group 2': SPORT_GROUP_NAMES[SPORT_BASKET]['Group 2'].map(sid),
+    },
+  },
+  [SPORT_BEACH]: {
+    groups: {
+      'Group 1': SPORT_GROUP_NAMES[SPORT_BEACH]['Group 1'].map(sid),
+      'Group 2': SPORT_GROUP_NAMES[SPORT_BEACH]['Group 2'].map(sid),
+      'Group 3': SPORT_GROUP_NAMES[SPORT_BEACH]['Group 3'].map(sid),
     },
   },
 };
 
+// ─── Venues ──────────────────────────────────────────────────────────────────
+const VENUE_FUTSAL  = 'Centro Sportivo Ponente Ghezzi';
+const VENUE_VOLLEY  = 'Pala Cesenatico';
+const VENUE_BASKET  = 'Pala Cesenatico';
+const VENUE_BEACH   = 'EuroCamp Cesenatico';
+
 // ─── Match generation ────────────────────────────────────────────────────────
-// Datetime format: yyyy-mm-ddThh:mm (same as datetime-local inputs).
 function dt(day: number, hour: number, minute: number): string {
   return `2026-05-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 
-interface MatchDef {
-  id: string;
-  sportId: string;
-  teamAId: string;
-  teamBId: string;
-  stage: string;
-  venue: string;
-  datetime: string;
-}
-
-function expandMatch(def: MatchDef): Omit<Match, 'editionId'> {
+function makeMatch(
+  id: string,
+  sportId: string,
+  teamAId: string,
+  teamBId: string,
+  stage: string,
+  venue: string,
+  datetime: string,
+): Omit<Match, 'editionId'> {
   return {
-    id: def.id,
-    sportId: def.sportId,
-    teamAId: def.teamAId,
-    teamBId: def.teamBId,
-    stage: def.stage,
-    venue: def.venue,
-    datetime: def.datetime,
+    id,
+    sportId,
+    teamAId,
+    teamBId,
+    stage,
+    venue,
+    datetime,
     status: 'upcoming' as MatchStatus,
     scoreA: 0,
     scoreB: 0,
   };
 }
 
-// Slot helpers — reference the numbered positions.
-const fs = (n: number) => `slot-futsal-${n}`;
-const bb = (n: number) => `slot-basketball-${n}`;
-const vb = (n: number) => `slot-volleyball-${n}`;
-
-// ─── Futsal schedule (6 teams, 1 group) ──────────────────────────────────────
-function futsalMatches(): MatchDef[] {
-  let n = 0;
-  const m = (day: number, h: number, min: number, a: number, b: number, stage: string): MatchDef => ({
-    id: `m-fs-${++n}`,
-    sportId: SPORT_FUTSAL,
-    teamAId: fs(a),
-    teamBId: fs(b),
-    stage,
-    venue: VENUE_FUTSAL,
-    datetime: dt(day, h, min),
-  });
-
-  return [
-    // ── Friday 29 May ──
-    m(29, 10,  0, 1, 2, 'Group A'),
-    m(29, 10, 40, 3, 4, 'Group A'),
-    m(29, 11, 20, 5, 6, 'Group A'),
-    m(29, 12,  0, 1, 7, 'Group A'),
-    m(29, 12, 40, 2, 3, 'Group A'),
-    m(29, 14, 20, 4, 5, 'Group A'),
-    m(29, 15,  0, 6, 7, 'Group A'),
-    m(29, 15, 40, 1, 3, 'Group A'),
-    m(29, 16, 20, 2, 5, 'Group A'),
-    // ── Saturday 30 May ──
-    m(30, 10,  0, 2, 6, 'Group A'),
-    m(30, 10, 40, 4, 7, 'Group A'),
-    m(30, 11, 20, 3, 5, 'Group A'),
-    m(30, 12,  0, 1, 4, 'Group A'),
-    m(30, 12, 40, 3, 6, 'Group A'),
-    // SFs (teams TBD until group stage finishes)
-    { id: `m-fs-sf1`, sportId: SPORT_FUTSAL, teamAId: 'TBD', teamBId: 'TBD', stage: 'SF', venue: VENUE_FUTSAL, datetime: dt(30, 15, 20) },
-    { id: `m-fs-sf2`, sportId: SPORT_FUTSAL, teamAId: 'TBD', teamBId: 'TBD', stage: 'SF', venue: VENUE_FUTSAL, datetime: dt(30, 16,  0) },
-    // ── Sunday 31 May ──
-    { id: `m-fs-3rd`, sportId: SPORT_FUTSAL, teamAId: 'TBD', teamBId: 'TBD', stage: '3rd', venue: VENUE_FUTSAL, datetime: dt(31, 10, 0) },
-    { id: `m-fs-f`,   sportId: SPORT_FUTSAL, teamAId: 'TBD', teamBId: 'TBD', stage: 'F',   venue: VENUE_FUTSAL, datetime: dt(31, 10, 40) },
-  ];
+// Round-robin helper: generate all n*(n-1)/2 pairings for a group.
+// Match ids: m-{sport}-{groupSlug}-{i}
+function roundRobin(
+  sportId: string,
+  groupLabel: string,
+  sectionIds: string[],
+  venue: string,
+  startDt: string,
+): Omit<Match, 'editionId'>[] {
+  const slug = slugify(sportId.replace(/^sp-/, '') + '-' + groupLabel);
+  const matches: Omit<Match, 'editionId'>[] = [];
+  let i = 0;
+  for (let a = 0; a < sectionIds.length; a++) {
+    for (let b = a + 1; b < sectionIds.length; b++) {
+      matches.push(makeMatch(
+        `m-${slug}-${++i}`,
+        sportId,
+        sectionIds[a],
+        sectionIds[b],
+        groupLabel,
+        venue,
+        startDt,
+      ));
+    }
+  }
+  return matches;
 }
 
-// ─── Basketball schedule (6 teams, 1 group) ──────────────────────────────────
-function basketballMatches(): MatchDef[] {
-  let n = 0;
-  const m = (day: number, h: number, min: number, a: number, b: number, stage: string): MatchDef => ({
-    id: `m-bb-${++n}`,
-    sportId: SPORT_BASKET,
-    teamAId: bb(a),
-    teamBId: bb(b),
-    stage,
-    venue: VENUE_BASKETBALL,
-    datetime: dt(day, h, min),
-  });
-
-  return [
-    // ── Friday 29 May ──
-    m(29, 10,  0, 1, 6, 'Group A'),
-    m(29, 10, 20, 2, 5, 'Group A'),
-    m(29, 10, 40, 3, 4, 'Group A'),
-    m(29, 11,  0, 1, 5, 'Group A'),
-    m(29, 11, 20, 6, 4, 'Group A'),
-    m(29, 11, 40, 2, 3, 'Group A'),
-    m(29, 12,  0, 1, 4, 'Group A'),
-    m(29, 12, 20, 5, 3, 'Group A'),
-    m(29, 12, 40, 6, 2, 'Group A'),
-    m(29, 15,  0, 1, 3, 'Group A'),
-    m(29, 15, 20, 4, 2, 'Group A'),
-    m(29, 15, 40, 5, 6, 'Group A'),
-    m(29, 16,  0, 1, 2, 'Group A'),
-    m(29, 16, 20, 3, 6, 'Group A'),
-    m(29, 16, 40, 4, 5, 'Group A'),
-    // ── Saturday 30 May ── SFs only
-    { id: `m-bb-sf1`, sportId: SPORT_BASKET, teamAId: 'TBD', teamBId: 'TBD', stage: 'SF', venue: VENUE_BASKETBALL, datetime: dt(30, 16,  0) },
-    { id: `m-bb-sf2`, sportId: SPORT_BASKET, teamAId: 'TBD', teamBId: 'TBD', stage: 'SF', venue: VENUE_BASKETBALL, datetime: dt(30, 16, 20) },
-    // ── Sunday 31 May ──
-    { id: `m-bb-3rd`, sportId: SPORT_BASKET, teamAId: 'TBD', teamBId: 'TBD', stage: '3rd', venue: VENUE_BASKETBALL, datetime: dt(31, 10, 0) },
-    { id: `m-bb-f`,   sportId: SPORT_BASKET, teamAId: 'TBD', teamBId: 'TBD', stage: 'F',   venue: VENUE_BASKETBALL, datetime: dt(31, 11, 20) },
-  ];
-}
-
-// ─── Volleyball schedule (10 teams, 2 groups of 5) ───────────────────────────
-// Group A: slots 1-5, Group B: slots 6-10.
-// Two simultaneous matches per time slot (one from each group).
-function volleyballMatches(): MatchDef[] {
-  let n = 0;
-  const m = (day: number, h: number, min: number, a: number, b: number, stage: string): MatchDef => ({
-    id: `m-vb-${++n}`,
-    sportId: SPORT_VOLLEY,
-    teamAId: vb(a),
-    teamBId: vb(b),
-    stage,
-    venue: VENUE_VOLLEYBALL,
-    datetime: dt(day, h, min),
-  });
-
-  return [
-    // ── Friday 29 May ──
-    // 10:00 – Group A: 2v5, Group B: 7v10
-    m(29, 10,  0, 2,  5, 'Group A'),
-    m(29, 10,  0, 7, 10, 'Group B'),
-    // 10:40 – Group A: 3v4, Group B: 8v9
-    m(29, 10, 40, 3,  4, 'Group A'),
-    m(29, 10, 40, 8,  9, 'Group B'),
-    // 11:20 – Group A: 1v5, Group B: 6v10
-    m(29, 11, 20, 1,  5, 'Group A'),
-    m(29, 11, 20, 6, 10, 'Group B'),
-    // 12:00 – Group A: 2v3, Group B: 7v8
-    m(29, 12,  0, 2,  3, 'Group A'),
-    m(29, 12,  0, 7,  8, 'Group B'),
-    // 15:00 – Group A: 1v4, Group B: 6v9
-    m(29, 15,  0, 1,  4, 'Group A'),
-    m(29, 15,  0, 6,  9, 'Group B'),
-    // 15:40 – Group A: 5v3, Group B: 10v8
-    m(29, 15, 40, 5,  3, 'Group A'),
-    m(29, 15, 40,10,  8, 'Group B'),
-    // 16:20 – Group A: 4v2, Group B: 6v7
-    m(29, 16, 20, 4,  2, 'Group A'),
-    m(29, 16, 20, 6,  7, 'Group B'),
-
-    // ── Saturday 30 May ──
-    // 10:00 – Group A: 1v3, Group B: 9v7
-    m(30, 10,  0, 1,  3, 'Group A'),
-    m(30, 10,  0, 9,  7, 'Group B'),
-    // 10:40 – Group A: 4v5, Group B: 6v8
-    m(30, 10, 40, 4,  5, 'Group A'),
-    m(30, 10, 40, 6,  8, 'Group B'),
-    // 11:20 – Group A: 1v2, Group B: 9v10
-    m(30, 11, 20, 1,  2, 'Group A'),
-    m(30, 11, 20, 9, 10, 'Group B'),
-
-    // SFs
-    { id: `m-vb-sf1`, sportId: SPORT_VOLLEY, teamAId: 'TBD', teamBId: 'TBD', stage: 'SF', venue: VENUE_VOLLEYBALL, datetime: dt(30, 15, 0) },
-    { id: `m-vb-sf2`, sportId: SPORT_VOLLEY, teamAId: 'TBD', teamBId: 'TBD', stage: 'SF', venue: VENUE_VOLLEYBALL, datetime: dt(30, 15, 40) },
-
-    // ── Sunday 31 May ──
-    { id: `m-vb-3rd`, sportId: SPORT_VOLLEY, teamAId: 'TBD', teamBId: 'TBD', stage: '3rd', venue: VENUE_VOLLEYBALL, datetime: dt(31, 10, 0) },
-    { id: `m-vb-f`,   sportId: SPORT_VOLLEY, teamAId: 'TBD', teamBId: 'TBD', stage: 'F',   venue: VENUE_VOLLEYBALL, datetime: dt(31, 12, 0) },
-  ];
+// Playoff skeleton: QF × (advancing/2), SF × 2, 3rd × 1, F × 1.
+// advancing must be even. All teamAId/teamBId = 'TBD'.
+function playoffSkeleton(sportId: string, advancing: number, venue: string, startDt: string): Omit<Match, 'editionId'>[] {
+  const prefix = sportId.replace(/^sp-/, '');
+  const matches: Omit<Match, 'editionId'>[] = [];
+  const qfCount = advancing / 2; // e.g. 8 advancing → 4 QFs
+  for (let i = 1; i <= qfCount; i++) {
+    matches.push(makeMatch(`m-${prefix}-qf${i}`, sportId, 'TBD', 'TBD', 'QF', venue, startDt));
+  }
+  matches.push(makeMatch(`m-${prefix}-sf1`, sportId, 'TBD', 'TBD', 'SF', venue, startDt));
+  matches.push(makeMatch(`m-${prefix}-sf2`, sportId, 'TBD', 'TBD', 'SF', venue, startDt));
+  matches.push(makeMatch(`m-${prefix}-3rd`, sportId, 'TBD', 'TBD', '3rd', venue, startDt));
+  matches.push(makeMatch(`m-${prefix}-f`,   sportId, 'TBD', 'TBD', 'F',   venue, startDt));
+  return matches;
 }
 
 function buildMatches(): Omit<Match, 'editionId'>[] {
-  return [
-    ...volleyballMatches(),
-    ...basketballMatches(),
-    ...futsalMatches(),
-  ].map(expandMatch);
+  const all: Omit<Match, 'editionId'>[] = [];
+
+  // ── Futsal ──────────────────────────────────────────────────────────────────
+  // Group stage: round-robin per group, plausible start times
+  all.push(...roundRobin(SPORT_FUTSAL, 'Group 1', SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 1'].map(sid), VENUE_FUTSAL, dt(29, 9, 0)));
+  all.push(...roundRobin(SPORT_FUTSAL, 'Group 2', SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 2'].map(sid), VENUE_FUTSAL, dt(29, 10, 30)));
+  all.push(...roundRobin(SPORT_FUTSAL, 'Group 3', SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 3'].map(sid), VENUE_FUTSAL, dt(29, 12, 0)));
+  all.push(...roundRobin(SPORT_FUTSAL, 'Group 4', SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 4'].map(sid), VENUE_FUTSAL, dt(30, 9, 0)));
+  // Playoffs (advancing=8 → 4 QFs)
+  all.push(...playoffSkeleton(SPORT_FUTSAL, 8, VENUE_FUTSAL, dt(30, 14, 0)));
+
+  // ── Volleyball ──────────────────────────────────────────────────────────────
+  all.push(...roundRobin(SPORT_VOLLEY, 'Group 1', SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 1'].map(sid), VENUE_VOLLEY, dt(29, 9, 0)));
+  all.push(...roundRobin(SPORT_VOLLEY, 'Group 2', SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 2'].map(sid), VENUE_VOLLEY, dt(29, 11, 0)));
+  all.push(...roundRobin(SPORT_VOLLEY, 'Group 3', SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 3'].map(sid), VENUE_VOLLEY, dt(30, 9, 0)));
+  // Playoffs (advancing=8 → 4 QFs)
+  all.push(...playoffSkeleton(SPORT_VOLLEY, 8, VENUE_VOLLEY, dt(30, 15, 0)));
+
+  // ── Street Basket ────────────────────────────────────────────────────────────
+  all.push(...roundRobin(SPORT_BASKET, 'Group 1', SPORT_GROUP_NAMES[SPORT_BASKET]['Group 1'].map(sid), VENUE_BASKET, dt(29, 9, 0)));
+  all.push(...roundRobin(SPORT_BASKET, 'Group 2', SPORT_GROUP_NAMES[SPORT_BASKET]['Group 2'].map(sid), VENUE_BASKET, dt(29, 12, 0)));
+  // Playoffs (advancing=4 → 2 QFs)
+  all.push(...playoffSkeleton(SPORT_BASKET, 4, VENUE_BASKET, dt(30, 15, 0)));
+
+  // ── Beach Volley ─────────────────────────────────────────────────────────────
+  all.push(...roundRobin(SPORT_BEACH, 'Group 1', SPORT_GROUP_NAMES[SPORT_BEACH]['Group 1'].map(sid), VENUE_BEACH, dt(29, 9, 0)));
+  all.push(...roundRobin(SPORT_BEACH, 'Group 2', SPORT_GROUP_NAMES[SPORT_BEACH]['Group 2'].map(sid), VENUE_BEACH, dt(29, 11, 0)));
+  all.push(...roundRobin(SPORT_BEACH, 'Group 3', SPORT_GROUP_NAMES[SPORT_BEACH]['Group 3'].map(sid), VENUE_BEACH, dt(30, 9, 0)));
+  // Playoffs (advancing=8 → 4 QFs)
+  all.push(...playoffSkeleton(SPORT_BEACH, 8, VENUE_BEACH, dt(30, 15, 0)));
+
+  return all;
 }
 
+// ─── Firebase helpers ────────────────────────────────────────────────────────
 async function deleteByEdition(collectionName: string, editionId: string): Promise<void> {
   const snap = await getDocs(query(collection(db, collectionName), where('editionId', '==', editionId)));
   if (snap.empty) return;
@@ -347,8 +351,7 @@ export async function seedDemoData({ setAsCurrent = true }: { setAsCurrent?: boo
     await setCurrentEditionId(DEMO_EDITION_ID);
   }
 
-  // Initial standings snapshot — matches recompute, so the dashboard shows live
-  // totals without waiting for the next manual mutation or Cloud Function run.
+  // Initial standings snapshot.
   const sportsForCompute: Sport[] = SPORTS.map(({ id, ...rest }) => ({ ...rest, id, editionId: DEMO_EDITION_ID }));
   const sectionsForCompute: Section[] = SECTIONS.map(({ id, ...rest }) => ({ ...rest, id, editionId: DEMO_EDITION_ID }));
   const matchesForCompute: Match[] = MATCHES.map(({ id, ...rest }) => ({ ...rest, id, editionId: DEMO_EDITION_ID }));
