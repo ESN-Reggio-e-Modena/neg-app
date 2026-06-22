@@ -262,14 +262,14 @@ export default function SectionsPage() {
                   <label className="form-label">Section Name</label>
                   <input className="form-input" value={form.name}
                     onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    placeholder="ESN Porto" />
+                    placeholder="ESN Bologna" />
                 </div>
               </div>
               <div className="form-field">
                 <label className="form-label">Country</label>
                 <input className="form-input" value={form.country}
                   onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
-                  placeholder="Portugal" />
+                  placeholder="Italy" />
               </div>
               <div className="form-field">
                 <label className="form-label">Logo URL <span style={{ fontWeight: 400, color: 'var(--ieg-grey)' }}>(optional)</span></label>

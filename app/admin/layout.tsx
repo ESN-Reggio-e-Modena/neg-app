@@ -77,8 +77,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-              <Image src="/logo.png" alt="IEG" width={28} height={28} style={{ objectFit: 'contain' }} />
-              <span style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem' }}>IEG Admin</span>
+              <Image src="/logo.png" alt="NEG" width={28} height={28} style={{ objectFit: 'contain' }} />
+              <span style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem' }}>NEG Admin</span>
             </div>
             <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', marginTop: 4 }}>
               {user?.email}
