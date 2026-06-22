@@ -58,7 +58,7 @@ export default function AdminStandingsPage() {
   }
 
   if (editionLoading) {
-    return <div style={{ color: 'var(--ieg-grey)' }}>Loading…</div>;
+    return <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>;
   }
   if (!editionId) {
     return <NoCurrentEdition />;
@@ -76,13 +76,13 @@ export default function AdminStandingsPage() {
       <div className="admin-page-header" style={{ gap: 16 }}>
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Standings</h1>
-          <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
             Live preview of published standings. Recompute from match results if something drifts.
           </p>
         </div>
         <div className="admin-page-header-actions">
           {standings?.updatedAt && (
-            <span suppressHydrationWarning style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)' }}>
+            <span suppressHydrationWarning style={{ fontSize: '0.82rem', color: 'var(--neg-grey)' }}>
               Updated {formatDistanceToNow(new Date(standings.updatedAt), { addSuffix: true })}
             </span>
           )}
@@ -99,7 +99,7 @@ export default function AdminStandingsPage() {
         border: '1px solid rgba(0,174,239,0.2)',
         borderRadius: 'var(--radius-md)',
         fontSize: '0.85rem',
-        color: 'var(--ieg-grey)',
+        color: 'var(--neg-grey)',
         marginBottom: 28,
       }}>
         Standings are recomputed automatically every time a match is saved, scored, finished or deleted.
@@ -110,7 +110,7 @@ export default function AdminStandingsPage() {
         <div style={{
           padding: '10px 16px', marginBottom: 20,
           background: 'rgba(122,193,67,0.1)', border: '1px solid rgba(122,193,67,0.3)',
-          borderRadius: 'var(--radius-sm)', fontSize: '0.88rem', color: 'var(--ieg-dark)',
+          borderRadius: 'var(--radius-sm)', fontSize: '0.88rem', color: 'var(--neg-dark)',
         }}>
           {recomputeMsg}
         </div>
@@ -120,7 +120,7 @@ export default function AdminStandingsPage() {
       {activeSports.length > 0 && (
         <div style={{
           display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24,
-          borderBottom: '1px solid var(--ieg-border)',
+          borderBottom: '1px solid var(--neg-border)',
         }}>
           {[{ id: 'overall', name: '🏆 Overall' }, ...activeSports.map((s) => ({ id: s.id, name: `${s.icon} ${s.name}` }))].map((t) => (
             <button
@@ -130,8 +130,8 @@ export default function AdminStandingsPage() {
                 padding: '10px 18px', border: 'none', background: 'none', cursor: 'pointer',
                 fontWeight: tab === t.id ? 700 : 500,
                 fontSize: '0.88rem',
-                color: tab === t.id ? 'var(--ieg-cyan)' : 'var(--ieg-grey)',
-                borderBottom: `3px solid ${tab === t.id ? 'var(--ieg-cyan)' : 'transparent'}`,
+                color: tab === t.id ? 'var(--neg-cyan)' : 'var(--neg-grey)',
+                borderBottom: `3px solid ${tab === t.id ? 'var(--neg-cyan)' : 'transparent'}`,
                 marginBottom: -1,
                 whiteSpace: 'nowrap',
               }}
@@ -180,20 +180,20 @@ export default function AdminStandingsPage() {
                           <div>
                             <div style={{ fontWeight: 600 }}>{section?.name ?? 'Unknown section'}</div>
                             {section?.country && (
-                              <div style={{ fontSize: '0.75rem', color: 'var(--ieg-grey)' }}>{section.country}</div>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--neg-grey)' }}>{section.country}</div>
                             )}
                           </div>
                         </div>
                       </td>
                       {tab === 'overall' && activeSports.map((s) => (
-                        <td key={s.id} style={{ textAlign: 'center', color: 'var(--ieg-grey)', fontSize: '0.9rem' }}>
+                        <td key={s.id} style={{ textAlign: 'center', color: 'var(--neg-grey)', fontSize: '0.9rem' }}>
                           {row.breakdown?.[s.id] ?? 0}
                         </td>
                       ))}
                       <td style={{ textAlign: 'center' }}>
                         <span style={{
                           fontSize: '1.3rem', fontWeight: 900,
-                          color: i === 0 ? 'var(--ieg-cyan)' : 'var(--ieg-dark)',
+                          color: i === 0 ? 'var(--neg-cyan)' : 'var(--neg-dark)',
                         }}>
                           {row.points}
                         </span>
@@ -215,20 +215,20 @@ export default function AdminStandingsPage() {
                 <div key={row.sectionId} className="admin-mobile-card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                      <span style={{ fontWeight: 800, color: 'var(--ieg-grey)', minWidth: 24 }}>{rankCell}</span>
+                      <span style={{ fontWeight: 800, color: 'var(--neg-grey)', minWidth: 24 }}>{rankCell}</span>
                       <span style={{ fontSize: '1.3rem' }}>{section?.flagEmoji ?? '🏳️'}</span>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 700, fontSize: '0.95rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {section?.name ?? 'Unknown section'}
                         </div>
                         {section?.country && (
-                          <div style={{ fontSize: '0.78rem', color: 'var(--ieg-grey)' }}>{section.country}</div>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>{section.country}</div>
                         )}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--ieg-grey)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Points</div>
-                      <div style={{ fontWeight: 900, fontSize: '1.25rem', color: i === 0 ? 'var(--ieg-cyan)' : 'var(--ieg-dark)' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--neg-grey)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Points</div>
+                      <div style={{ fontWeight: 900, fontSize: '1.25rem', color: i === 0 ? 'var(--neg-cyan)' : 'var(--neg-dark)' }}>
                         {row.points}
                       </div>
                     </div>
@@ -236,16 +236,16 @@ export default function AdminStandingsPage() {
 
                   {tab === 'overall' && (
                     <details style={{ marginTop: 10 }}>
-                      <summary style={{ cursor: 'pointer', fontSize: '0.8rem', color: 'var(--ieg-grey)' }}>Sport breakdown</summary>
+                      <summary style={{ cursor: 'pointer', fontSize: '0.8rem', color: 'var(--neg-grey)' }}>Sport breakdown</summary>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
                         {activeSports.map((s) => (
                           <span key={s.id} style={{
-                            background: 'var(--ieg-off)',
-                            border: '1px solid var(--ieg-border)',
+                            background: 'var(--neg-off)',
+                            border: '1px solid var(--neg-border)',
                             borderRadius: 999,
                             padding: '3px 8px',
                             fontSize: '0.75rem',
-                            color: 'var(--ieg-grey)',
+                            color: 'var(--neg-grey)',
                           }}>
                             {s.icon} {row.breakdown?.[s.id] ?? 0}
                           </span>
@@ -270,7 +270,7 @@ export default function AdminStandingsPage() {
 
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
-    <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--ieg-grey)', fontSize: '0.92rem' }}>
+    <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--neg-grey)', fontSize: '0.92rem' }}>
       {children}
     </div>
   );
@@ -279,10 +279,10 @@ function EmptyBox({ children }: { children: React.ReactNode }) {
 function NoCurrentEdition() {
   return (
     <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', maxWidth: 640 }}>
-      <AlertCircle size={22} color="var(--ieg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
+      <AlertCircle size={22} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
       <div>
         <h2 style={{ fontSize: '1.05rem', margin: '0 0 6px' }}>No current edition set</h2>
-        <p style={{ color: 'var(--ieg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
+        <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
           Standings belong to an edition. Create one and mark it as current first.
         </p>
         <Link href="/admin/edition" className="btn-primary" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>

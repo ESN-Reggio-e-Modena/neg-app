@@ -106,7 +106,7 @@ export default function SectionsPage() {
   }
 
   if (editionLoading) {
-    return <div style={{ color: 'var(--ieg-grey)' }}>Loading…</div>;
+    return <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>;
   }
   if (!editionId) {
     return <NoCurrentEdition entity="sections" />;
@@ -117,7 +117,7 @@ export default function SectionsPage() {
       <div className="admin-page-header">
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Sections</h1>
-          <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
             Manage participating ESN sections and sport assignments.
           </p>
         </div>
@@ -128,16 +128,16 @@ export default function SectionsPage() {
 
       <div style={{
         display: 'inline-flex', alignItems: 'center', gap: 8,
-        background: 'var(--ieg-off)', border: '1px solid var(--ieg-border)',
+        background: 'var(--neg-off)', border: '1px solid var(--neg-border)',
         padding: '8px 16px', borderRadius: 999,
-        fontSize: '0.85rem', color: 'var(--ieg-grey)',
+        fontSize: '0.85rem', color: 'var(--neg-grey)',
         marginBottom: 24,
       }}>
         {sections.length} section{sections.length === 1 ? '' : 's'} registered
       </div>
 
       {sections.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--ieg-grey)' }}>
+        <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--neg-grey)' }}>
           No sections yet. Click <strong>Add Section</strong> to register the first one.
         </div>
       ) : (
@@ -161,20 +161,20 @@ export default function SectionsPage() {
                       <span style={{ fontWeight: 600 }}>{s.name}</span>
                     </div>
                   </td>
-                  <td style={{ color: 'var(--ieg-grey)' }}>{s.country}</td>
+                  <td style={{ color: 'var(--neg-grey)' }}>{s.country}</td>
                   <td>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {sports.filter((sp) => s.sportIds.includes(sp.id)).map((sp) => (
                         <span key={sp.id} style={{
                           background: 'rgba(0,174,239,0.08)',
-                          color: 'var(--ieg-cyan)',
+                          color: 'var(--neg-cyan)',
                           padding: '2px 10px',
                           borderRadius: 999,
                           fontSize: '0.75rem',
                           fontWeight: 600,
                         }}>{sp.icon} {sp.name}</span>
                       ))}
-                      {s.sportIds.length === 0 && <span style={{ color: 'var(--ieg-grey)', fontSize: '0.82rem' }}>None assigned</span>}
+                      {s.sportIds.length === 0 && <span style={{ color: 'var(--neg-grey)', fontSize: '0.82rem' }}>None assigned</span>}
                     </div>
                   </td>
                   <td style={{ textAlign: 'right' }}>
@@ -184,7 +184,7 @@ export default function SectionsPage() {
                       </button>
                       <button
                         onClick={() => handleDelete(s)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)', padding: 6 }}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 6 }}
                       >
                         <Trash2 size={15} />
                       </button>
@@ -204,7 +204,7 @@ export default function SectionsPage() {
                     <span style={{ fontSize: '1.5rem' }}>{s.flagEmoji}</span>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
-                      <div style={{ color: 'var(--ieg-grey)', fontSize: '0.8rem' }}>{s.country || '—'}</div>
+                      <div style={{ color: 'var(--neg-grey)', fontSize: '0.8rem' }}>{s.country || '—'}</div>
                     </div>
                   </div>
                   <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.72rem' }} onClick={() => openEdit(s)}>
@@ -216,14 +216,14 @@ export default function SectionsPage() {
                   {sports.filter((sp) => s.sportIds.includes(sp.id)).map((sp) => (
                     <span key={sp.id} style={{
                       background: 'rgba(0,174,239,0.08)',
-                      color: 'var(--ieg-cyan)',
+                      color: 'var(--neg-cyan)',
                       padding: '2px 10px',
                       borderRadius: 999,
                       fontSize: '0.75rem',
                       fontWeight: 600,
                     }}>{sp.icon} {sp.name}</span>
                   ))}
-                  {s.sportIds.length === 0 && <span style={{ color: 'var(--ieg-grey)', fontSize: '0.8rem' }}>None assigned</span>}
+                  {s.sportIds.length === 0 && <span style={{ color: 'var(--neg-grey)', fontSize: '0.8rem' }}>None assigned</span>}
                 </div>
 
                 <div style={{ marginTop: 10 }}>
@@ -246,7 +246,7 @@ export default function SectionsPage() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
               <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Section' : 'Add Section'}</h2>
-              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)' }}>
+              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)' }}>
                 <X size={20} />
               </button>
             </div>
@@ -272,7 +272,7 @@ export default function SectionsPage() {
                   placeholder="Italy" />
               </div>
               <div className="form-field">
-                <label className="form-label">Logo URL <span style={{ fontWeight: 400, color: 'var(--ieg-grey)' }}>(optional)</span></label>
+                <label className="form-label">Logo URL <span style={{ fontWeight: 400, color: 'var(--neg-grey)' }}>(optional)</span></label>
                 <input className="form-input" value={form.logoUrl}
                   onChange={(e) => setForm((p) => ({ ...p, logoUrl: e.target.value }))}
                   placeholder="https://firebasestorage..." />
@@ -280,8 +280,8 @@ export default function SectionsPage() {
               <div>
                 <div className="form-label" style={{ marginBottom: 10 }}>Sports Participation</div>
                 {sports.length === 0 ? (
-                  <div style={{ fontSize: '0.85rem', color: 'var(--ieg-grey)' }}>
-                    No sports defined yet. <Link href="/admin/sports" style={{ color: 'var(--ieg-cyan)' }}>Add sports first</Link>.
+                  <div style={{ fontSize: '0.85rem', color: 'var(--neg-grey)' }}>
+                    No sports defined yet. <Link href="/admin/sports" style={{ color: 'var(--neg-cyan)' }}>Add sports first</Link>.
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -289,7 +289,7 @@ export default function SectionsPage() {
                       <label key={sp.id} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
                         <input type="checkbox" checked={form.sportIds.includes(sp.id)}
                           onChange={() => toggleSport(sp.id)}
-                          style={{ width: 16, height: 16, accentColor: 'var(--ieg-cyan)', cursor: 'pointer' }} />
+                          style={{ width: 16, height: 16, accentColor: 'var(--neg-cyan)', cursor: 'pointer' }} />
                         <span style={{ fontSize: '0.9rem' }}>{sp.icon} {sp.name}</span>
                       </label>
                     ))}
@@ -297,7 +297,7 @@ export default function SectionsPage() {
                 )}
               </div>
 
-              {error && <div style={{ color: 'var(--ieg-magenta)', fontSize: '0.85rem' }}>{error}</div>}
+              {error && <div style={{ color: 'var(--neg-magenta)', fontSize: '0.85rem' }}>{error}</div>}
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
                 <button className="btn-ghost" onClick={closeModal}>Cancel</button>
@@ -316,10 +316,10 @@ export default function SectionsPage() {
 function NoCurrentEdition({ entity }: { entity: string }) {
   return (
     <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', maxWidth: 640 }}>
-      <AlertCircle size={22} color="var(--ieg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
+      <AlertCircle size={22} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
       <div>
         <h2 style={{ fontSize: '1.05rem', margin: '0 0 6px' }}>No current edition set</h2>
-        <p style={{ color: 'var(--ieg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
+        <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
           {entity.charAt(0).toUpperCase() + entity.slice(1)} belong to an edition. Create one and mark it as current first.
         </p>
         <Link href="/admin/edition" className="btn-primary" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>

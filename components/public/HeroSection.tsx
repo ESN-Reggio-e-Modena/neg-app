@@ -60,13 +60,13 @@ export default function HeroSection() {
         <div className="hero-left">
           {/* Eyebrow & Meta info row */}
           <div className="hero-eyebrow-row">
-            <span className="eyebrow" style={{ color: 'var(--ieg-ink)', letterSpacing: '0.14em', fontWeight: 700 }}>
+            <span className="eyebrow" style={{ color: 'var(--neg-ink)', letterSpacing: '0.14em', fontWeight: 700 }}>
               National Erasmus Games
             </span>
             {dateRange && (
               <>
                 <span className="hero-dot" style={{ color: 'rgba(0,0,0,0.2)' }}>·</span>
-                <span className="mono" style={{ fontSize: 11, letterSpacing: '0.1em', color: 'var(--ieg-mute)' }}>
+                <span className="mono" style={{ fontSize: 11, letterSpacing: '0.1em', color: 'var(--neg-mute)' }}>
                   {dateRange}
                 </span>
               </>
@@ -74,7 +74,7 @@ export default function HeroSection() {
             {activeSports.length > 0 && (
               <>
                 <span className="hero-dot" style={{ color: 'rgba(0,0,0,0.2)' }}>·</span>
-                <span className="mono" style={{ fontSize: 11, letterSpacing: '0.1em', color: 'var(--ieg-mute)' }}>
+                <span className="mono" style={{ fontSize: 11, letterSpacing: '0.1em', color: 'var(--neg-mute)' }}>
                   {String(activeSports.length).padStart(2, '0')} Sports
                 </span>
               </>
@@ -86,27 +86,27 @@ export default function HeroSection() {
             fontSize: 'clamp(2.5rem, 5vw, 4.25rem)',
             fontWeight: 700,
             lineHeight: 1.05,
-            color: 'var(--ieg-ink)',
+            color: 'var(--neg-ink)',
             textTransform: 'uppercase',
             margin: '16px 0 28px',
             textAlign: 'left'
           }}>
             Where passion
             <br />
-            meets <span style={{ color: 'var(--ieg-blue)' }}>unity</span>
+            meets <span style={{ color: 'var(--neg-blue)' }}>unity</span>
           </h1>
 
           {/* Center/Countdown/Live Blocks inside a premium card container */}
           <div className="hero-widget-card">
             {!mounted && (
               <div style={{ height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <span style={{ color: 'var(--ieg-mute)', fontSize: 13 }}>Loading status...</span>
+                <span style={{ color: 'var(--neg-mute)', fontSize: 13 }}>Loading status...</span>
               </div>
             )}
 
             {showCountdown && (
               <div className="hero-countdown-area">
-                <div className="eyebrow" style={{ color: 'var(--ieg-blue)', marginBottom: 16, letterSpacing: '0.15em', fontSize: 11 }}>
+                <div className="eyebrow" style={{ color: 'var(--neg-blue)', marginBottom: 16, letterSpacing: '0.15em', fontSize: 11 }}>
                   Opening Ceremony countdown
                 </div>
                 <div className="hero-countdown-units">
@@ -118,7 +118,7 @@ export default function HeroSection() {
                         style={{
                           fontSize: 'clamp(2rem, 5vw, 3.25rem)',
                           fontWeight: 700,
-                          color: 'var(--ieg-ink)',
+                          color: 'var(--neg-ink)',
                           fontVariantNumeric: 'tabular-nums',
                           letterSpacing: '-0.03em',
                           lineHeight: 1,
@@ -126,7 +126,7 @@ export default function HeroSection() {
                       >
                         {pad2(u.value)}
                       </span>
-                      <span className="eyebrow" style={{ color: 'var(--ieg-mute)', fontSize: 9, marginTop: 6, fontWeight: 500, letterSpacing: '0.05em' }}>
+                      <span className="eyebrow" style={{ color: 'var(--neg-mute)', fontSize: 9, marginTop: 6, fontWeight: 500, letterSpacing: '0.05em' }}>
                         {u.label}
                       </span>
                       {i < units.length - 1 && (
@@ -143,12 +143,12 @@ export default function HeroSection() {
                 <span className="badge-live" style={{
                   fontSize: 11,
                   padding: '6px 14px',
-                  background: 'var(--ieg-paper)',
-                  borderColor: 'var(--ieg-pink)',
+                  background: 'var(--neg-paper)',
+                  borderColor: 'var(--neg-pink)',
                 }}>
                   Live Now
                 </span>
-                <p style={{ color: 'var(--ieg-mute)', fontSize: '0.98rem', margin: 0 }}>
+                <p style={{ color: 'var(--neg-mute)', fontSize: '0.98rem', margin: 0 }}>
                   The games are under way! Follow live brackets and match schedule.
                 </p>
                 <Link href="/overall" className="btn-primary" style={{
@@ -162,10 +162,10 @@ export default function HeroSection() {
 
             {mounted && isFinished && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14 }}>
-                <div className="eyebrow" style={{ color: 'var(--ieg-mute)', letterSpacing: '0.15em' }}>
+                <div className="eyebrow" style={{ color: 'var(--neg-mute)', letterSpacing: '0.15em' }}>
                   Edition Concluded
                 </div>
-                <p style={{ color: 'var(--ieg-mute)', fontSize: '0.98rem', margin: 0 }}>
+                <p style={{ color: 'var(--neg-mute)', fontSize: '0.98rem', margin: 0 }}>
                   The matches have completed. View the final overall leaderboard.
                 </p>
                 <Link href="/overall" className="btn-primary" style={{
@@ -179,10 +179,10 @@ export default function HeroSection() {
 
             {mounted && !isLive && !isFinished && !showCountdown && (
               <div style={{ padding: '8px 0' }}>
-                <div className="eyebrow" style={{ color: 'var(--ieg-mute)', letterSpacing: '0.15em' }}>
+                <div className="eyebrow" style={{ color: 'var(--neg-mute)', letterSpacing: '0.15em' }}>
                   Dates to be announced
                 </div>
-                <p style={{ color: 'var(--ieg-mute)', fontSize: '0.95rem', marginTop: 8, marginBottom: 0 }}>
+                <p style={{ color: 'var(--neg-mute)', fontSize: '0.95rem', marginTop: 8, marginBottom: 0 }}>
                   Stay tuned for the official dates of this edition.
                 </p>
               </div>
@@ -212,7 +212,7 @@ export default function HeroSection() {
           align-items: center;
           overflow: hidden;
           padding: 80px 0 100px;
-          border-bottom: 1px solid var(--ieg-line);
+          border-bottom: 1px solid var(--neg-line);
         }
         .hero-banner-content {
           display: grid;
@@ -243,7 +243,7 @@ export default function HeroSection() {
           width: 100%;
           max-width: 480px;
           background: #ffffff;
-          border: 1.5px solid var(--ieg-line);
+          border: 1.5px solid var(--neg-line);
           box-shadow: var(--shadow-md);
           border-radius: var(--radius-lg);
           padding: clamp(20px, 3vw, 28px);
@@ -271,7 +271,7 @@ export default function HeroSection() {
           right: -4px;
           top: 0px;
           font-size: clamp(1.5rem, 4vw, 2.5rem);
-          color: var(--ieg-line);
+          color: var(--neg-line);
           font-weight: 300;
           line-height: 1;
           pointer-events: none;

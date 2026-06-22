@@ -79,15 +79,15 @@ function MatchRow({ match, sectionMap, statType = 'goals' }: { match: Match; sec
     <div className="match-row" style={{
       display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 24,
       alignItems: 'center', padding: '22px 20px',
-      borderBottom: '1px solid var(--ieg-line)',
-      borderLeft: isLive ? '3px solid var(--ieg-pink)' : '3px solid transparent',
-      background: 'var(--ieg-paper)',
+      borderBottom: '1px solid var(--neg-line)',
+      borderLeft: isLive ? '3px solid var(--neg-pink)' : '3px solid transparent',
+      background: 'var(--neg-paper)',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
         <Flag section={a} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 500, fontSize: '0.95rem', color: 'var(--ieg-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a?.name ?? 'TBD'}</div>
-          <div className="mono" style={{ fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ieg-mute)', marginTop: 3 }}>
+          <div style={{ fontWeight: 500, fontSize: '0.95rem', color: 'var(--neg-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a?.name ?? 'TBD'}</div>
+          <div className="mono" style={{ fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--neg-mute)', marginTop: 3 }}>
             {[match.stage, match.venue, fmtTime(match.datetime)].filter(Boolean).join(' · ')}
           </div>
         </div>
@@ -95,11 +95,11 @@ function MatchRow({ match, sectionMap, statType = 'goals' }: { match: Match; sec
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, minWidth: 110 }}>
         {isBye ? (
-          <span className="mono" style={{ fontSize: 11, letterSpacing: '0.2em', color: 'var(--ieg-mute)' }}>— BYE —</span>
+          <span className="mono" style={{ fontSize: 11, letterSpacing: '0.2em', color: 'var(--neg-mute)' }}>— BYE —</span>
         ) : match.status === 'upcoming' ? (
-          <span className="mono" style={{ fontSize: 11, letterSpacing: '0.2em', color: 'var(--ieg-mute)' }}>vs</span>
+          <span className="mono" style={{ fontSize: 11, letterSpacing: '0.2em', color: 'var(--neg-mute)' }}>vs</span>
         ) : outcome ? (
-          <span className="mono" style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.1rem)', fontWeight: 500, color: 'var(--ieg-ink)', letterSpacing: '-0.04em', lineHeight: 1 }}>
+          <span className="mono" style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.1rem)', fontWeight: 500, color: 'var(--neg-ink)', letterSpacing: '-0.04em', lineHeight: 1 }}>
             {outcome.aDisplay}<span style={{ opacity: 0.3, margin: '0 8px' }}>—</span>{outcome.bDisplay}
           </span>
         ) : null}
@@ -109,7 +109,7 @@ function MatchRow({ match, sectionMap, statType = 'goals' }: { match: Match; sec
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexDirection: 'row-reverse' }}>
         <Flag section={isBye ? undefined : b} />
         <div style={{ minWidth: 0, textAlign: 'right' }}>
-          <div style={{ fontWeight: 500, fontSize: '0.95rem', color: 'var(--ieg-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{isBye ? '—' : b?.name ?? 'TBD'}</div>
+          <div style={{ fontWeight: 500, fontSize: '0.95rem', color: 'var(--neg-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{isBye ? '—' : b?.name ?? 'TBD'}</div>
         </div>
       </div>
     </div>
@@ -133,31 +133,31 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }} className="overview-grid">
       {/* Next / Live match */}
-      <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: 24 }}>
-        <div className="eyebrow" style={{ color: 'var(--ieg-mute)', marginBottom: 16 }}>
+      <div style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', padding: 24 }}>
+        <div className="eyebrow" style={{ color: 'var(--neg-mute)', marginBottom: 16 }}>
           {liveMatch ? 'Live now' : nextMatch ? 'Next match' : 'No upcoming matches'}
         </div>
         {displayMatch ? (
           <MatchRow match={displayMatch} sectionMap={sectionMap} statType={config.statType} />
         ) : (
-          <p style={{ color: 'var(--ieg-mute)', fontSize: '0.9rem' }}>All matches completed.</p>
+          <p style={{ color: 'var(--neg-mute)', fontSize: '0.9rem' }}>All matches completed.</p>
         )}
       </div>
 
       {/* Last result */}
-      <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: 24 }}>
-        <div className="eyebrow" style={{ color: 'var(--ieg-mute)', marginBottom: 16 }}>Last result</div>
+      <div style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', padding: 24 }}>
+        <div className="eyebrow" style={{ color: 'var(--neg-mute)', marginBottom: 16 }}>Last result</div>
         {lastMatch ? (
           <MatchRow match={lastMatch} sectionMap={sectionMap} statType={config.statType} />
         ) : (
-          <p style={{ color: 'var(--ieg-mute)', fontSize: '0.9rem' }}>No results yet.</p>
+          <p style={{ color: 'var(--neg-mute)', fontSize: '0.9rem' }}>No results yet.</p>
         )}
       </div>
 
       {/* Group leaders */}
       {groupLabels.length > 0 && (
-        <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: 24, gridColumn: '1 / -1' }}>
-          <div className="eyebrow" style={{ color: 'var(--ieg-mute)', marginBottom: 16 }}>Group leaders</div>
+        <div style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', padding: 24, gridColumn: '1 / -1' }}>
+          <div className="eyebrow" style={{ color: 'var(--neg-mute)', marginBottom: 16 }}>Group leaders</div>
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
             {groupLabels.map((label) => {
               const rows = computeGroupStandings(sportMatches, label, config);
@@ -165,21 +165,21 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
               const section = leader ? sectionMap.get(leader.sectionId) : undefined;
               return (
                 <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 160 }}>
-                  <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ieg-mute)' }}>{label}</span>
+                  <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>{label}</span>
                   {section ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <Flag section={section} size="md" />
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--ieg-ink)' }}>{section.name}</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--neg-ink)' }}>{section.name}</div>
                         {leader && (
-                          <div className="mono" style={{ fontSize: 10, color: 'var(--ieg-mute)', letterSpacing: '0.1em' }}>
+                          <div className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.1em' }}>
                             {leader.points} pts · {leader.played} played
                           </div>
                         )}
                       </div>
                     </div>
                   ) : (
-                    <span style={{ color: 'var(--ieg-mute)', fontSize: '0.9rem' }}>No matches yet</span>
+                    <span style={{ color: 'var(--neg-mute)', fontSize: '0.9rem' }}>No matches yet</span>
                   )}
                 </div>
               );
@@ -189,8 +189,8 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
       )}
 
       {/* Stats */}
-      <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: 24, gridColumn: groupLabels.length > 0 ? 'auto' : '1 / -1' }}>
-        <div className="eyebrow" style={{ color: 'var(--ieg-mute)', marginBottom: 16 }}>Stats</div>
+      <div style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', padding: 24, gridColumn: groupLabels.length > 0 ? 'auto' : '1 / -1' }}>
+        <div className="eyebrow" style={{ color: 'var(--neg-mute)', marginBottom: 16 }}>Stats</div>
         <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
           {[
             { label: 'Total matches',  value: sportMatches.length },
@@ -199,8 +199,8 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
             { label: 'Live',           value: live.length },
           ].map(({ label, value }) => (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ieg-mute)' }}>{label}</span>
-              <span className="mono" style={{ fontSize: '1.5rem', fontWeight: 500, color: 'var(--ieg-ink)', letterSpacing: '-0.02em' }}>{value}</span>
+              <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>{label}</span>
+              <span className="mono" style={{ fontSize: '1.5rem', fontWeight: 500, color: 'var(--neg-ink)', letterSpacing: '-0.02em' }}>{value}</span>
             </div>
           ))}
         </div>
@@ -208,9 +208,9 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
 
       {/* All matches — inlined */}
       {sportMatches.length > 0 && (
-        <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', gridColumn: '1 / -1' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--ieg-line)' }}>
-            <span className="eyebrow" style={{ color: 'var(--ieg-mute)' }}>All Matches</span>
+        <div style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', gridColumn: '1 / -1' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--neg-line)' }}>
+            <span className="eyebrow" style={{ color: 'var(--neg-mute)' }}>All Matches</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 48, padding: '24px 20px' }}>
             {[
@@ -219,13 +219,13 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
               { label: 'Finished', list: finished },
             ].filter(({ list }) => list.length > 0).map(({ label, list }) => (
               <section key={label}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px solid var(--ieg-line)', paddingBottom: 10, marginBottom: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px solid var(--neg-line)', paddingBottom: 10, marginBottom: 0 }}>
                   <h2 className="eyebrow" style={{ fontSize: 12 }}>{label}</h2>
-                  <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>
+                  <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--neg-mute)', fontVariantNumeric: 'tabular-nums' }}>
                     {String(list.length).padStart(2, '0')} {list.length === 1 ? 'match' : 'matches'}
                   </span>
                 </div>
-                <div style={{ borderTop: '1px solid var(--ieg-line)' }}>
+                <div style={{ borderTop: '1px solid var(--neg-line)' }}>
                   {list.map((m) => <MatchRow key={m.id} match={m} sectionMap={sectionMap} statType={config.statType} />)}
                 </div>
               </section>
@@ -258,7 +258,7 @@ function getRecentForm(matches: Match[], sectionId: string, group: string, statT
 }
 
 function FormSquares({ form }: { form: ('W' | 'D' | 'L')[] }) {
-  if (form.length === 0) return <span style={{ color: 'var(--ieg-mute)', fontSize: '0.75rem' }}>—</span>;
+  if (form.length === 0) return <span style={{ color: 'var(--neg-mute)', fontSize: '0.75rem' }}>—</span>;
   const colors = { W: '#22c55e', D: '#9ca3af', L: '#ef4444' };
   const labels = { W: 'Win', D: 'Draw', L: 'Loss' };
   return (
@@ -293,7 +293,7 @@ function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { spo
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-        <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--ieg-mute)' }}>
+        <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>
           Top {sport.advancing} advance to the playoffs
         </span>
       </div>
@@ -301,8 +301,8 @@ function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { spo
         {groupLabels.map((label) => {
           const rows = computeGroupStandings(sportMatches, label, config);
           return (
-            <div key={label} style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ieg-line)', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ieg-ink)' }}>
+            <div key={label} style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--neg-line)', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--neg-ink)' }}>
                 {label}
               </div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.87rem' }}>
@@ -319,7 +319,7 @@ function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { spo
                 </thead>
                 <tbody>
                   {rows.length === 0 ? (
-                    <tr><td colSpan={7} style={{ textAlign: 'center', padding: '20px 12px', color: 'var(--ieg-mute)', fontSize: '0.82rem' }}>No matches played yet.</td></tr>
+                    <tr><td colSpan={7} style={{ textAlign: 'center', padding: '20px 12px', color: 'var(--neg-mute)', fontSize: '0.82rem' }}>No matches played yet.</td></tr>
                   ) : rows.map((row, i) => {
                     const section   = sectionMap.get(row.sectionId);
                     const isAdvancing = advancing.has(row.sectionId);
@@ -331,9 +331,9 @@ function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { spo
                         <tr
                           className="standings-row"
                           onClick={() => toggle(row.sectionId)}
-                          style={{ borderTop: '1px solid var(--ieg-line)', background: isAdvancing ? 'rgba(0,174,239,0.05)' : undefined }}
+                          style={{ borderTop: '1px solid var(--neg-line)', background: isAdvancing ? 'rgba(0,174,239,0.05)' : undefined }}
                         >
-                          <td className="mono" style={{ padding: '10px 12px', color: isAdvancing ? 'var(--ieg-indigo)' : 'var(--ieg-mute)', fontWeight: isAdvancing ? 600 : 500, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</td>
+                          <td className="mono" style={{ padding: '10px 12px', color: isAdvancing ? 'var(--neg-indigo)' : 'var(--neg-mute)', fontWeight: isAdvancing ? 600 : 500, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</td>
                           <td style={{ padding: '10px 12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <Flag section={section} size="md" />
@@ -344,10 +344,10 @@ function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { spo
                           <td className="form-col" style={{ padding: '10px 8px', textAlign: 'center' }}>
                             <FormSquares form={form} />
                           </td>
-                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{row.played}</td>
-                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{diff > 0 ? `+${diff}` : diff}</td>
-                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{forValue}</td>
-                          <td className="mono" style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: isAdvancing ? 'var(--ieg-ink)' : 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{row.points}</td>
+                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--neg-mute)', fontVariantNumeric: 'tabular-nums' }}>{row.played}</td>
+                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--neg-mute)', fontVariantNumeric: 'tabular-nums' }}>{diff > 0 ? `+${diff}` : diff}</td>
+                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--neg-mute)', fontVariantNumeric: 'tabular-nums' }}>{forValue}</td>
+                          <td className="mono" style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: isAdvancing ? 'var(--neg-ink)' : 'var(--neg-mute)', fontVariantNumeric: 'tabular-nums' }}>{row.points}</td>
                         </tr>
                       </Fragment>
                     );
@@ -362,7 +362,7 @@ function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { spo
       <div className="mono" style={{
         marginTop: 16,
         fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase',
-        color: 'var(--ieg-mute)', lineHeight: 1.8,
+        color: 'var(--neg-mute)', lineHeight: 1.8,
       }}>
         {cols.footer}
       </div>
@@ -405,17 +405,17 @@ function BracketMatchCard({
     gap: 8,
     padding: '7px 10px',
     fontWeight: outcome?.decided && won ? 700 : 400,
-    color: outcome?.decided && won ? 'var(--ieg-ink)' : outcome?.decided ? 'var(--ieg-mute)' : 'var(--ieg-ink)',
-    borderBottom: '1px solid var(--ieg-line)',
+    color: outcome?.decided && won ? 'var(--neg-ink)' : outcome?.decided ? 'var(--neg-mute)' : 'var(--neg-ink)',
+    borderBottom: '1px solid var(--neg-line)',
   });
 
   return (
     <div style={{
-      border: '1px solid var(--ieg-line)',
+      border: '1px solid var(--neg-line)',
       borderRadius: 6,
       overflow: 'hidden',
-      background: 'var(--ieg-paper)',
-      borderLeft: isLive ? '3px solid var(--ieg-pink)' : undefined,
+      background: 'var(--neg-paper)',
+      borderLeft: isLive ? '3px solid var(--neg-pink)' : undefined,
       minWidth: 200,
     }}>
       {/* Team A */}
@@ -425,7 +425,7 @@ function BracketMatchCard({
         {outcome ? (
           <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.aDisplay}</span>
         ) : (
-          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ieg-mute)', flexShrink: 0 }}>—</span>
+          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--neg-mute)', flexShrink: 0 }}>—</span>
         )}
       </div>
       {/* Team B */}
@@ -435,17 +435,17 @@ function BracketMatchCard({
         {outcome ? (
           <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.bDisplay}</span>
         ) : (
-          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ieg-mute)', flexShrink: 0 }}>—</span>
+          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--neg-mute)', flexShrink: 0 }}>—</span>
         )}
       </div>
       {/* vs indicator for upcoming */}
       {isUpcoming && !isBye && (
-        <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--ieg-soft)' }}>
-          <span className="mono" style={{ fontSize: 9, letterSpacing: '0.2em', color: 'var(--ieg-mute)', textTransform: 'uppercase' }}>vs</span>
+        <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--neg-soft)' }}>
+          <span className="mono" style={{ fontSize: 9, letterSpacing: '0.2em', color: 'var(--neg-mute)', textTransform: 'uppercase' }}>vs</span>
         </div>
       )}
       {isLive && (
-        <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--ieg-soft)' }}>
+        <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--neg-soft)' }}>
           <span className="badge-live" style={{ fontSize: 9, padding: '1px 6px' }}>Live</span>
         </div>
       )}
@@ -486,8 +486,8 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
       {podium.length > 0 && (
-        <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: 28 }}>
-          <div className="eyebrow" style={{ color: 'var(--ieg-mute)', marginBottom: 20 }}>Podium</div>
+        <div style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', padding: 28 }}>
+          <div className="eyebrow" style={{ color: 'var(--neg-mute)', marginBottom: 20 }}>Podium</div>
           <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
             {podium.map((row) => {
               const section = sectionMap.get(row.sectionId);
@@ -495,10 +495,10 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
                 <div key={row.sectionId} style={{ display: 'flex', alignItems: 'center', gap: 14, flex: '1 1 200px' }}>
                   <span style={{ fontSize: '2.2rem', lineHeight: 1 }}>{medal(row.placement)}</span>
                   <div>
-                    <div className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--ieg-mute)', marginBottom: 4 }}>
+                    <div className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--neg-mute)', marginBottom: 4 }}>
                       {medalLabel(row.placement)} · {row.points} pts
                     </div>
-                    <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--ieg-ink)' }}>{section?.name ?? '—'}</div>
+                    <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--neg-ink)' }}>{section?.name ?? '—'}</div>
                   </div>
                 </div>
               );
@@ -510,10 +510,10 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
       {hasKnockout ? (
         <div style={{
           overflowX: 'auto',
-          border: '1px solid var(--ieg-line)',
+          border: '1px solid var(--neg-line)',
           borderRadius: 'var(--radius-lg)',
           padding: '28px 20px',
-          background: 'var(--ieg-paper)',
+          background: 'var(--neg-paper)',
         }}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', minWidth: 'max-content' }}>
             {columns.map((stageKey) => {
@@ -529,8 +529,8 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
                   <div style={{
                     fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 11,
                     textTransform: 'uppercase', letterSpacing: '0.1em',
-                    color: 'var(--ieg-mute)', paddingBottom: 8,
-                    borderBottom: '1px solid var(--ieg-line)',
+                    color: 'var(--neg-mute)', paddingBottom: 8,
+                    borderBottom: '1px solid var(--neg-line)',
                   }}>
                     {colLabel}
                   </div>
@@ -546,8 +546,8 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
                       <div style={{
                         fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 11,
                         textTransform: 'uppercase', letterSpacing: '0.1em',
-                        color: 'var(--ieg-mute)', paddingBottom: 8, paddingTop: 4,
-                        borderBottom: '1px solid var(--ieg-line)',
+                        color: 'var(--neg-mute)', paddingBottom: 8, paddingTop: 4,
+                        borderBottom: '1px solid var(--neg-line)',
                       }}>
                         3rd place
                       </div>
@@ -573,10 +573,10 @@ function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config 
 
 function Empty({ title, body }: { title: string; body: string }) {
   return (
-    <div style={{ padding: '72px 0', borderTop: '1px solid var(--ieg-line)', textAlign: 'center' }}>
+    <div style={{ padding: '72px 0', borderTop: '1px solid var(--neg-line)', textAlign: 'center' }}>
       <div className="eyebrow eyebrow--mute" style={{ marginBottom: 14 }}>No data</div>
       <h2 style={{ fontSize: '1.4rem', margin: '0 0 10px' }}>{title}</h2>
-      <p style={{ color: 'var(--ieg-mute)', maxWidth: 420, margin: '0 auto', fontSize: '0.92rem' }}>{body}</p>
+      <p style={{ color: 'var(--neg-mute)', maxWidth: 420, margin: '0 auto', fontSize: '0.92rem' }}>{body}</p>
     </div>
   );
 }
@@ -591,13 +591,13 @@ function RulesTab({ sport }: { sport: Sport }) {
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexWrap: 'wrap', gap: 16,
-        border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)',
+        border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)',
         padding: '20px 24px',
-        background: 'var(--ieg-paper)',
+        background: 'var(--neg-paper)',
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div className="eyebrow" style={{ color: 'var(--ieg-mute)' }}>Official document</div>
-          <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--ieg-ink)' }}>{fileName}</div>
+          <div className="eyebrow" style={{ color: 'var(--neg-mute)' }}>Official document</div>
+          <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--neg-ink)' }}>{fileName}</div>
         </div>
         <a
           href={pdfUrl}
@@ -606,7 +606,7 @@ function RulesTab({ sport }: { sport: Sport }) {
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
             padding: '10px 20px',
-            background: 'var(--ieg-ink)', color: '#fff',
+            background: 'var(--neg-ink)', color: '#fff',
             borderRadius: 6, textDecoration: 'none',
             fontFamily: 'var(--font-heading)', fontWeight: 700,
             fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.08em',
@@ -627,7 +627,7 @@ function RulesTab({ sport }: { sport: Sport }) {
 
       {/* PDF viewer — hidden on mobile */}
       <div className="rules-pdf-viewer" style={{
-        border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)',
+        border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)',
         overflow: 'hidden', background: '#f5f5f5',
       }}>
         <iframe
@@ -665,7 +665,7 @@ export default function SportPage() {
   const sectionMap   = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
   const sport        = sports.find((s) => s.id === sportId);
   const sportMatches = useMemo(() => matches.filter((m) => m.sportId === sportId), [matches, sportId]);
-  const theme        = sport ? getSportTheme(sport.name) : { color: '#545454', cssVar: 'var(--ieg-mute)', vector: '' };
+  const theme        = sport ? getSportTheme(sport.name) : { color: '#545454', cssVar: 'var(--neg-mute)', vector: '' };
 
   // Computed hero stats
   const groupLabels = useMemo(() => getGroupLabels(sportMatches), [sportMatches]);
@@ -689,18 +689,18 @@ export default function SportPage() {
   const liveCount     = sportMatches.filter((m) => m.status === 'live').length;
   const totalMatches  = sportMatches.length;
 
-  if (loading) return <div style={{ padding: '120px 32px', textAlign: 'center', color: 'var(--ieg-mute)' }}>Loading…</div>;
+  if (loading) return <div style={{ padding: '120px 32px', textAlign: 'center', color: 'var(--neg-mute)' }}>Loading…</div>;
   if (!sport) return (
     <div style={{ padding: '120px 32px', textAlign: 'center' }}>
       <div className="eyebrow eyebrow--mute" style={{ marginBottom: 16 }}>Not found</div>
-      <h1 style={{ fontSize: '2rem', color: 'var(--ieg-ink)' }}>Sport not found</h1>
+      <h1 style={{ fontSize: '2rem', color: 'var(--neg-ink)' }}>Sport not found</h1>
     </div>
   );
 
   return (
     <>
       {/* Sport hero — sport-coloured background */}
-      <section style={{ background: 'var(--ieg-ink)', overflow: 'hidden' }}>
+      <section style={{ background: 'var(--neg-ink)', overflow: 'hidden' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '40px 48px 0' }} className="sport-hero-inner">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 32, alignItems: 'flex-end' }} className="sport-hero-grid">
             <div style={{ paddingBottom: 40 }}>
@@ -754,17 +754,17 @@ export default function SportPage() {
       </section>
 
       {/* Tab navigation — on white background, below the coloured hero */}
-      <div style={{ borderBottom: '1px solid var(--ieg-line)', background: '#ffffff' }}>
+      <div style={{ borderBottom: '1px solid var(--neg-line)', background: '#ffffff' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 48px', display: 'flex', gap: 0 }} className="sport-tabs-inner">
           {TABS.map(({ id, label }) => (
             <button key={id} onClick={() => setTab(id)} style={{
               padding: '16px 20px',
               background: 'transparent', border: 'none',
-              borderBottom: tab === id ? `2px solid var(--ieg-ink)` : '2px solid transparent',
+              borderBottom: tab === id ? `2px solid var(--neg-ink)` : '2px solid transparent',
               marginBottom: -1,
               fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 12,
               textTransform: 'uppercase', letterSpacing: '0.08em',
-              color: tab === id ? 'var(--ieg-ink)' : 'var(--ieg-mute)',
+              color: tab === id ? 'var(--neg-ink)' : 'var(--neg-mute)',
               cursor: 'pointer',
               transition: 'color 0.15s, border-color 0.15s',
               whiteSpace: 'nowrap',
@@ -784,12 +784,12 @@ export default function SportPage() {
       </div>
 
       <style>{`
-        .match-row:hover { background: var(--ieg-soft) !important; }
+        .match-row:hover { background: var(--neg-soft) !important; }
         .form-col { display: table-cell; }
         @media (max-width: 860px) {
           .form-col { display: none !important; }
           .standings-row { cursor: pointer; }
-          .standings-row:active { background: var(--ieg-soft) !important; }
+          .standings-row:active { background: var(--neg-soft) !important; }
         }
           .sport-hero-inner { padding: 32px 24px 0 !important; }
           .sport-tabs-inner {

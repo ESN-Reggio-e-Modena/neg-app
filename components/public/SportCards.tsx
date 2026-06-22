@@ -27,7 +27,7 @@ export default function SportCards() {
   if (activeSports.length === 0) return null;
 
   return (
-    <section className="home-section" style={{ borderBottom: '1px solid var(--ieg-line)' }}>
+    <section className="home-section" style={{ borderBottom: '1px solid var(--neg-line)' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 48 }}>
           <div className="eyebrow">The Sports</div>
@@ -40,7 +40,7 @@ export default function SportCards() {
           }}>
             Choose your sport.
             <br />
-            <span style={{ color: 'var(--ieg-mute)' }}>Follow every match.</span>
+            <span style={{ color: 'var(--neg-mute)' }}>Follow every match.</span>
           </h2>
         </div>
 

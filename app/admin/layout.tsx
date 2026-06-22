@@ -47,7 +47,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (loading) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-        <div style={{ color: 'var(--ieg-grey)' }}>Loading…</div>
+        <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>
       </div>
     );
   }
@@ -174,11 +174,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button className="admin-mobile-menu-btn" aria-label="Open navigation" onClick={() => setDrawerOpen(true)}>
             <Menu size={16} />
           </button>
-          <Link href="/admin" style={{ color: 'var(--ieg-grey)', textDecoration: 'none' }}>Admin</Link>
+          <Link href="/admin" style={{ color: 'var(--neg-grey)', textDecoration: 'none' }}>Admin</Link>
           {pathname !== '/admin' && (
             <>
               <ChevronRight size={14} />
-              <span style={{ color: 'var(--ieg-dark)', fontWeight: 600 }}>
+              <span style={{ color: 'var(--neg-dark)', fontWeight: 600 }}>
                 {NAV.find((n) => n.href === pathname)?.label ?? 'Page'}
               </span>
             </>

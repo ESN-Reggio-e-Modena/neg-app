@@ -141,7 +141,7 @@ export default function EditionPage() {
       <div className="admin-page-header" style={{ marginBottom: 24, alignItems: 'center' }}>
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Edition Management</h1>
-          <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
             Configure event details and choose which edition the public site displays.
           </p>
         </div>
@@ -162,12 +162,12 @@ export default function EditionPage() {
         gap: 16,
         flexWrap: 'wrap',
         padding: '16px 20px',
-        background: 'var(--ieg-off)',
-        border: '1px solid var(--ieg-border)',
+        background: 'var(--neg-off)',
+        border: '1px solid var(--neg-border)',
         borderRadius: 'var(--radius-md)',
         marginBottom: 24,
       }}>
-        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ieg-grey)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--neg-grey)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
           Editing
         </div>
         {editions.length > 0 && (
@@ -186,7 +186,7 @@ export default function EditionPage() {
           </select>
         )}
         {editions.length === 0 && (
-          <span style={{ fontSize: '0.9rem', color: 'var(--ieg-grey)' }}>
+          <span style={{ fontSize: '0.9rem', color: 'var(--neg-grey)' }}>
             No editions yet — fill the form and save to create one.
           </span>
         )}
@@ -197,7 +197,7 @@ export default function EditionPage() {
           isCurrent ? (
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: 6,
-              background: 'rgba(122,193,67,0.12)', color: 'var(--ieg-green)',
+              background: 'rgba(122,193,67,0.12)', color: 'var(--neg-green)',
               border: '1px solid rgba(122,193,67,0.35)',
               padding: '6px 14px', borderRadius: 999,
               fontSize: '0.78rem', fontWeight: 700,
@@ -214,7 +214,7 @@ export default function EditionPage() {
           <button
             title="Delete edition"
             onClick={handleDelete}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ieg-grey)', padding: 6 }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 6 }}
           >
             <Trash2 size={16} />
           </button>
@@ -227,7 +227,7 @@ export default function EditionPage() {
           background: 'rgba(236,0,140,0.08)',
           border: '1px solid rgba(236,0,140,0.3)',
           borderRadius: 'var(--radius-sm)',
-          color: 'var(--ieg-magenta)',
+          color: 'var(--neg-magenta)',
           fontSize: '0.85rem',
           marginBottom: 16,
         }}>
@@ -288,14 +288,14 @@ export default function EditionPage() {
             placeholder="https://firebasestorage..."
             value={form.coverImageUrl}
             onChange={(e) => handleChange('coverImageUrl', e.target.value)} />
-          <p style={{ fontSize: '0.78rem', color: 'var(--ieg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Upload to Firebase Storage and paste the URL here.
           </p>
         </div>
       </div>
 
       {/* Footnote about current-edition mechanic */}
-      <p style={{ marginTop: 20, fontSize: '0.82rem', color: 'var(--ieg-grey)', lineHeight: 1.6 }}>
+      <p style={{ marginTop: 20, fontSize: '0.82rem', color: 'var(--neg-grey)', lineHeight: 1.6 }}>
         <StarOff size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 4 }} />
         Only the <strong>current</strong> edition appears on the public site. You can keep past editions as archives and switch which one is current at any time.
       </p>

@@ -12,8 +12,8 @@ const footerLinks = [
 export default function Footer() {
   return (
     <footer style={{
-      borderTop: '1px solid var(--ieg-line)',
-      background: 'var(--ieg-paper)',
+      borderTop: '1px solid var(--neg-line)',
+      background: 'var(--neg-paper)',
       marginTop: 'auto',
     }}>
       <div style={{
@@ -31,14 +31,14 @@ export default function Footer() {
               fontWeight: 600,
               fontSize: '1rem',
               letterSpacing: '-0.03em',
-              color: 'var(--ieg-ink)',
+              color: 'var(--neg-ink)',
             }}>
               National Erasmus Games
             </span>
           </div>
           <p style={{
             fontSize: '0.9rem',
-            color: 'var(--ieg-mute)',
+            color: 'var(--neg-mute)',
             margin: 0,
             maxWidth: 340,
             lineHeight: 1.55,
@@ -64,15 +64,15 @@ export default function Footer() {
 
         <div>
           <div className="eyebrow" style={{ marginBottom: 18 }}>Organised by</div>
-          <div style={{ fontSize: '0.92rem', color: 'var(--ieg-ink)' }}>ESN Italy</div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--ieg-mute)', marginTop: 4 }}>
+          <div style={{ fontSize: '0.92rem', color: 'var(--neg-ink)' }}>ESN Italy</div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--neg-mute)', marginTop: 4 }}>
             Erasmus Student Network
           </div>
         </div>
       </div>
 
       <div style={{
-        borderTop: '1px solid var(--ieg-line)',
+        borderTop: '1px solid var(--neg-line)',
         padding: '20px 32px',
         maxWidth: 1280,
         margin: '0 auto',
@@ -84,7 +84,7 @@ export default function Footer() {
       }}>
         <div className="mono" style={{
           fontSize: '10px',
-          color: 'var(--ieg-mute)',
+          color: 'var(--neg-mute)',
           letterSpacing: '0.14em',
           textTransform: 'uppercase',
         }}>
@@ -92,7 +92,7 @@ export default function Footer() {
         </div>
         <div className="mono" style={{
           fontSize: '10px',
-          color: 'var(--ieg-mute)',
+          color: 'var(--neg-mute)',
           letterSpacing: '0.14em',
           textTransform: 'uppercase',
         }}>
@@ -103,12 +103,12 @@ export default function Footer() {
       <style>{`
         .footer-link {
           font-size: 0.92rem;
-          color: var(--ieg-mute);
+          color: var(--neg-mute);
           text-decoration: none;
           transition: color 0.15s;
           width: fit-content;
         }
-        .footer-link:hover { color: var(--ieg-ink); }
+        .footer-link:hover { color: var(--neg-ink); }
         @media (max-width: 720px) {
           .footer-grid {
             grid-template-columns: 1fr !important;

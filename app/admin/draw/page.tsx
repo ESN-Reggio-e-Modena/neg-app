@@ -185,15 +185,15 @@ export default function DrawPage() {
   }
 
   if (editionLoading) {
-    return <div style={{ color: 'var(--ieg-grey)' }}>Loading…</div>;
+    return <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>;
   }
   if (!editionId) {
     return (
       <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', maxWidth: 640 }}>
-        <AlertCircle size={22} color="var(--ieg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
+        <AlertCircle size={22} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
           <h2 style={{ fontSize: '1.05rem', margin: '0 0 6px' }}>No current edition set</h2>
-          <p style={{ color: 'var(--ieg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
+          <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
             The draw belongs to an edition. Create one and mark it as current first.
           </p>
           <Link href="/admin/edition" className="btn-primary" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>
@@ -211,7 +211,7 @@ export default function DrawPage() {
       <div className="admin-page-header">
         <div>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Draw</h1>
-          <p style={{ color: 'var(--ieg-grey)', margin: 0, fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--neg-grey)', margin: 0, fontSize: '0.9rem' }}>
             Assign sections to group positions for each sport. The draw determines the match schedule.
           </p>
         </div>
@@ -223,8 +223,8 @@ export default function DrawPage() {
           <button key={s.id} onClick={() => { setActiveSport(s.id); setFeedback(null); }}
             style={{
               padding: '7px 16px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: '0.85rem',
-              background: activeSport === s.id ? 'var(--ieg-cyan)' : 'var(--ieg-off)',
-              color: activeSport === s.id ? '#fff' : 'var(--ieg-grey)',
+              background: activeSport === s.id ? 'var(--neg-cyan)' : 'var(--neg-off)',
+              color: activeSport === s.id ? '#fff' : 'var(--neg-grey)',
               fontWeight: activeSport === s.id ? 700 : 500,
               transition: 'all 0.15s',
             }}>
@@ -245,10 +245,10 @@ export default function DrawPage() {
             <RotateCcw size={14} /> Clear
           </button>
           <div style={{ flex: 1 }} />
-          <span style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--neg-grey)' }}>
             {filled}/{total} assigned
             {duplicates.size > 0 && (
-              <span style={{ color: 'var(--ieg-magenta)', marginLeft: 8 }}>
+              <span style={{ color: 'var(--neg-magenta)', marginLeft: 8 }}>
                 ⚠ Duplicates
               </span>
             )}
@@ -258,7 +258,7 @@ export default function DrawPage() {
             <Save size={14} /> {saving ? 'Saving…' : 'Save Draw'}
           </button>
           <button className="btn-primary" onClick={handleApply} disabled={applying}
-            style={{ fontSize: '0.82rem', padding: '7px 14px', background: 'var(--ieg-green)' }}>
+            style={{ fontSize: '0.82rem', padding: '7px 14px', background: 'var(--neg-green)' }}>
             <Zap size={14} /> {applying ? 'Applying…' : 'Apply to Matches'}
           </button>
         </div>
@@ -272,11 +272,11 @@ export default function DrawPage() {
           background: feedback.kind === 'success' ? 'rgba(122,193,67,0.1)' : 'rgba(236,0,140,0.06)',
           border: `1px solid ${feedback.kind === 'success' ? 'rgba(122,193,67,0.3)' : 'rgba(236,0,140,0.3)'}`,
           borderRadius: 'var(--radius-md)',
-          fontSize: '0.88rem', color: 'var(--ieg-dark)',
+          fontSize: '0.88rem', color: 'var(--neg-dark)',
         }}>
           {feedback.kind === 'success'
-            ? <CheckCircle2 size={16} color="var(--ieg-green)" />
-            : <AlertTriangle size={16} color="var(--ieg-magenta)" />}
+            ? <CheckCircle2 size={16} color="var(--neg-green)" />
+            : <AlertTriangle size={16} color="var(--neg-magenta)" />}
           {feedback.message}
         </div>
       )}
@@ -332,10 +332,10 @@ export default function DrawPage() {
                           borderRadius: '50%',
                           background: assignedId
                             ? (isDuplicate ? 'rgba(236,0,140,0.12)' : 'rgba(122,193,67,0.12)')
-                            : 'var(--ieg-off)',
+                            : 'var(--neg-off)',
                           color: assignedId
-                            ? (isDuplicate ? 'var(--ieg-magenta)' : 'var(--ieg-green)')
-                            : 'var(--ieg-grey)',
+                            ? (isDuplicate ? 'var(--neg-magenta)' : 'var(--neg-green)')
+                            : 'var(--neg-grey)',
                           fontWeight: 700,
                           fontSize: '0.78rem',
                         }}>
@@ -349,7 +349,7 @@ export default function DrawPage() {
                         style={{
                           fontSize: '0.88rem',
                           padding: '8px 12px',
-                          border: isDuplicate ? '1px solid var(--ieg-magenta)' : undefined,
+                          border: isDuplicate ? '1px solid var(--neg-magenta)' : undefined,
                         }}
                       >
                         <option value="">— Not assigned —</option>
@@ -369,11 +369,11 @@ export default function DrawPage() {
       )}
 
       {sports.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', color: 'var(--ieg-grey)', padding: '40px 20px' }}>
-          <AlertCircle size={22} color="var(--ieg-orange)" style={{ marginBottom: 8 }} />
+        <div className="card" style={{ textAlign: 'center', color: 'var(--neg-grey)', padding: '40px 20px' }}>
+          <AlertCircle size={22} color="var(--neg-orange)" style={{ marginBottom: 8 }} />
           <div style={{ fontSize: '0.9rem' }}>
-            No sports found. <Link href="/admin/seed" style={{ color: 'var(--ieg-cyan)' }}>Seed demo data</Link> or{' '}
-            <Link href="/admin/sports" style={{ color: 'var(--ieg-cyan)' }}>add sports</Link> first.
+            No sports found. <Link href="/admin/seed" style={{ color: 'var(--neg-cyan)' }}>Seed demo data</Link> or{' '}
+            <Link href="/admin/sports" style={{ color: 'var(--neg-cyan)' }}>add sports</Link> first.
           </div>
         </div>
       )}

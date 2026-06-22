@@ -32,7 +32,7 @@ export default function PartnersSection() {
   return (
     <section
       className="home-section partners-section"
-      style={{ background: 'var(--ieg-soft)', borderBottom: '1px solid var(--ieg-line)' }}
+      style={{ background: 'var(--neg-soft)', borderBottom: '1px solid var(--neg-line)' }}
     >
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
 
@@ -50,7 +50,7 @@ export default function PartnersSection() {
           <p style={{
             fontFamily: 'var(--font-body)',
             fontSize: '1rem',
-            color: 'var(--ieg-mute)',
+            color: 'var(--neg-mute)',
             maxWidth: 560,
             margin: '0 auto',
             lineHeight: 1.65,
@@ -130,8 +130,8 @@ export default function PartnersSection() {
 
         /* ── Shared card ────────────────────────────────────────────────── */
         .partner-card {
-          background: var(--ieg-paper);
-          border: 1.5px solid var(--ieg-line);
+          background: var(--neg-paper);
+          border: 1.5px solid var(--neg-line);
           border-radius: var(--radius-lg);
           display: flex;
           align-items: center;
@@ -182,7 +182,7 @@ export default function PartnersSection() {
         .partners-divider {
           width: 60px;
           height: 2px;
-          background: var(--ieg-line);
+          background: var(--neg-line);
           border-radius: 1px;
           margin: 36px auto;
         }

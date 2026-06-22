@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'var(--ieg-dark)',
+      background: 'var(--neg-dark)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
