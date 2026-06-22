@@ -77,7 +77,7 @@ async function autoAssignEditionKnockouts(
       }
     }
 
-    const finalSeedings = computeFinalSeedings(sportMatches);
+    const finalSeedings = computeFinalSeedings(sportMatches, sport.statType);
     if (finalSeedings) {
       const { finalMatchId, thirdMatchId, teamAF, teamBF, teamA3, teamB3 } = finalSeedings;
       const fMatch = sportMatches.find((m) => m.id === finalMatchId);
