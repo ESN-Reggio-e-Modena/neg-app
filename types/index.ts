@@ -10,6 +10,14 @@ export interface Edition {
   coverImageUrl: string;
   openingCeremonyDate: string; // ISO datetime for countdown
   pointsTable?: Record<number, number>;
+  // Short promotional tagline shown on the edition landing page
+  tagline?: string;
+  // Competition venues; components fall back to hardcoded values when absent
+  venues?: { name: string; address: string; mapUrl?: string }[];
+  // Event organizers with optional photo and contact
+  organizers?: { name: string; role: string; photoUrl?: string; email?: string }[];
+  // Sponsors and institutional partners
+  partners?: { name: string; logoUrl?: string; url?: string }[];
 }
 
 // ─── Sport ──────────────────────────────────────────────────────────────────
