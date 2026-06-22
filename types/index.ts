@@ -9,26 +9,28 @@ export interface Edition {
   description: string;
   coverImageUrl: string;
   openingCeremonyDate: string; // ISO datetime for countdown
+  pointsTable?: Record<number, number>;
 }
 
 // ─── Sport ──────────────────────────────────────────────────────────────────
-// Every IEG team sport runs the same structure: a group stage followed by
-// SFs + Final + 3rd-place playoff. Single-group sports (e.g., basketball,
-// futsal) just have one group label.
-export type SportFormat = 'group-knockout';
+export type StatType = 'goals' | 'points' | 'sets';
 
 export interface Sport {
   id: string;
   name: string;
-  icon: string; // emoji or lucide icon name
-  format: SportFormat;
+  icon: string;
   active: boolean;
   editionId: string;
+  groups: string[];                 // group labels, any count (e.g. ['Group 1','Group 2'])
+  scoring: { win: number; draw: number | null }; // draw:null => draws impossible
+  statType: StatType;               // goals (futsal) | points (basket) | sets (volley/beach)
+  advancing: number;                // teams advancing from group phase to playoffs
 }
 
 // ─── Section ────────────────────────────────────────────────────────────────
 export interface Section {
   id: string;
+  noId: string;
   name: string;
   country: string;
   flagEmoji: string;
