@@ -12,6 +12,9 @@ export function getSportTheme(sportName: string): SportTheme {
   if (n.includes('basket')) {
     return { color: '#F47920', cssVar: 'var(--ieg-orange)', vector: '/vectors/sports/sports_orange_basket_vector_1.svg' };
   }
+  if (n.includes('beach')) {
+    return { color: '#EC008C', cssVar: 'var(--ieg-pink)',   vector: '/vectors/sports/sports_blue_volleyball_vector_1.svg' };
+  }
   if (n.includes('volley')) {
     return { color: '#00AEEF', cssVar: 'var(--ieg-blue)',   vector: '/vectors/sports/sports_blue_volleyball_vector_1.svg' };
   }
