@@ -1,14 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCurrentEdition } from '@/lib/edition';
-import { subscribeStandings, subscribeSections, subscribeSports } from '@/lib/firestore';
-import { IEG_POINTS_TABLE } from '@/lib/iegPoints';
-
-const POINTS_TO_PLACEMENT: Record<number, number> = Object.fromEntries(
-  Object.entries(IEG_POINTS_TABLE).map(([k, v]) => [v, Number(k)])
-);
+import { subscribeStandings, subscribeSections, subscribeSports, subscribeEdition } from '@/lib/firestore';
+import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
+import type { Edition, Standings, Section, Sport } from '@/types';
+import { emojiToIso } from '@/lib/flags';
 
 function ordinal(n: number): string {
   if (n === 1) return '1st';
@@ -16,15 +14,19 @@ function ordinal(n: number): string {
   if (n === 3) return '3rd';
   return `${n}th`;
 }
-import type { Standings, Section, Sport } from '@/types';
-import { emojiToIso } from '@/lib/flags';
 
 export default function OverallPage() {
   const { editionId, loading } = useCurrentEdition();
+  const [edition,   setEdition]  = useState<Edition | null>(null);
   const [standings, setStandings] = useState<Standings | null>(null);
   const [sections,  setSections]  = useState<Section[]>([]);
   const [sports,    setSports]    = useState<Sport[]>([]);
   const [, tick] = useState(0);
+
+  useEffect(() => {
+    if (!editionId) { setEdition(null); return; }
+    return subscribeEdition(editionId, setEdition);
+  }, [editionId]);
 
   useEffect(() => {
     if (!editionId) { setStandings(null); setSections([]); setSports([]); return; }
@@ -33,6 +35,13 @@ export default function OverallPage() {
     const u3 = subscribeSports(editionId, setSports);
     return () => { u1(); u2(); u3(); };
   }, [editionId]);
+
+  const pointsTable = edition?.pointsTable ?? DEFAULT_POINTS_TABLE;
+
+  const POINTS_TO_PLACEMENT = useMemo<Record<number, number>>(
+    () => Object.fromEntries(Object.entries(pointsTable).map(([k, v]) => [v, Number(k)])),
+    [pointsTable],
+  );
 
   useEffect(() => {
     const t = setInterval(() => tick((n) => n + 1), 60_000);
@@ -160,7 +169,7 @@ export default function OverallPage() {
         </div>
       )}
 
-      {standings && <PointsLegend />}
+      {standings && <PointsLegend pointsTable={pointsTable} />}
 
       <style>{`
         @media (max-width: 760px) {
@@ -171,19 +180,19 @@ export default function OverallPage() {
   );
 }
 
-function PointsLegend() {
-  const label = (p: number) => p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : `${p}th`;
+function PointsLegend({ pointsTable }: { pointsTable: Record<number, number> }) {
+  const placements = Object.keys(pointsTable).map(Number).sort((a, b) => a - b);
   return (
     <div style={{ marginTop: 56, paddingTop: 32, borderTop: '1px solid var(--ieg-line)', display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="eyebrow" style={{ color: 'var(--ieg-mute)' }}>IEG Rulebook · Points per placement</div>
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
-            {[1, 2, 3, 4, 5, 6].map((p) => (
+            {placements.map((p) => (
               <div key={p} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ieg-mute)' }}>{label(p)}</span>
+                <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ieg-mute)' }}>{ordinal(p)}</span>
                 <span style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--ieg-ink)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                  {IEG_POINTS_TABLE[p]} <span style={{ fontSize: '0.75rem', color: 'var(--ieg-mute)' }}>pts</span>
+                  {pointsTable[p]} <span style={{ fontSize: '0.75rem', color: 'var(--ieg-mute)' }}>pts</span>
                 </span>
               </div>
             ))}

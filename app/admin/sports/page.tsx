@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Trash2, ToggleLeft, ToggleRight, X, AlertCircle } from 'lucide-react';
 import { useCurrentEdition } from '@/lib/edition';
-import { subscribeSports, saveSport, deleteSport } from '@/lib/firestore';
-import { IEG_POINTS_TABLE, GROUP_MATCH_POINTS } from '@/lib/iegPoints';
+import { subscribeSports, saveSport, deleteSport, saveEdition } from '@/lib/firestore';
+import { GROUP_MATCH_POINTS } from '@/lib/iegPoints';
+import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Sport } from '@/types';
 
 interface FormState {
@@ -19,7 +20,7 @@ const BLANK_FORM: FormState = {
 };
 
 export default function SportsPage() {
-  const { editionId, loading: editionLoading } = useCurrentEdition();
+  const { editionId, edition, loading: editionLoading } = useCurrentEdition();
   const [sports, setSports] = useState<Sport[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -64,10 +65,11 @@ export default function SportsPage() {
         editionId,
         name: form.name.trim(),
         icon: form.icon || '🏆',
-        groups: ['Group 1'],
-        scoring: { win: 3, draw: 1 },
-        statType: 'goals',
-        advancing: 4,
+        // Preserve existing config when editing; use defaults only for new sports
+        groups: existing?.groups ?? ['Group 1'],
+        scoring: existing?.scoring ?? { win: 3, draw: 1 },
+        statType: existing?.statType ?? 'goals',
+        advancing: existing?.advancing ?? 4,
         active: existing?.active ?? true,
       }, editId ?? undefined);
       closeModal();
@@ -116,7 +118,7 @@ export default function SportsPage() {
         </button>
       </div>
 
-      <RulebookReference />
+      <RulebookReference edition={edition} editionId={editionId} />
 
       {sports.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--ieg-grey)' }}>
@@ -210,27 +212,94 @@ export default function SportsPage() {
   );
 }
 
-function RulebookReference() {
+function RulebookReference({
+  edition,
+  editionId,
+}: {
+  edition: import('@/types').Edition | null;
+  editionId: string | null;
+}) {
+  // Resolved points table: edition override or default
+  const resolvedTable: Record<number, number> = edition?.pointsTable ?? DEFAULT_POINTS_TABLE;
+
+  // Local edit state — a string map so number inputs work cleanly
+  const [localPts, setLocalPts] = useState<Record<number, string>>(() =>
+    Object.fromEntries(Object.entries(resolvedTable).map(([k, v]) => [k, String(v)]))
+  );
+  const [ptsSaving, setPtsSaving] = useState(false);
+  const [ptsError, setPtsError] = useState<string | null>(null);
+
+  // Re-sync local state when the edition's pointsTable changes (e.g. after a remote save)
+  useEffect(() => {
+    setLocalPts(
+      Object.fromEntries(Object.entries(resolvedTable).map(([k, v]) => [k, String(v)]))
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edition?.pointsTable]);
+
+  async function savePointsTable() {
+    if (!edition || !editionId) return;
+    const parsed: Record<number, number> = {};
+    for (const [k, v] of Object.entries(localPts)) {
+      const n = parseInt(v, 10);
+      if (isNaN(n)) { setPtsError(`Invalid value for placement ${k}.`); return; }
+      parsed[Number(k)] = n;
+    }
+    setPtsSaving(true);
+    setPtsError(null);
+    try {
+      const { id: _id, ...rest } = edition;
+      await saveEdition({ ...rest, pointsTable: parsed }, editionId);
+    } catch (e) {
+      setPtsError(e instanceof Error ? e.message : 'Save failed.');
+    } finally {
+      setPtsSaving(false);
+    }
+  }
+
+  const placements = Object.keys(localPts).map(Number).sort((a, b) => a - b);
+
+  function ordinal(n: number) {
+    return n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`;
+  }
+
   return (
     <div className="card" style={{ marginBottom: 20, padding: 18 }}>
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
           <div className="eyebrow" style={{ marginBottom: 8 }}>IEG Rulebook 2025</div>
-          <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 4 }}>Final placement points</div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-            {[1, 2, 3, 4, 5, 6].map((p) => (
-              <span key={p} style={{
-                background: 'var(--ieg-off)',
-                border: '1px solid var(--ieg-border)',
-                borderRadius: 999,
-                padding: '4px 12px',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-              }}>
-                {p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : `${p}th`}: <span style={{ color: 'var(--ieg-cyan)' }}>{IEG_POINTS_TABLE[p]} pts</span>
-              </span>
+          <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}>Final placement points</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {placements.map((p) => (
+              <div key={p} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, width: 36, flexShrink: 0 }}>
+                  {ordinal(p)}
+                </label>
+                <input
+                  type="number"
+                  className="form-input"
+                  style={{ width: 72, padding: '4px 8px', fontSize: '0.85rem' }}
+                  value={localPts[p] ?? ''}
+                  onChange={(e) =>
+                    setLocalPts((prev) => ({ ...prev, [p]: e.target.value }))
+                  }
+                  min={0}
+                />
+                <span style={{ fontSize: '0.78rem', color: 'var(--ieg-grey)' }}>pts</span>
+              </div>
             ))}
           </div>
+          {ptsError && (
+            <div style={{ color: 'var(--ieg-magenta)', fontSize: '0.8rem', marginTop: 6 }}>{ptsError}</div>
+          )}
+          <button
+            className="btn-primary"
+            style={{ marginTop: 12, fontSize: '0.82rem', padding: '6px 14px' }}
+            onClick={savePointsTable}
+            disabled={ptsSaving || !editionId}
+          >
+            {ptsSaving ? 'Saving…' : 'Save points table'}
+          </button>
         </div>
         <div style={{ flex: '1 1 220px', minWidth: 0 }}>
           <div className="eyebrow" style={{ marginBottom: 8 }}>Group stage</div>
