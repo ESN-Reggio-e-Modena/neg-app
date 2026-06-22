@@ -27,6 +27,7 @@ import type {
   AuditEntry,
 } from '@/types';
 import { computeSFSeedings, computeFinalSeedings } from './iegPoints';
+import type { StatType } from '@/types';
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
 function snapshot<T>(snap: QuerySnapshot<DocumentData>): T[] {
@@ -283,6 +284,7 @@ export async function autoAssignKnockoutTeams(
   editionId: string,
   sportId: string,
   matches: Match[],
+  statType: StatType = 'goals',
 ): Promise<boolean> {
   const sportMatches = matches.filter((m) => m.sportId === sportId);
 
@@ -298,7 +300,7 @@ export async function autoAssignKnockoutTeams(
     }
   }
 
-  const finalSeedings = computeFinalSeedings(sportMatches);
+  const finalSeedings = computeFinalSeedings(sportMatches, statType);
   if (finalSeedings) {
     const { finalMatchId, thirdMatchId, teamAF, teamBF, teamA3, teamB3 } = finalSeedings;
     const fMatch = sportMatches.find((m) => m.id === finalMatchId);
