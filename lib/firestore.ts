@@ -26,7 +26,7 @@ import type {
   Standings,
   AuditEntry,
 } from '@/types';
-import { computeSFSeedings, computeFinalSeedings } from './iegPoints';
+import { computeSFSeedings, computeFinalSeedings } from '@/lib/scoring';
 import type { StatType } from '@/types';
 
 // ─── Helper ──────────────────────────────────────────────────────────────────

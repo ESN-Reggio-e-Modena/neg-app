@@ -10,9 +10,12 @@ export interface SportScoringConfig {
 
 export const DEFAULT_CONFIG: SportScoringConfig = { win: 3, draw: 1, statType: 'goals' };
 
-// placement (1-based) -> overall NEG points. Admin-editable; IEG values are the seed.
+// placement (1-based) -> overall NEG points. Admin-editable; default values are the seed.
 export type PointsTable = Record<number, number>;
 export const DEFAULT_POINTS_TABLE: PointsTable = { 1: 9, 2: 6, 3: 4, 4: 3, 5: 2, 6: 1 };
+
+// Standard group-stage match points (win / draw / loss).
+export const GROUP_MATCH_POINTS = { win: 3, draw: 1, loss: 0 } as const;
 
 export interface GroupRow {
   sectionId: string;
