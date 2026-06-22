@@ -47,7 +47,7 @@ export default function AdminDashboard() {
       title: 'Edition',
       desc: 'Manage event details, status and description.',
       accent: 'var(--ieg-cyan)',
-      stat: edition ? `IEG ${edition.year}` : 'No edition',
+      stat: edition ? `NEG ${edition.year}` : 'No edition',
     },
     {
       href: '/admin/sports',
@@ -80,7 +80,7 @@ export default function AdminDashboard() {
       <div style={{ marginBottom: 40 }}>
         <h1 style={{ fontSize: '1.8rem', marginBottom: 6 }}>Dashboard</h1>
         <p style={{ color: 'var(--ieg-grey)', margin: 0 }}>
-          Welcome back. Manage the International Erasmus Games from here.
+          Welcome back. Manage the National Erasmus Games from here.
         </p>
       </div>
 
@@ -104,7 +104,7 @@ export default function AdminDashboard() {
             <Activity size={20} color="var(--ieg-cyan)" />
             <div>
               <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                IEG {edition.year}{edition.city ? ` — ${edition.city}${edition.country ? `, ${edition.country}` : ''}` : ''}
+                NEG {edition.year}{edition.city ? ` — ${edition.city}${edition.country ? `, ${edition.country}` : ''}` : ''}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--ieg-grey)' }}>
                 {edition.startDate && edition.endDate

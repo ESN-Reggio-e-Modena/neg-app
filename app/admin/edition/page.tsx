@@ -180,7 +180,7 @@ export default function EditionPage() {
             {isNew && <option value="__new__">+ New edition (unsaved)</option>}
             {editions.map((e) => (
               <option key={e.id} value={e.id}>
-                IEG {e.year} — {e.city || 'Untitled'}{e.id === currentId ? ' ★ current' : ''}
+                NEG {e.year} — {e.city || 'Untitled'}{e.id === currentId ? ' ★ current' : ''}
               </option>
             ))}
           </select>

@@ -55,7 +55,7 @@ export default function PartnersSection() {
             margin: '0 auto',
             lineHeight: 1.65,
           }}>
-            The International Erasmus Games Porto 2026 is proudly supported by
+            The National Erasmus Games Cesenatico 2026 is proudly supported by
             these organisations and brands.
           </p>
         </div>

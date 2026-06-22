@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 
 export const metadata: Metadata = {
-  title: 'Organizers — IEG Porto 2026',
-  description: 'Meet the Organizing Committee and the full team behind the International Erasmus Games Porto 2026.',
+  title: 'Organizers — NEG Cesenatico 2026',
+  description: 'Meet the Organizing Committee and the full team behind the National Erasmus Games Cesenatico 2026.',
 };
 
 /* ─── Data ──────────────────────────────────────────────────────────────── */
@@ -223,7 +223,7 @@ export default function OrganizersPage() {
       {/* ── Page Header ─────────────────────────────────────────────── */}
       <div style={{ marginBottom: 80 }}>
         <div className="eyebrow" style={{ marginBottom: 12 }}>
-          IEG Porto 2026
+          NEG Cesenatico 2026
         </div>
         <h1
           style={{
@@ -243,7 +243,7 @@ export default function OrganizersPage() {
             margin: 0,
           }}
         >
-          Meet the dedicated people making IEG Porto 2026 a reality.
+          Meet the dedicated people making NEG Cesenatico 2026 a reality.
         </p>
       </div>
 
