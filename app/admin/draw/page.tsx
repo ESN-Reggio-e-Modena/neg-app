@@ -20,29 +20,25 @@ export default function DrawPage() {
   const [sections, setSections] = useState<Section[]>([]);
   const [draw, setDraw] = useState<DrawMap>({});
   const [savedDraw, setSavedDraw] = useState<DrawMap | null>(null);
-  const [activeSport, setActiveSport] = useState<string | null>(null);
+  const [selectedSport, setSelectedSport] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [applying, setApplying] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
 
   // Subscribe to data
   useEffect(() => {
-    if (!editionId) { setSports([]); setSections([]); return; }
+    if (!editionId) return;
     const unsubSp = subscribeSports(editionId, setSports);
     const unsubSec = subscribeSections(editionId, setSections);
     const unsubDraw = subscribeDraw(editionId, (d) => {
       setSavedDraw(d);
       if (d) setDraw(d);
     });
-    return () => { unsubSp(); unsubSec(); unsubDraw(); };
+    return () => { unsubSp(); unsubSec(); unsubDraw(); setSports([]); setSections([]); };
   }, [editionId]);
 
-  // Auto-select first sport
-  useEffect(() => {
-    if (sports.length > 0 && !activeSport) {
-      setActiveSport(sports[0].id);
-    }
-  }, [sports, activeSport]);
+  // Active sport defaults to the first one until the user picks another — derived, no effect.
+  const activeSport = selectedSport ?? sports[0]?.id ?? null;
 
   // Sections filtered by the active sport
   const sportSections = useMemo(() => {
@@ -142,9 +138,8 @@ export default function DrawPage() {
       setFeedback({ kind: 'success', message: 'Draw saved successfully.' });
     } catch (e) {
       setFeedback({ kind: 'error', message: e instanceof Error ? e.message : 'Save failed.' });
-    } finally {
-      setSaving(false);
     }
+    setSaving(false);
   }
 
   async function handleApply() {
@@ -179,9 +174,8 @@ export default function DrawPage() {
       setFeedback({ kind: 'success', message: `Draw applied! ${count} match(es) updated.` });
     } catch (e) {
       setFeedback({ kind: 'error', message: e instanceof Error ? e.message : 'Apply failed.' });
-    } finally {
-      setApplying(false);
     }
+    setApplying(false);
   }
 
   if (editionLoading) {
@@ -220,7 +214,7 @@ export default function DrawPage() {
       {/* Sport tabs */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
         {sports.map((s) => (
-          <button key={s.id} onClick={() => { setActiveSport(s.id); setFeedback(null); }}
+          <button key={s.id} onClick={() => { setSelectedSport(s.id); setFeedback(null); }}
             style={{
               padding: '7px 16px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: '0.85rem',
               background: activeSport === s.id ? 'var(--neg-cyan)' : 'var(--neg-off)',

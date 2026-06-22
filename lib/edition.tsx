@@ -36,12 +36,13 @@ export function EditionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!editionId) return;
-    setResolvedEdition(false);
     const unsub = subscribeEdition(editionId, (e) => {
       setEdition(e);
       setResolvedEdition(true);
     });
-    return unsub;
+    // Reset on cleanup (i.e. before the next editionId resubscribes), not synchronously
+    // in the body — keeps `loading` true between editions without a setState-in-effect.
+    return () => { unsub(); setResolvedEdition(false); };
   }, [editionId]);
 
   const loading = !resolvedId || (!!editionId && !resolvedEdition);

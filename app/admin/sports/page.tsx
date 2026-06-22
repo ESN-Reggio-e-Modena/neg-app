@@ -8,6 +8,11 @@ import { subscribeSports, saveSport, deleteSport, saveEdition } from '@/lib/fire
 import { GROUP_MATCH_POINTS, DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Sport } from '@/types';
 
+// Points table as a string map, so number <input>s edit cleanly.
+function toStrMap(table: Record<number, number>): Record<number, string> {
+  return Object.fromEntries(Object.entries(table).map(([k, v]) => [k, String(v)]));
+}
+
 interface FormState {
   name: string;
   icon: string;
@@ -40,9 +45,9 @@ export default function SportsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!editionId) { setSports([]); return; }
+    if (!editionId) return;
     const unsub = subscribeSports(editionId, setSports);
-    return unsub;
+    return () => { unsub(); setSports([]); };
   }, [editionId]);
 
   function openAdd() {
@@ -115,9 +120,8 @@ export default function SportsPage() {
       closeModal();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Save failed.');
-    } finally {
-      setSaving(false);
     }
+    setSaving(false);
   }
 
   async function toggleActive(s: Sport) {
@@ -335,19 +339,17 @@ function RulebookReference({
   const resolvedTable: Record<number, number> = edition?.pointsTable ?? DEFAULT_POINTS_TABLE;
 
   // Local edit state — a string map so number inputs work cleanly
-  const [localPts, setLocalPts] = useState<Record<number, string>>(() =>
-    Object.fromEntries(Object.entries(resolvedTable).map(([k, v]) => [k, String(v)]))
-  );
+  const [localPts, setLocalPts] = useState<Record<number, string>>(() => toStrMap(resolvedTable));
   const [ptsSaving, setPtsSaving] = useState(false);
   const [ptsError, setPtsError] = useState<string | null>(null);
 
-  // Re-sync local state when the edition's pointsTable changes (e.g. after a remote save)
-  useEffect(() => {
-    setLocalPts(
-      Object.fromEntries(Object.entries(resolvedTable).map(([k, v]) => [k, String(v)]))
-    );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [edition?.pointsTable]);
+  // Re-sync local state when the edition's pointsTable changes (e.g. after a remote
+  // save) — adjust during render rather than a useEffect, so the compiler can optimize.
+  const [syncedTable, setSyncedTable] = useState(edition?.pointsTable);
+  if (edition?.pointsTable !== syncedTable) {
+    setSyncedTable(edition?.pointsTable);
+    setLocalPts(toStrMap(resolvedTable));
+  }
 
   async function savePointsTable() {
     if (!edition || !editionId) return;
@@ -364,9 +366,8 @@ function RulebookReference({
       await saveEdition({ ...rest, pointsTable: parsed }, editionId);
     } catch (e) {
       setPtsError(e instanceof Error ? e.message : 'Save failed.');
-    } finally {
-      setPtsSaving(false);
     }
+    setPtsSaving(false);
   }
 
   const placements = Object.keys(localPts).map(Number).sort((a, b) => a - b);

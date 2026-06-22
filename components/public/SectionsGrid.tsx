@@ -11,9 +11,9 @@ export default function SectionsGrid() {
   const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
-    if (!editionId) { setSections([]); return; }
+    if (!editionId) return;
     const unsub = subscribeSections(editionId, setSections);
-    return () => unsub();
+    return () => { unsub(); setSections([]); };
   }, [editionId]);
 
   const sorted = [...sections].sort((a, b) => a.name.localeCompare(b.name));

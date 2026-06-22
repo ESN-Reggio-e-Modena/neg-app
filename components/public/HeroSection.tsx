@@ -1,43 +1,39 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports, subscribeSections } from '@/lib/firestore';
 import type { Sport, Section } from '@/types';
-import { getTimeLeft, pad2, formatDateRangeMono, type TimeLeft } from './_time';
+import { getTimeLeft, pad2, formatDateRangeMono } from './_time';
 
 export default function HeroSection() {
   const { edition, editionId } = useCurrentEdition();
   const [sports, setSports] = useState<Sport[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
-  const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState(0);
-  const [time, setTime] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 });
 
   const targetIso = edition?.openingCeremonyDate ?? '';
 
-  // Read the clock from state, not during render (rules-of-react purity); tick once a second.
+  // The clock: tick `now` once a second. `now === 0` is the pre-mount/SSR signal,
+  // which keeps the time-dependent UI inert until hydration (no Date.now() in render).
   useEffect(() => {
-    setMounted(true);
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const tick = () => setNow(Date.now());
+    tick();
+    const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, []);
 
   useEffect(() => {
-    if (!editionId) { setSports([]); setSections([]); return; }
+    if (!editionId) return;
     const unsubSp = subscribeSports(editionId, setSports);
     const unsubSec = subscribeSections(editionId, setSections);
-    return () => { unsubSp(); unsubSec(); };
+    return () => { unsubSp(); unsubSec(); setSports([]); setSections([]); };
   }, [editionId]);
 
-  useEffect(() => {
-    if (!targetIso) return;
-    setTime(getTimeLeft(targetIso));
-    const t = setInterval(() => setTime(getTimeLeft(targetIso)), 1000);
-    return () => clearInterval(t);
-  }, [targetIso]);
+  // Derived from the ticking clock — no separate countdown effect.
+  const mounted = now > 0;
+  const time = useMemo(() => getTimeLeft(targetIso, now), [targetIso, now]);
 
   const startMs = edition?.startDate ? new Date(edition.startDate).getTime() : null;
   const endMs = edition?.endDate ? new Date(edition.endDate).getTime() : null;

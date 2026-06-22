@@ -32,10 +32,10 @@ export default function SectionsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!editionId) { setSections([]); setSports([]); return; }
+    if (!editionId) return;
     const unsubSec = subscribeSections(editionId, setSections);
     const unsubSp = subscribeSports(editionId, setSports);
-    return () => { unsubSec(); unsubSp(); };
+    return () => { unsubSec(); unsubSp(); setSections([]); setSports([]); };
   }, [editionId]);
 
   function openAdd() {
@@ -82,9 +82,8 @@ export default function SectionsPage() {
       closeModal();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Save failed.');
-    } finally {
-      setSaving(false);
     }
+    setSaving(false);
   }
 
   async function handleDelete(s: Section) {

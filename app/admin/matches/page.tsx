@@ -636,17 +636,19 @@ export default function MatchesPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!editionId) { setMatches([]); setSports([]); setSections([]); return; }
+    if (!editionId) return;
     const unsubM = subscribeMatches(editionId, setMatches);
     const unsubSp = subscribeSports(editionId, setSports);
     const unsubSec = subscribeSections(editionId, setSections);
-    return () => { unsubM(); unsubSp(); unsubSec(); };
+    return () => { unsubM(); unsubSp(); unsubSec(); setMatches([]); setSports([]); setSections([]); };
   }, [editionId]);
 
-  // Cancel score editing when any filter changes
-  useEffect(() => {
-    setEditingScoreId(null);
-  }, [filter, selectedDay, selectedSport, searchQuery]);
+  // Cancel any in-progress score edit when a filter changes — done in the
+  // handlers (below) rather than a useEffect, so the compiler can optimize.
+  const changeFilter = (v: 'all' | MatchStatus) => { setFilter(v); setEditingScoreId(null); };
+  const changeDay = (v: string | 'all') => { setSelectedDay(v); setEditingScoreId(null); };
+  const changeSport = (v: string | 'all') => { setSelectedSport(v); setEditingScoreId(null); };
+  const changeSearch = (v: string) => { setSearchQuery(v); setEditingScoreId(null); };
 
   // Extracted unique match days
   const matchDays = useMemo(() => {
@@ -789,6 +791,7 @@ export default function MatchesPage() {
     setSelectedDay('all');
     setSelectedSport('all');
     setSearchQuery('');
+    setEditingScoreId(null);
   }
 
   async function triggerRecompute(nextMatches: Match[]) {
@@ -837,9 +840,8 @@ export default function MatchesPage() {
       await triggerRecompute(next);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Save failed.');
-    } finally {
-      setSaving(false);
     }
+    setSaving(false);
   }
 
   async function handleStatusChange(id: string, status: MatchStatus) {
@@ -944,7 +946,7 @@ export default function MatchesPage() {
           scrollbarWidth: 'thin',
         }}>
           <button
-            onClick={() => setSelectedDay('all')}
+            onClick={() => changeDay('all')}
             style={{
               padding: '12px 20px',
               borderRadius: 'var(--radius-md)',
@@ -971,7 +973,7 @@ export default function MatchesPage() {
             return (
               <button
                 key={day}
-                onClick={() => setSelectedDay(day)}
+                onClick={() => changeDay(day)}
                 style={{
                   padding: '12px 20px',
                   borderRadius: 'var(--radius-md)',
@@ -1029,7 +1031,7 @@ export default function MatchesPage() {
               type="text"
               placeholder="Search teams, venues, stage..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => changeSearch(e.target.value)}
               className="form-input"
               style={{ paddingLeft: 36 }}
             />
@@ -1038,7 +1040,7 @@ export default function MatchesPage() {
           {/* Status Filters */}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {(['all', 'live', 'upcoming', 'finished'] as const).map((f) => (
-              <button key={f} onClick={() => setFilter(f)}
+              <button key={f} onClick={() => changeFilter(f)}
                 style={{
                   padding: '6px 14px',
                   borderRadius: 'var(--radius-xl)',
@@ -1072,7 +1074,7 @@ export default function MatchesPage() {
         }}>
           <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--neg-grey)', marginRight: 4 }}>Sport:</span>
           <button
-            onClick={() => setSelectedSport('all')}
+            onClick={() => changeSport('all')}
             style={{
               padding: '5px 12px',
               borderRadius: 'var(--radius-xl)',
@@ -1092,7 +1094,7 @@ export default function MatchesPage() {
             return (
               <button
                 key={sport.id}
-                onClick={() => setSelectedSport(sport.id)}
+                onClick={() => changeSport(sport.id)}
                 style={{
                   padding: '5px 12px',
                   borderRadius: 'var(--radius-xl)',

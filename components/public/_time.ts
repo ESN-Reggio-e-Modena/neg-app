@@ -71,11 +71,13 @@ export interface TimeLeft {
   total: number;
 }
 
-export function getTimeLeft(targetIso: string): TimeLeft {
-  if (!targetIso) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
+// nowMs lets callers pass the current time so this stays pure (and renders
+// zeros pre-mount, when nowMs is 0, to avoid SSR/hydration drift). Defaults to Date.now().
+export function getTimeLeft(targetIso: string, nowMs: number = Date.now()): TimeLeft {
+  if (!targetIso || !nowMs) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
   const target = new Date(targetIso).getTime();
   if (Number.isNaN(target)) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
-  const diff = Math.max(0, target - Date.now());
+  const diff = Math.max(0, target - nowMs);
   return {
     days:    Math.floor(diff / (1000 * 60 * 60 * 24)),
     hours:   Math.floor((diff / (1000 * 60 * 60)) % 24),

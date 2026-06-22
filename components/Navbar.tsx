@@ -32,8 +32,9 @@ export default function Navbar() {
   const dateLabel = formatNavDate(edition?.startDate, edition?.endDate);
 
   useEffect(() => {
-    if (!editionId) { setSports([]); return; }
-    return subscribeSports(editionId, (all) => setSports(all.filter((s) => s.active)));
+    if (!editionId) return;
+    const unsub = subscribeSports(editionId, (all) => setSports(all.filter((s) => s.active)));
+    return () => { unsub(); setSports([]); };
   }, [editionId]);
 
   const isActive = (href: string) =>

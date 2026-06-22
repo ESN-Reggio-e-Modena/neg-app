@@ -22,12 +22,12 @@ const VENUE_MAP_QUERIES: Record<string, string> = {
 export default function VenuesSection() {
   const { edition, editionId } = useCurrentEdition();
   const [matches, setMatches] = useState<Match[]>([]);
-  const [activeVenue, setActiveVenue] = useState<string | null>(null);
+  const [selectedVenue, setSelectedVenue] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!editionId) { setMatches([]); return; }
+    if (!editionId) return;
     const unsub = subscribeMatches(editionId, setMatches);
-    return () => unsub();
+    return () => { unsub(); setMatches([]); };
   }, [editionId]);
 
   /* When edition.venues is set, use those; otherwise derive names from matches
@@ -46,12 +46,8 @@ export default function VenuesSection() {
     return [];
   }, [matches, edition]);
 
-  // Set the first venue as active by default once loaded
-  useEffect(() => {
-    if (venues.length > 0 && !activeVenue) {
-      setActiveVenue(venues[0].name);
-    }
-  }, [venues, activeVenue]);
+  // First venue is active by default until the user picks another — derived, no effect.
+  const activeVenue = selectedVenue ?? venues[0]?.name ?? null;
 
   const activeVenueItem = useMemo(
     () => venues.find((v) => v.name === activeVenue) ?? venues[0] ?? null,
@@ -118,7 +114,7 @@ export default function VenuesSection() {
               venues.map((v, i) => (
                 <button
                   key={v.name}
-                  onClick={() => setActiveVenue(v.name)}
+                  onClick={() => setSelectedVenue(v.name)}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '36px 1fr auto',
