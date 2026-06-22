@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 
 /* ─── Fallback OC data (used when edition.organizers is absent/empty) ──── */
@@ -52,6 +53,8 @@ function MemberCard({
   photo?: string;
   priority?: boolean;
 }) {
+  // ponytail: a set-but-missing photo URL would render a broken-image icon; fall back to initials on load error
+  const [imgFailed, setImgFailed] = useState(false);
   return (
     <div
       className="oc-card"
@@ -77,7 +80,7 @@ function MemberCard({
           flexShrink: 0,
         }}
       >
-        {photo ? (
+        {photo && !imgFailed ? (
           <Image
             src={photo}
             alt={name}
@@ -85,6 +88,7 @@ function MemberCard({
             sizes="(max-width: 640px) 90vw, (max-width: 1024px) 33vw, 280px"
             style={{ objectFit: 'cover', objectPosition: 'top center' }}
             priority={priority}
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <div

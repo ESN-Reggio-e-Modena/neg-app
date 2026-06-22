@@ -204,16 +204,24 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Right Column: Host city skyline illustration */}
+        {/* Right Column: host-city illustration (edition.coverImageUrl) with branded fallback */}
         <div className="hero-right">
           <div className="hero-image-container">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/vectors/city/city_D.LuísI_vector_2.png"
-              alt="Host city skyline illustration"
-              className="hero-vector-image"
-              loading="eager"
-            />
+            {edition?.coverImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={edition.coverImageUrl}
+                alt={`${edition?.city || 'Host city'} illustration`}
+                className="hero-vector-image"
+                loading="eager"
+              />
+            ) : (
+              <div className="hero-wordmark" aria-hidden="true">
+                <span className="hero-wordmark-neg">NEG</span>
+                <span className="hero-wordmark-italy">ITALY</span>
+                <span className="hero-wordmark-year">{edition?.year || 2026}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -314,6 +322,35 @@ export default function HeroSection() {
         }
         .hero-vector-image:hover {
           transform: scale(1.02);
+        }
+        /* ponytail: CSS wordmark stands in when no edition.coverImageUrl is set — no broken image, no host-specific art */
+        .hero-wordmark {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+          width: 100%;
+          height: 100%;
+          border-radius: 16px;
+          background: linear-gradient(135deg, rgba(46, 49, 146, 0.06) 0%, rgba(46, 49, 146, 0.02) 100%);
+          border: 1px solid var(--neg-line);
+        }
+        .hero-wordmark span {
+          font-family: var(--font-heading);
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: -0.01em;
+          line-height: 1;
+          font-size: clamp(2.5rem, 6vw, 4rem);
+        }
+        .hero-wordmark-neg { color: var(--neg-ink); }
+        .hero-wordmark-italy { color: var(--neg-blue); }
+        .hero-wordmark-year {
+          color: var(--neg-mute);
+          font-size: clamp(1rem, 2.5vw, 1.5rem) !important;
+          letter-spacing: 0.15em !important;
+          margin-top: 8px;
         }
 
         @media (max-width: 960px) {
