@@ -6,3 +6,4 @@ export * from './placements';
 export * from './seedings';
 export * from './standings-types';
 export * from './standings';
+export * from './sets';
