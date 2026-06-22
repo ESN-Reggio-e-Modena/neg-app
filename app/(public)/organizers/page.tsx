@@ -1,144 +1,12 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import StaffList from './StaffList';
+import OCList from './OCList';
+import OrganizerHero from './OrganizerHero';
 
 export const metadata: Metadata = {
-  title: 'Organizers — NEG Cesenatico 2026',
-  description: 'Meet the Organizing Committee and the full team behind the National Erasmus Games Cesenatico 2026.',
+  title: 'Organizers — National Erasmus Games',
+  description: 'Meet the Organizing Committee and the full team behind the National Erasmus Games.',
 };
-
-/* ─── Data ──────────────────────────────────────────────────────────────── */
-
-const OC = [
-  {
-    name: 'Vittoria Olivero',
-    role: 'First Contact Centre',
-    photo: '/volunteers/vittoria_olivero.jpg',
-    highlight: true,
-  },
-  {
-    name: 'Nicola Zatti',
-    role: 'First Contact Centre',
-    photo: '/volunteers/nicola_zatti.jpg',
-  },
-  {
-    name: 'Andrea Damone',
-    role: 'First Contact Centre',
-    photo: '/volunteers/andrea_damone.jpg',
-  },
-  {
-    name: 'Gaia Dalfino',
-    role: 'First Contact Centre',
-    photo: '/volunteers/gaia_dalfino.jpg',
-  },
-];
-
-
-/* ─── Helpers ───────────────────────────────────────────────────────────── */
-
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
-}
-
-/* ─── Sub-components ─────────────────────────────────────────────────────── */
-
-function MemberCard({
-  name,
-  role,
-  photo,
-  priority,
-}: {
-  name: string;
-  role?: string;
-  photo?: string;
-  priority?: boolean;
-}) {
-  return (
-    <div
-      className="oc-card"
-      style={{
-        position: 'relative',
-        background: 'var(--neg-paper)',
-        border: '1.5px solid var(--neg-line)',
-        borderRadius: 'var(--radius-lg)',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'box-shadow 0.25s ease, transform 0.25s ease',
-      }}
-    >
-      {/* Photo */}
-      <div
-        style={{
-          position: 'relative',
-          width: '100%',
-          paddingBottom: '100%',
-          background: 'var(--neg-soft)',
-          overflow: 'hidden',
-          flexShrink: 0,
-        }}
-      >
-        {photo ? (
-          <Image
-            src={photo}
-            alt={name}
-            fill
-            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 33vw, 280px"
-            style={{ objectFit: 'cover', objectPosition: 'top center' }}
-            priority={priority}
-          />
-        ) : (
-          <div
-            style={{
-              position: 'absolute', inset: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'var(--neg-soft)',
-              fontFamily: 'var(--font-heading)',
-              fontWeight: 700,
-              fontSize: '2rem',
-              color: 'var(--neg-mute)',
-              letterSpacing: '-0.02em',
-            }}
-          >
-            {initials(name)}
-          </div>
-        )}
-      </div>
-
-      {/* Info */}
-      <div style={{ padding: '16px 18px 18px', flex: 1 }}>
-        {role && (
-          <div
-            className="eyebrow"
-            style={{ color: 'var(--neg-mute)', marginBottom: 5, fontSize: 10 }}
-          >
-            {role}
-          </div>
-        )}
-        <div
-          style={{
-            fontFamily: 'var(--font-heading)',
-            fontWeight: 700,
-            fontSize: '1rem',
-            color: 'var(--neg-ink)',
-            textTransform: 'uppercase',
-            letterSpacing: '-0.01em',
-            lineHeight: 1.1,
-          }}
-        >
-          {name}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
 
 /* ─── Page ───────────────────────────────────────────────────────────────── */
 
@@ -149,31 +17,7 @@ export default function OrganizersPage() {
       style={{ maxWidth: 1280, margin: '0 auto', padding: '64px 32px 120px' }}
     >
       {/* ── Page Header ─────────────────────────────────────────────── */}
-      <div style={{ marginBottom: 80 }}>
-        <div className="eyebrow" style={{ marginBottom: 12 }}>
-          NEG Cesenatico 2026
-        </div>
-        <h1
-          style={{
-            fontSize: 'clamp(2.8rem, 7vw, 6rem)',
-            lineHeight: 0.95,
-            marginBottom: 20,
-          }}
-        >
-          The Team
-        </h1>
-        <p
-          style={{
-            color: 'var(--neg-mute)',
-            fontSize: '1.05rem',
-            maxWidth: 600,
-            lineHeight: 1.6,
-            margin: 0,
-          }}
-        >
-          Meet the dedicated people making NEG Cesenatico 2026 a reality.
-        </p>
-      </div>
+      <OrganizerHero />
 
       {/* ── Organizing Committee ─────────────────────────────────────── */}
       <section style={{ marginBottom: 96 }}>
@@ -210,11 +54,7 @@ export default function OrganizersPage() {
           </div>
         </div>
 
-        <div className="oc-grid">
-          {OC.map((member, i) => (
-            <MemberCard key={member.name} name={member.name} role={member.role} photo={member.photo} priority={i === 0} />
-          ))}
-        </div>
+        <OCList />
       </section>
 
       {/* Divider */}

@@ -40,7 +40,7 @@ export default function Navbar() {
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   // Dark text on white background
-  const logoIEG   = 'var(--neg-ink)';
+  const logoInk   = 'var(--neg-ink)';
   const logoAccent = 'var(--neg-blue)';
   const logoYear  = 'var(--neg-ink)';
   const linkColor = 'rgba(0,0,0,0.55)';
@@ -61,7 +61,7 @@ export default function Navbar() {
         }}>
           {/* Logo + date */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 0, textDecoration: 'none', flexShrink: 0 }}>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoIEG, lineHeight: 1, transition: 'color 0.3s' }}>NEG</span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoInk, lineHeight: 1, transition: 'color 0.3s' }}>NEG</span>
             <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoAccent, lineHeight: 1 }}>ITALY</span>
             <span style={{ display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.55rem', letterSpacing: '-0.01em', lineHeight: 1.05, marginLeft: 3, paddingTop: 2, alignSelf: 'flex-start' }}>
               <span style={{ color: logoAccent }}>20</span>

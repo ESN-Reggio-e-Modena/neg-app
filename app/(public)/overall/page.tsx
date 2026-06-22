@@ -31,6 +31,8 @@ export default function OverallPage() {
   }, [editionId]);
 
   const pointsTable = edition?.pointsTable ?? DEFAULT_POINTS_TABLE;
+  const rulesUrl   = edition?.rulesUrl   || '/rules/NEG 2026 Rulebook.pdf';
+  const rulesLabel = edition?.rulesLabel || 'NEG 2026 Rulebook';
 
   const POINTS_TO_PLACEMENT = useMemo<Record<number, number>>(
     () => Object.fromEntries(Object.entries(pointsTable).map(([k, v]) => [v, Number(k)])),
@@ -163,7 +165,7 @@ export default function OverallPage() {
         </div>
       )}
 
-      {standings && <PointsLegend pointsTable={pointsTable} />}
+      {standings && <PointsLegend pointsTable={pointsTable} rulesUrl={rulesUrl} rulesLabel={rulesLabel} />}
 
       <style>{`
         @media (max-width: 760px) {
@@ -174,13 +176,13 @@ export default function OverallPage() {
   );
 }
 
-function PointsLegend({ pointsTable }: { pointsTable: Record<number, number> }) {
+function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Record<number, number>; rulesUrl: string; rulesLabel: string }) {
   const placements = Object.keys(pointsTable).map(Number).sort((a, b) => a - b);
   return (
     <div style={{ marginTop: 56, paddingTop: 32, borderTop: '1px solid var(--neg-line)', display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="eyebrow" style={{ color: 'var(--neg-mute)' }}>NEG 2026 Rulebook · Points per placement</div>
+          <div className="eyebrow" style={{ color: 'var(--neg-mute)' }}>{rulesLabel} · Points per placement</div>
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
             {placements.map((p) => (
               <div key={p} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -202,11 +204,11 @@ function PointsLegend({ pointsTable }: { pointsTable: Record<number, number> }) 
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <div className="eyebrow" style={{ color: 'var(--neg-mute)', fontSize: 10 }}>Official document</div>
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--neg-ink)' }}>NEG 2026 Rulebook</div>
+            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--neg-ink)' }}>{rulesLabel}</div>
           </div>
           <a
             id="rulebook-download"
-            href="/rules/NEG 2026 Rulebook.pdf"
+            href={rulesUrl}
             download
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 7,
