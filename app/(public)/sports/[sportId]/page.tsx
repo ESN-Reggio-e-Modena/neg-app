@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import type { Model } from 'react-tournament-bracket';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
-import { computeGroupStandings, getGroupLabels, stageType, pointsFor } from '@/lib/iegPoints';
+import { computeGroupStandings, getGroupLabels, stageType, pointsFor, sportConfigOf, matchOutcome, groupColumns, groupDiffAndFor } from '@/lib/scoring';
+import type { StatType } from '@/lib/scoring';
 import { getSportTheme } from '@/lib/sportTheme';
 import { emojiToIso } from '@/lib/flags';
 import { MONTHS_SHORT } from '@/components/public/_time';
@@ -59,7 +60,7 @@ function Flag({ section, size = 'md' }: { section: Section | undefined; size?: '
     : <span className={`${cls} flag-empty`} aria-hidden="true" />;
 }
 
-function buildBracket(sportId: string, matches: Match[], sectionMap: Map<string, Section>): Game | null {
+function buildBracket(sportId: string, matches: Match[], sectionMap: Map<string, Section>, statType: StatType): Game | null {
   const sm = matches.filter((m) => m.sportId === sportId);
   const final = sm.find((m) => stageType(m.stage) === 'F');
   const semis = sm.filter((m) => stageType(m.stage) === 'SF');
@@ -68,6 +69,7 @@ function buildBracket(sportId: string, matches: Match[], sectionMap: Map<string,
   function toGame(m: Match | undefined, id: string, name: string, src: Game[]): Game {
     const a = m ? sectionMap.get(m.teamAId) : null;
     const b = m ? sectionMap.get(m.teamBId) : null;
+    const outcome = m && m.status !== 'upcoming' ? matchOutcome(m, statType) : null;
     return {
       id, name,
       scheduled: m?.datetime ? new Date(m.datetime).getTime() : Date.now(),
@@ -75,12 +77,12 @@ function buildBracket(sportId: string, matches: Match[], sectionMap: Map<string,
       sides: {
         home: {
           team: a ? { id: m!.teamAId, name: a.name } : undefined,
-          score: m && m.status !== 'upcoming' ? { score: m.scoreA } : undefined,
+          score: outcome ? { score: outcome.aDisplay } : undefined,
           seed: src[0] ? { displayName: name, rank: 1, sourceGame: src[0], sourcePool: {} } : undefined,
         },
         visitor: {
           team: b ? { id: m!.teamBId, name: b.name } : undefined,
-          score: m && m.status !== 'upcoming' ? { score: m.scoreB } : undefined,
+          score: outcome ? { score: outcome.bDisplay } : undefined,
           seed: src[1] ? { displayName: name, rank: 1, sourceGame: src[1], sourcePool: {} } : undefined,
         },
       },
@@ -92,30 +94,36 @@ function buildBracket(sportId: string, matches: Match[], sectionMap: Map<string,
   return toGame(final, `${sportId}-final`, 'Final', [sf1, sf2]);
 }
 
-function buildPodium(sportId: string, matches: Match[]) {
+function buildPodium(sportId: string, matches: Match[], statType: StatType) {
   const sm = matches.filter((m) => m.sportId === sportId);
   const f  = sm.find((m) => stageType(m.stage) === 'F' && m.status === 'finished');
-  if (!f || f.teamAId === 'BYE' || f.teamBId === 'BYE' || f.scoreA === f.scoreB) return [];
-  const winner   = f.scoreA > f.scoreB ? f.teamAId : f.teamBId;
-  const runnerUp = f.scoreA > f.scoreB ? f.teamBId : f.teamAId;
+  if (!f || f.teamAId === 'BYE' || f.teamBId === 'BYE') return [];
+  const fOutcome = matchOutcome(f, statType);
+  if (!fOutcome.decided) return [];
+  const winner   = fOutcome.aWon ? f.teamAId : f.teamBId;
+  const runnerUp = fOutcome.aWon ? f.teamBId : f.teamAId;
   const podium = [
     { sectionId: winner,   placement: 1, points: pointsFor(1) },
     { sectionId: runnerUp, placement: 2, points: pointsFor(2) },
   ];
   const third = sm.find((m) => stageType(m.stage) === '3rd' && m.status === 'finished');
-  if (third && third.teamAId !== 'BYE' && third.teamBId !== 'BYE' && third.scoreA !== third.scoreB) {
-    podium.push({ sectionId: third.scoreA > third.scoreB ? third.teamAId : third.teamBId, placement: 3, points: pointsFor(3) });
+  if (third && third.teamAId !== 'BYE' && third.teamBId !== 'BYE') {
+    const tOutcome = matchOutcome(third, statType);
+    if (tOutcome.decided) {
+      podium.push({ sectionId: tOutcome.aWon ? third.teamAId : third.teamBId, placement: 3, points: pointsFor(3) });
+    }
   }
   return podium;
 }
 
 // ─── Tab panels ───────────────────────────────────────────────────────────────
 
-function MatchRow({ match, sectionMap }: { match: Match; sectionMap: Map<string, Section> }) {
+function MatchRow({ match, sectionMap, statType = 'goals' }: { match: Match; sectionMap: Map<string, Section>; statType?: StatType }) {
   const a = sectionMap.get(match.teamAId);
   const b = sectionMap.get(match.teamBId);
   const isBye  = match.teamBId === 'BYE';
   const isLive = match.status === 'live';
+  const outcome = match.status !== 'upcoming' && !isBye ? matchOutcome(match, statType) : null;
 
   return (
     <div className="match-row" style={{
@@ -140,11 +148,11 @@ function MatchRow({ match, sectionMap }: { match: Match; sectionMap: Map<string,
           <span className="mono" style={{ fontSize: 11, letterSpacing: '0.2em', color: 'var(--ieg-mute)' }}>— BYE —</span>
         ) : match.status === 'upcoming' ? (
           <span className="mono" style={{ fontSize: 11, letterSpacing: '0.2em', color: 'var(--ieg-mute)' }}>vs</span>
-        ) : (
+        ) : outcome ? (
           <span className="mono" style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.1rem)', fontWeight: 500, color: 'var(--ieg-ink)', letterSpacing: '-0.04em', lineHeight: 1 }}>
-            {match.scoreA}<span style={{ opacity: 0.3, margin: '0 8px' }}>—</span>{match.scoreB}
+            {outcome.aDisplay}<span style={{ opacity: 0.3, margin: '0 8px' }}>—</span>{outcome.bDisplay}
           </span>
-        )}
+        ) : null}
         {isLive && <span className="badge-live" style={{ fontSize: 9, padding: '2px 7px' }}>Live</span>}
       </div>
 
@@ -168,6 +176,7 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
   const lastMatch = finished[finished.length - 1];
   const liveMatch = live[0];
   const displayMatch = liveMatch ?? nextMatch;
+  const config = sportConfigOf(sport);
 
   const groupLabels = getGroupLabels(sportMatches);
 
@@ -179,7 +188,7 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
           {liveMatch ? 'Live now' : nextMatch ? 'Next match' : 'No upcoming matches'}
         </div>
         {displayMatch ? (
-          <MatchRow match={displayMatch} sectionMap={sectionMap} />
+          <MatchRow match={displayMatch} sectionMap={sectionMap} statType={config.statType} />
         ) : (
           <p style={{ color: 'var(--ieg-mute)', fontSize: '0.9rem' }}>All matches completed.</p>
         )}
@@ -189,7 +198,7 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
       <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: 24 }}>
         <div className="eyebrow" style={{ color: 'var(--ieg-mute)', marginBottom: 16 }}>Last result</div>
         {lastMatch ? (
-          <MatchRow match={lastMatch} sectionMap={sectionMap} />
+          <MatchRow match={lastMatch} sectionMap={sectionMap} statType={config.statType} />
         ) : (
           <p style={{ color: 'var(--ieg-mute)', fontSize: '0.9rem' }}>No results yet.</p>
         )}
@@ -201,7 +210,7 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
           <div className="eyebrow" style={{ color: 'var(--ieg-mute)', marginBottom: 16 }}>Group leaders</div>
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
             {groupLabels.map((label) => {
-              const rows = computeGroupStandings(sportMatches, label);
+              const rows = computeGroupStandings(sportMatches, label, config);
               const leader = rows[0];
               const section = leader ? sectionMap.get(leader.sectionId) : undefined;
               return (
@@ -267,7 +276,7 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
                   </span>
                 </div>
                 <div style={{ borderTop: '1px solid var(--ieg-line)' }}>
-                  {list.map((m) => <MatchRow key={m.id} match={m} sectionMap={sectionMap} />)}
+                  {list.map((m) => <MatchRow key={m.id} match={m} sectionMap={sectionMap} statType={config.statType} />)}
                 </div>
               </section>
             ))}
@@ -278,7 +287,7 @@ function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
   );
 }
 
-function getRecentForm(matches: Match[], sectionId: string, group: string, n = 5): ('W' | 'D' | 'L')[] {
+function getRecentForm(matches: Match[], sectionId: string, group: string, statType: StatType, n = 5): ('W' | 'D' | 'L')[] {
   return matches
     .filter((m) =>
       stageType(m.stage) === 'group' &&
@@ -291,9 +300,10 @@ function getRecentForm(matches: Match[], sectionId: string, group: string, n = 5
     .slice(-n)
     .map((m) => {
       const isA = m.teamAId === sectionId;
-      const scored    = isA ? m.scoreA : m.scoreB;
-      const conceded  = isA ? m.scoreB : m.scoreA;
-      return scored > conceded ? 'W' : scored < conceded ? 'L' : 'D';
+      const outcome = matchOutcome(m, statType);
+      const won  = isA ? outcome.aWon : outcome.bWon;
+      const lost = isA ? outcome.bWon : outcome.aWon;
+      return won ? 'W' : lost ? 'L' : 'D';
     });
 }
 
@@ -314,7 +324,7 @@ function FormSquares({ form }: { form: ('W' | 'D' | 'L')[] }) {
   );
 }
 
-function GroupStandingsTab({ sportMatches, sectionMap }: { sportMatches: Match[]; sectionMap: Map<string, Section> }) {
+function GroupStandingsTab({ sport, sportMatches, sectionMap }: { sport: Sport; sportMatches: Match[]; sectionMap: Map<string, Section> }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggle = (id: string) => setExpanded((prev) => {
     const next = new Set(prev);
@@ -322,8 +332,10 @@ function GroupStandingsTab({ sportMatches, sectionMap }: { sportMatches: Match[]
     return next;
   });
 
+  const config = sportConfigOf(sport);
+  const cols = groupColumns(config.statType);
   const groupLabels = getGroupLabels(sportMatches);
-  const advance = groupLabels.length > 0 ? Math.ceil(4 / groupLabels.length) : 0;
+  const advance = groupLabels.length > 0 ? Math.max(1, Math.round(sport.advancing / groupLabels.length)) : 0;
 
   if (groupLabels.length === 0) {
     return <Empty title="No group stage" body="Group standings will appear once groups are defined." />;
@@ -338,7 +350,7 @@ function GroupStandingsTab({ sportMatches, sectionMap }: { sportMatches: Match[]
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: groupLabels.length > 1 ? 'repeat(auto-fit, minmax(280px, 1fr))' : '1fr', gap: 20 }}>
         {groupLabels.map((label) => {
-          const rows = computeGroupStandings(sportMatches, label);
+          const rows = computeGroupStandings(sportMatches, label, config);
           return (
             <div key={label} style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
               <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ieg-line)', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ieg-ink)' }}>
@@ -351,8 +363,8 @@ function GroupStandingsTab({ sportMatches, sectionMap }: { sportMatches: Match[]
                     <th style={{ textAlign: 'left' }}>Section</th>
                     <th className="form-col" style={{ textAlign: 'center', width: 72 }}>Form</th>
                     <th style={{ textAlign: 'right', width: 36 }}>P</th>
-                    <th style={{ textAlign: 'right', width: 50 }}>+/−</th>
-                    <th style={{ textAlign: 'right', width: 36 }}>GF</th>
+                    <th style={{ textAlign: 'right', width: 50 }}>{cols.diffLabel}</th>
+                    <th style={{ textAlign: 'right', width: 36 }}>{cols.forLabel}</th>
                     <th style={{ textAlign: 'right', width: 40 }}>Pts</th>
                   </tr>
                 </thead>
@@ -362,9 +374,9 @@ function GroupStandingsTab({ sportMatches, sectionMap }: { sportMatches: Match[]
                   ) : rows.map((row, i) => {
                     const section   = sectionMap.get(row.sectionId);
                     const advancing = i < advance;
-                    const diff      = row.scoreFor - row.scoreAgainst;
+                    const { diff, forValue } = groupDiffAndFor(row, config.statType);
                     const isOpen    = expanded.has(row.sectionId);
-                    const form      = getRecentForm(sportMatches, row.sectionId, label);
+                    const form      = getRecentForm(sportMatches, row.sectionId, label, config.statType);
                     return (
                       <Fragment key={row.sectionId}>
                         <tr
@@ -385,7 +397,7 @@ function GroupStandingsTab({ sportMatches, sectionMap }: { sportMatches: Match[]
                           </td>
                           <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{row.played}</td>
                           <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{diff > 0 ? `+${diff}` : diff}</td>
-                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{row.scoreFor}</td>
+                          <td className="mono" style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{forValue}</td>
                           <td className="mono" style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: advancing ? 'var(--ieg-ink)' : 'var(--ieg-mute)', fontVariantNumeric: 'tabular-nums' }}>{row.points}</td>
                         </tr>
                       </Fragment>
@@ -403,19 +415,18 @@ function GroupStandingsTab({ sportMatches, sectionMap }: { sportMatches: Match[]
         fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase',
         color: 'var(--ieg-mute)', lineHeight: 1.8,
       }}>
-        P = Matches played · +/− = Goal difference · GF = Goals scored
-        <br />
-        Tiebreakers (in order): points · goal difference · goals scored
+        {cols.footer}
       </div>
     </div>
   );
 }
 
-function BracketTab({ sportId, sportMatches, matches, sectionMap }: {
-  sportId: string; sportMatches: Match[]; matches: Match[]; sectionMap: Map<string, Section>;
+function BracketTab({ sport, sportId, sportMatches, matches, sectionMap }: {
+  sport: Sport; sportId: string; sportMatches: Match[]; matches: Match[]; sectionMap: Map<string, Section>;
 }) {
-  const podium = buildPodium(sportId, matches);
-  const bracketGame = buildBracket(sportId, matches, sectionMap);
+  const config = sportConfigOf(sport);
+  const podium = buildPodium(sportId, matches, config.statType);
+  const bracketGame = buildBracket(sportId, matches, sectionMap, config.statType);
   const thirdMatch = sportMatches.find((m) => stageType(m.stage) === '3rd');
   const medal = (p: number) => p === 1 ? '🥇' : p === 2 ? '🥈' : '🥉';
   const medalLabel = (p: number) => p === 1 ? 'Gold' : p === 2 ? 'Silver' : 'Bronze';
@@ -452,16 +463,19 @@ function BracketTab({ sportId, sportMatches, matches, sectionMap }: {
           {thirdMatch && (
             <div style={{ border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)', padding: '20px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div className="eyebrow" style={{ color: 'var(--ieg-mute)' }}>3rd-place playoff</div>
-              {[
-                { section: sectionMap.get(thirdMatch.teamAId), score: thirdMatch.status !== 'upcoming' ? thirdMatch.scoreA : undefined },
-                { section: sectionMap.get(thirdMatch.teamBId), score: thirdMatch.status !== 'upcoming' ? thirdMatch.scoreB : undefined },
-              ].map(({ section, score }, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Flag section={section} />
-                  <span style={{ flex: 1, fontSize: '0.95rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{section?.name ?? 'TBD'}</span>
-                  {score !== undefined && <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{score}</span>}
-                </div>
-              ))}
+              {(() => {
+                const thirdOutcome = thirdMatch.status !== 'upcoming' ? matchOutcome(thirdMatch, config.statType) : null;
+                return [
+                  { section: sectionMap.get(thirdMatch.teamAId), display: thirdOutcome?.aDisplay },
+                  { section: sectionMap.get(thirdMatch.teamBId), display: thirdOutcome?.bDisplay },
+                ].map(({ section, display }, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <Flag section={section} />
+                    <span style={{ flex: 1, fontSize: '0.95rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{section?.name ?? 'TBD'}</span>
+                    {display !== undefined && <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{display}</span>}
+                  </div>
+                ));
+              })()}
               {thirdMatch.status === 'live' && <span className="badge-live" style={{ fontSize: 9, padding: '2px 7px', alignSelf: 'flex-start' }}>Live</span>}
             </div>
           )}
@@ -473,7 +487,8 @@ function BracketTab({ sportId, sportMatches, matches, sectionMap }: {
   );
 }
 
-function AllMatchesTab({ sportMatches, sectionMap }: { sportMatches: Match[]; sectionMap: Map<string, Section> }) {
+function AllMatchesTab({ sport, sportMatches, sectionMap }: { sport: Sport; sportMatches: Match[]; sectionMap: Map<string, Section> }) {
+  const statType = sportConfigOf(sport).statType;
   const live     = sportMatches.filter((m) => m.status === 'live');
   const upcoming = sportMatches.filter((m) => m.status === 'upcoming');
   const finished = sportMatches.filter((m) => m.status === 'finished');
@@ -497,7 +512,7 @@ function AllMatchesTab({ sportMatches, sectionMap }: { sportMatches: Match[]; se
             </span>
           </div>
           <div style={{ borderTop: '1px solid var(--ieg-line)' }}>
-            {list.map((m) => <MatchRow key={m.id} match={m} sectionMap={sectionMap} />)}
+            {list.map((m) => <MatchRow key={m.id} match={m} sectionMap={sectionMap} statType={statType} />)}
           </div>
         </section>
       ))}
@@ -639,7 +654,7 @@ export default function SportPage() {
 
   // Computed hero stats
   const groupLabels = useMemo(() => getGroupLabels(sportMatches), [sportMatches]);
-  const advanceCount = groupLabels.length > 0 ? Math.ceil(4 / groupLabels.length) : 0;
+  const advanceCount = sport && groupLabels.length > 0 ? Math.max(1, Math.round(sport.advancing / groupLabels.length)) : 0;
   const teamCount = useMemo(() => {
     const ids = new Set<string>();
     const skip = new Set(['BYE', 'TBD']);
@@ -744,8 +759,8 @@ export default function SportPage() {
       {/* Tab content */}
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '40px 48px 120px' }} className="sport-content">
         {tab === 'overview'  && <OverviewTab sport={sport} matches={matches} sectionMap={sectionMap} sportMatches={sportMatches} />}
-        {tab === 'standings' && <GroupStandingsTab sportMatches={sportMatches} sectionMap={sectionMap} />}
-        {tab === 'bracket'   && <BracketTab sportId={sportId} sportMatches={sportMatches} matches={matches} sectionMap={sectionMap} />}
+        {tab === 'standings' && <GroupStandingsTab sport={sport} sportMatches={sportMatches} sectionMap={sectionMap} />}
+        {tab === 'bracket'   && <BracketTab sport={sport} sportId={sportId} sportMatches={sportMatches} matches={matches} sectionMap={sectionMap} />}
         {tab === 'rules'     && <RulesTab sport={sport} />}
       </div>
 
