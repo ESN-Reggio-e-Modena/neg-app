@@ -1,5 +1,7 @@
 import type { Match } from './_match-types';
+import type { StatType } from './types';
 import { isGroupStage, stageType, getGroupLabels, computeGroupStandings } from './groups';
+import { setsWon } from './sets';
 
 // Returns true if a team ID is a real section (not a placeholder).
 export function isRealTeam(id: string | undefined): boolean {
@@ -17,6 +19,9 @@ export function isRealTeam(id: string | undefined): boolean {
 export function computeSFSeedings(
   sportMatches: Match[],
 ): { sfMatchId: string; teamAId: string; teamBId: string }[] | null {
+  // Bespoke bracket present (quarter-finals) => the OC seeds the knockout manually.
+  if (sportMatches.some((mm) => stageType(mm.stage) === 'QF')) return null;
+
   // All group matches must be finished with real team IDs.
   const groupMatches = sportMatches.filter((m) => isGroupStage(m.stage));
   if (groupMatches.length === 0) return null;
@@ -63,14 +68,27 @@ export function computeSFSeedings(
 
 // Derive which teams should be assigned to the Final and 3rd-place match once
 // both SFs are finished with decisive scores. Returns null if not ready yet.
+//
+// For set-based sports (statType === 'sets') decisive means the sets-won count
+// differs (w.a !== w.b), and the winner is the team that won more sets.
+// For all other sports the existing total-score logic applies.
 export function computeFinalSeedings(
   sportMatches: Match[],
+  statType: StatType = 'goals',
 ): {
   finalMatchId: string;
   thirdMatchId: string;
   teamAF: string; teamBF: string;
   teamA3: string; teamB3: string;
 } | null {
+  const isDecisive = (m: Match): boolean => {
+    if (statType === 'sets') {
+      const w = setsWon(m.sets ?? []);
+      return w.a !== w.b;
+    }
+    return m.scoreA !== m.scoreB;
+  };
+
   const sfs = sportMatches
     .filter(
       (m) =>
@@ -78,17 +96,32 @@ export function computeFinalSeedings(
         m.status === 'finished' &&
         isRealTeam(m.teamAId) &&
         isRealTeam(m.teamBId) &&
-        m.scoreA !== m.scoreB,
+        isDecisive(m),
     )
     .sort((a, b) => a.datetime.localeCompare(b.datetime) || a.id.localeCompare(b.id));
   if (sfs.length < 2) return null;
 
+  const winnerOf = (m: Match): string => {
+    if (statType === 'sets') {
+      const w = setsWon(m.sets ?? []);
+      return w.a > w.b ? m.teamAId : m.teamBId;
+    }
+    return m.scoreA > m.scoreB ? m.teamAId : m.teamBId;
+  };
+  const loserOf = (m: Match): string => {
+    if (statType === 'sets') {
+      const w = setsWon(m.sets ?? []);
+      return w.a > w.b ? m.teamBId : m.teamAId;
+    }
+    return m.scoreA > m.scoreB ? m.teamBId : m.teamAId;
+  };
+
   const sf1 = sfs[0];
   const sf2 = sfs[1];
-  const sf1Winner = sf1.scoreA > sf1.scoreB ? sf1.teamAId : sf1.teamBId;
-  const sf1Loser  = sf1.scoreA > sf1.scoreB ? sf1.teamBId : sf1.teamAId;
-  const sf2Winner = sf2.scoreA > sf2.scoreB ? sf2.teamAId : sf2.teamBId;
-  const sf2Loser  = sf2.scoreA > sf2.scoreB ? sf2.teamBId : sf2.teamAId;
+  const sf1Winner = winnerOf(sf1);
+  const sf1Loser  = loserOf(sf1);
+  const sf2Winner = winnerOf(sf2);
+  const sf2Loser  = loserOf(sf2);
 
   const finalMatch = sportMatches.find((m) => stageType(m.stage) === 'F');
   const thirdMatch = sportMatches.find((m) => stageType(m.stage) === '3rd');
