@@ -41,4 +41,20 @@ describe('computeStandings', () => {
     expect(overall['pisa']).toBe(4);       // 3rd slot
     expect(r.updatedAt).toBe('2026-01-01T00:00:00Z');
   });
+
+  it('honours a custom points table', () => {
+    const sports = [{ id: 'fut', statType: 'goals' as const, scoring: { win: 3, draw: 1 } }];
+    const sections = [
+      { id: 'w', sportIds: ['fut'], noId: 'w', name: 'W' },
+      { id: 'l', sportIds: ['fut'], noId: 'l', name: 'L' },
+    ];
+    const matches = [
+      { id: 'f', editionId: 'e', sportId: 'fut', teamAId: 'w', teamBId: 'l',
+        status: 'finished' as const, scoreA: 1, scoreB: 0, venue: '', datetime: 'F', stage: 'F' },
+    ];
+    const r = computeStandings(matches, sports, sections, { pointsTable: { 1: 25, 2: 18 }, now: 'x' });
+    const pts = Object.fromEntries(r.overall.map((row) => [row.sectionId, row.points]));
+    expect(pts['w']).toBe(25); // 1st under the custom table
+    expect(pts['l']).toBe(18); // 2nd
+  });
 });
