@@ -186,7 +186,7 @@ function PointsLegend({ pointsTable }: { pointsTable: Record<number, number> }) 
     <div style={{ marginTop: 56, paddingTop: 32, borderTop: '1px solid var(--ieg-line)', display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="eyebrow" style={{ color: 'var(--ieg-mute)' }}>IEG Rulebook · Points per placement</div>
+          <div className="eyebrow" style={{ color: 'var(--ieg-mute)' }}>NEG 2026 Rulebook · Points per placement</div>
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
             {placements.map((p) => (
               <div key={p} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -208,11 +208,11 @@ function PointsLegend({ pointsTable }: { pointsTable: Record<number, number> }) 
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <div className="eyebrow" style={{ color: 'var(--ieg-mute)', fontSize: 10 }}>Official document</div>
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--ieg-ink)' }}>IEG 2026 Sports Rulebook</div>
+            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--ieg-ink)' }}>NEG 2026 Rulebook</div>
           </div>
           <a
             id="rulebook-download"
-            href="/rules/IEG 2026 Sports RULEBOOK.pdf"
+            href="/rules/NEG 2026 Rulebook.pdf"
             download
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 7,

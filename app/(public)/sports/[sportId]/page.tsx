@@ -24,20 +24,9 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'rules',     label: 'Rules' },
 ];
 
-// Maps sport name keywords → PDF filename in /public/rules/
+// All sports use the unified NEG 2026 rulebook
 function getSportRulesPdf(sportName: string): string {
-  const n = sportName.toLowerCase();
-  if (n.includes('futsal') || n.includes('football') || n.includes('soccer')) {
-    return '/rules/IEG 2026 Futsal Tournament Rules.pdf';
-  }
-  if (n.includes('basket')) {
-    return '/rules/IEG 2026 3x3 Basketball Tournament Rules.pdf';
-  }
-  if (n.includes('volley')) {
-    return '/rules/IEG 2026 Volleyball Tournament Rules.pdf';
-  }
-  // Fallback to general rulebook
-  return '/rules/IEG 2026 Sports RULEBOOK.pdf';
+  return '/rules/NEG 2026 Rulebook.pdf';
 }
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -587,42 +576,6 @@ function RulesTab({ sport }: { sport: Sport }) {
         />
       </div>
 
-      {/* Also link general rulebook if this isn't already the general one */}
-      {!pdfUrl.includes('RULEBOOK') && (
-        <div style={{
-          border: '1px solid var(--ieg-line)', borderRadius: 'var(--radius-lg)',
-          padding: '16px 24px', background: 'var(--ieg-soft)',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          flexWrap: 'wrap', gap: 12,
-        }}>
-          <div style={{ fontSize: '0.88rem', color: 'var(--ieg-mute)' }}>
-            Also available: <strong style={{ color: 'var(--ieg-ink)' }}>IEG 2026 Sports Rulebook</strong> — general rules for all sports.
-          </div>
-          <a
-            href="/rules/IEG 2026 Sports RULEBOOK.pdf"
-            download
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '7px 14px',
-              border: '1px solid var(--ieg-line)', borderRadius: 5,
-              color: 'var(--ieg-ink)', textDecoration: 'none',
-              fontFamily: 'var(--font-heading)', fontWeight: 700,
-              fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.07em',
-              background: '#fff',
-              transition: 'background 0.15s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--ieg-soft)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = '#fff')}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            Download Rulebook
-          </a>
-        </div>
-      )}
     </div>
   );
 }
