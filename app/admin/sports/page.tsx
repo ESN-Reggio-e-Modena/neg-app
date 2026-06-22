@@ -64,7 +64,10 @@ export default function SportsPage() {
         editionId,
         name: form.name.trim(),
         icon: form.icon || '🏆',
-        format: 'group-knockout',
+        groups: ['Group 1'],
+        scoring: { win: 3, draw: 1 },
+        statType: 'goals',
+        advancing: 4,
         active: existing?.active ?? true,
       }, editId ?? undefined);
       closeModal();
