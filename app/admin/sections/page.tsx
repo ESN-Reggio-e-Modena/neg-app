@@ -1,108 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Trash2, X, Edit2, AlertCircle } from 'lucide-react';
-import { useCurrentEdition } from '@/lib/edition';
-import {
-  subscribeSections, saveSection, deleteSection,
-  subscribeSports,
-} from '@/lib/firestore';
-import { makeNoId } from '@/lib/scoring';
-import type { Section, Sport } from '@/types';
-
-interface FormState {
-  name: string;
-  country: string;
-  flagEmoji: string;
-  logoUrl: string;
-  sportIds: string[];
-}
-
-const BLANK: FormState = { name: '', country: '', flagEmoji: '🏳️', logoUrl: '', sportIds: [] };
+import { Plus, Trash2, X, Edit2 } from 'lucide-react';
+import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
+import { useSectionsForm } from './_hooks/useSectionsForm';
 
 export default function SectionsPage() {
-  const { editionId, loading: editionLoading } = useCurrentEdition();
-  const [sections, setSections] = useState<Section[]>([]);
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [showModal, setShowModal] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>(BLANK);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const unsubSec = subscribeSections(editionId, setSections);
-    const unsubSp = subscribeSports(editionId, setSports);
-    return () => { unsubSec(); unsubSp(); setSections([]); setSports([]); };
-  }, [editionId]);
-
-  function openAdd() {
-    setEditId(null);
-    setForm(BLANK);
-    setError(null);
-    setShowModal(true);
-  }
-
-  function openEdit(s: Section) {
-    setEditId(s.id);
-    setForm({
-      name: s.name,
-      country: s.country,
-      flagEmoji: s.flagEmoji,
-      logoUrl: s.logoUrl,
-      sportIds: [...s.sportIds],
-    });
-    setError(null);
-    setShowModal(true);
-  }
-
-  function closeModal() {
-    setShowModal(false);
-    setEditId(null);
-    setError(null);
-  }
-
-  async function handleSave() {
-    if (!editionId) return;
-    if (!form.name.trim()) { setError('Name is required.'); return; }
-    setSaving(true);
-    setError(null);
-    try {
-      await saveSection({
-        editionId,
-        name: form.name.trim(),
-        country: form.country.trim(),
-        flagEmoji: form.flagEmoji || '🏳️',
-        logoUrl: form.logoUrl.trim(),
-        sportIds: form.sportIds,
-        noId: makeNoId(form.name),
-      }, editId ?? undefined);
-      closeModal();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Save failed.');
-    }
-    setSaving(false);
-  }
-
-  async function handleDelete(s: Section) {
-    if (!confirm(`Remove "${s.name}"? Matches involving this section will remain but show unknown team.`)) return;
-    try {
-      await deleteSection(s.id);
-    } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not delete.');
-    }
-  }
-
-  function toggleSport(sportId: string) {
-    setForm((prev) => ({
-      ...prev,
-      sportIds: prev.sportIds.includes(sportId)
-        ? prev.sportIds.filter((x) => x !== sportId)
-        : [...prev.sportIds, sportId],
-    }));
-  }
+  const {
+    editionId,
+    editionLoading,
+    sections,
+    sports,
+    showModal,
+    editId,
+    form,
+    setForm,
+    saving,
+    error,
+    openAdd,
+    openEdit,
+    closeModal,
+    handleSave,
+    handleDelete,
+    toggleSport,
+  } = useSectionsForm();
 
   if (editionLoading) {
     return <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>;
@@ -308,23 +229,6 @@ export default function SectionsPage() {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function NoCurrentEdition({ entity }: { entity: string }) {
-  return (
-    <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', maxWidth: 640 }}>
-      <AlertCircle size={22} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
-      <div>
-        <h2 style={{ fontSize: '1.05rem', margin: '0 0 6px' }}>No current edition set</h2>
-        <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
-          {entity.charAt(0).toUpperCase() + entity.slice(1)} belong to an edition. Create one and mark it as current first.
-        </p>
-        <Link href="/admin/edition" className="btn-primary" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>
-          Go to Edition Management
-        </Link>
-      </div>
     </div>
   );
 }
