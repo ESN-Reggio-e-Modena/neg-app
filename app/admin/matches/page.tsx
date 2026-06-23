@@ -25,9 +25,11 @@ const STATUS_ICON: Record<MatchStatus, React.ReactNode> = {
   upcoming: <Clock size={14} color="var(--neg-cyan)" />,
 };
 
-// Controlled stage vocabulary. Legacy data outside this list is preserved
-// (rendered as an extra option) but new matches must pick from this list.
-const KNOWN_STAGES = ['Group A', 'Group B', 'Group C', 'Group D', 'SF', 'F', '3rd'];
+// Knockout stages are a fixed vocabulary. Group-stage labels are NOT hard-coded
+// here — they come from the selected sport's `groups` array (data-driven, so any
+// count or labelling works per edition). Stages outside both are preserved as a
+// "legacy" option but new matches must pick from the list.
+const KNOCKOUT_STAGES = ['PI', 'QF', 'SF', 'F', '3rd'];
 
 interface FormState {
   sportId: string;
@@ -1249,17 +1251,20 @@ export default function MatchesPage() {
                     onChange={(e) => setForm((p) => ({ ...p, stage: e.target.value }))}>
                     <option value="">— Select —</option>
                     <optgroup label="Group stage">
-                      <option value="Group A">Group A</option>
-                      <option value="Group B">Group B</option>
-                      <option value="Group C">Group C</option>
-                      <option value="Group D">Group D</option>
+                      {(sports.find((s) => s.id === form.sportId)?.groups ?? []).map((g) => (
+                        <option key={g} value={g}>{g}</option>
+                      ))}
                     </optgroup>
                     <optgroup label="Knockout">
+                      <option value="PI">Play-in (PI)</option>
+                      <option value="QF">Quarter-final (QF)</option>
                       <option value="SF">Semi-final (SF)</option>
                       <option value="F">Final (F)</option>
                       <option value="3rd">3rd-place playoff (3rd)</option>
                     </optgroup>
-                    {form.stage && !KNOWN_STAGES.includes(form.stage) && (
+                    {form.stage &&
+                      !(sports.find((s) => s.id === form.sportId)?.groups ?? []).includes(form.stage) &&
+                      !KNOCKOUT_STAGES.includes(form.stage) && (
                       <option value={form.stage}>{form.stage} (legacy)</option>
                     )}
                   </select>
