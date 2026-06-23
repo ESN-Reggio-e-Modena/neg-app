@@ -157,6 +157,11 @@ singleton `settings/current`.
 | `draws/{editionId}`| Group-draw slot → section assignments                          |
 | `auditLog/{id}`    | Append-only admin action log (immutable)                       |
 
+The **2026 edition** is populated with the real tournament results (29 ESN
+sections; full group-stage and knockout matches across all four sports). Group
+standings, brackets, placements and the overall leaderboard are all computed by
+the scoring engine from those match documents.
+
 ---
 
 ## Running a new edition (yearly playbook)
