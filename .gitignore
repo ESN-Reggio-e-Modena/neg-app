@@ -49,3 +49,9 @@ next-env.d.ts
 firebase-debug.log
 firebase-debug.*.log
 *-handoff/
+
+# internal build artifacts (specs/plans) — keep out of the public repo
+docs/superpowers/
+
+# one-off 2026 data loader (contains admin creds + manifest) — never publish
+scripts/neg2026/
