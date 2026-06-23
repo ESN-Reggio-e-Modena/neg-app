@@ -10,16 +10,10 @@ import {
 import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
 import EmptyState from '@/app/admin/_components/EmptyState';
 import { recomputeAndSaveStandings } from '@/lib/standings';
+import { formatPlacement } from './standings.helpers';
 import type { Standings, Section, Sport, Match } from '@/types';
 
 const RANK_MEDALS = ['🥇', '🥈', '🥉'];
-
-function formatPlacement(p: number): string {
-  if (p === 1) return '1st';
-  if (p === 2) return '2nd';
-  if (p === 3) return '3rd';
-  return `${p}th`;
-}
 
 export default function AdminStandingsPage() {
   const { editionId, loading: editionLoading } = useCurrentEdition();
