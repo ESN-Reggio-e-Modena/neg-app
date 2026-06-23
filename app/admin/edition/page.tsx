@@ -1,201 +1,40 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Save, Plus, Trash2, Star, StarOff, Check } from 'lucide-react';
-import {
-  subscribeEditions,
-  saveEdition,
-  deleteEdition,
-  setCurrentEditionId,
-  subscribeCurrentEditionId,
-} from '@/lib/firestore';
-import type { Edition } from '@/types';
-
-
-type FormState = Omit<Edition, 'id'>;
-
-const BLANK_FORM: FormState = {
-  year: new Date().getFullYear(),
-  city: '',
-  country: '',
-  startDate: '',
-  endDate: '',
-  openingCeremonyDate: '',
-  description: '',
-  coverImageUrl: '',
-};
-
-function toFormState(e: Edition): FormState {
-  const { id: _id, ...rest } = e;
-  return rest;
-}
-
-const EMPTY_ARRAY_JSON = '[]';
-
-function toJsonString(val: unknown[] | undefined): string {
-  return val && val.length > 0 ? JSON.stringify(val, null, 2) : EMPTY_ARRAY_JSON;
-}
-
-// Returns the parsed array, or null if the text isn't valid JSON / isn't an array.
-function parseJsonArray(json: string): unknown[] | null {
-  try {
-    const v = JSON.parse(json);
-    return Array.isArray(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
+import { useEditionForm } from './_hooks/useEditionForm';
 
 export default function EditionPage() {
-  const [editions, setEditions] = useState<Edition[]>([]);
-  const [currentId, setCurrentId] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>(BLANK_FORM);
-  const [tagline, setTagline] = useState('');
-  const [rulesUrl, setRulesUrl] = useState('');
-  const [rulesLabel, setRulesLabel] = useState('');
-  const [venuesJson, setVenuesJson] = useState(EMPTY_ARRAY_JSON);
-  const [organizersJson, setOrganizersJson] = useState(EMPTY_ARRAY_JSON);
-  const [partnersJson, setPartnersJson] = useState(EMPTY_ARRAY_JSON);
-  const [jsonError, setJsonError] = useState<string | null>(null);
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const unsubEditions = subscribeEditions((list) => {
-      setEditions(list.sort((a, b) => b.year - a.year));
-      setReady(true);
-    });
-    const unsubCurrent = subscribeCurrentEditionId((id) => setCurrentId(id));
-    return () => { unsubEditions(); unsubCurrent(); };
-  }, []);
-
-  function loadJsonFields(e: Edition) {
-    setTagline(e.tagline ?? '');
-    setRulesUrl(e.rulesUrl ?? '');
-    setRulesLabel(e.rulesLabel ?? '');
-    setVenuesJson(toJsonString(e.venues));
-    setOrganizersJson(toJsonString(e.organizers));
-    setPartnersJson(toJsonString(e.partners));
-    setJsonError(null);
-  }
-
-  // The edition the form should reflect: the explicit selection, or — on first
-  // load, before anything is selected — the current edition, else the newest.
-  const targetEdition =
-    (selectedId ? editions.find((e) => e.id === selectedId) : undefined) ??
-    (!selectedId && ready ? (editions.find((e) => e.id === currentId) ?? editions[0]) : undefined);
-
-  // Load the form from that edition whenever it changes externally (another tab
-  // writes, or first load) AND the user isn't mid-edit. Adjust during render
-  // rather than a useEffect, so the compiler can optimize.
-  const [loadedFrom, setLoadedFrom] = useState<Edition | null>(null);
-  if (targetEdition && !dirty && targetEdition !== loadedFrom) {
-    setLoadedFrom(targetEdition);
-    if (selectedId !== targetEdition.id) setSelectedId(targetEdition.id);
-    setForm(toFormState(targetEdition));
-    loadJsonFields(targetEdition);
-  }
-
-  function handleChange<K extends keyof FormState>(key: K, value: FormState[K]) {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    setDirty(true);
-    setJustSaved(false);
-    setError(null);
-  }
-
-  function handleSelectEdition(id: string) {
-    if (dirty && !confirm('Discard unsaved changes?')) return;
-    const target = editions.find((e) => e.id === id);
-    if (!target) return;
-    setSelectedId(id);
-    setForm(toFormState(target));
-    loadJsonFields(target);
-    setDirty(false);
-    setJustSaved(false);
-  }
-
-  function handleNewEdition() {
-    if (dirty && !confirm('Discard unsaved changes?')) return;
-    setSelectedId(null);
-    setForm({ ...BLANK_FORM, year: new Date().getFullYear() });
-    setTagline('');
-    setRulesUrl('');
-    setRulesLabel('');
-    setVenuesJson(EMPTY_ARRAY_JSON);
-    setOrganizersJson(EMPTY_ARRAY_JSON);
-    setPartnersJson(EMPTY_ARRAY_JSON);
-    setJsonError(null);
-    setDirty(true);
-    setJustSaved(false);
-  }
-
-  async function handleSave() {
-    setJsonError(null);
-
-    // Parse and validate JSON array fields before touching Firestore.
-    // ponytail: no `throw` inside try/catch — React Compiler can't lower it. Parse, then array-check after.
-    const parsedVenues = parseJsonArray(venuesJson);
-    if (!parsedVenues) { setJsonError('Venues: invalid JSON or not an array.'); return; }
-    const parsedOrganizers = parseJsonArray(organizersJson);
-    if (!parsedOrganizers) { setJsonError('Organizers: invalid JSON or not an array.'); return; }
-    const parsedPartners = parseJsonArray(partnersJson);
-    if (!parsedPartners) { setJsonError('Partners: invalid JSON or not an array.'); return; }
-
-    const payload: FormState = {
-      ...form,
-      ...(tagline.trim() ? { tagline: tagline.trim() } : {}),
-      ...(rulesUrl.trim() ? { rulesUrl: rulesUrl.trim() } : {}),
-      ...(rulesLabel.trim() ? { rulesLabel: rulesLabel.trim() } : {}),
-      venues: parsedVenues as Edition['venues'],
-      organizers: parsedOrganizers as Edition['organizers'],
-      partners: parsedPartners as Edition['partners'],
-    };
-
-    setSaving(true);
-    setError(null);
-    try {
-      const id = await saveEdition(payload, selectedId ?? undefined);
-      setSelectedId(id);
-      setDirty(false);
-      setJustSaved(true);
-      setTimeout(() => setJustSaved(false), 2500);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Save failed.');
-    }
-    setSaving(false);
-  }
-
-  async function handleDelete() {
-    if (!selectedId) return;
-    if (!confirm('Delete this edition? Sports, sections and matches for it will remain but become orphaned.')) return;
-    try {
-      await deleteEdition(selectedId);
-      if (currentId === selectedId) {
-        // Nothing to switch to automatically — admin must pick a new current.
-      }
-      setSelectedId(null);
-      setForm(BLANK_FORM);
-      setDirty(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Delete failed.');
-    }
-  }
-
-  async function handleSetCurrent() {
-    if (!selectedId) return;
-    try {
-      await setCurrentEditionId(selectedId);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not set current edition.');
-    }
-  }
-
-  const isNew = selectedId === null;
-  const isCurrent = selectedId !== null && selectedId === currentId;
+  const {
+    editions,
+    currentId,
+    selectedId,
+    form,
+    tagline,
+    rulesUrl,
+    rulesLabel,
+    venuesJson,
+    organizersJson,
+    partnersJson,
+    jsonError,
+    dirty,
+    saving,
+    justSaved,
+    error,
+    isNew,
+    isCurrent,
+    handleChange,
+    handleSelectEdition,
+    handleNewEdition,
+    handleSave,
+    handleDelete,
+    handleSetCurrent,
+    handleTaglineChange,
+    handleRulesUrlChange,
+    handleRulesLabelChange,
+    handleVenuesJsonChange,
+    handleOrganizersJsonChange,
+    handlePartnersJsonChange,
+  } = useEditionForm();
 
   return (
     <div style={{ maxWidth: 860 }}>
@@ -359,7 +198,7 @@ export default function EditionPage() {
           <input id="tagline" className="form-input" type="text"
             placeholder="Short promotional tagline shown on the landing page"
             value={tagline}
-            onChange={(e) => { setTagline(e.target.value); setDirty(true); setJustSaved(false); }} />
+            onChange={(e) => handleTaglineChange(e.target.value)} />
         </div>
 
         <div className="form-field">
@@ -367,7 +206,7 @@ export default function EditionPage() {
           <input id="rulesUrl" className="form-input" type="text"
             placeholder="/rules/NEG 2026 Rulebook.pdf"
             value={rulesUrl}
-            onChange={(e) => { setRulesUrl(e.target.value); setDirty(true); setJustSaved(false); }} />
+            onChange={(e) => handleRulesUrlChange(e.target.value)} />
           <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Path to the PDF in /public/rules/ (e.g. /rules/NEG 2027 Rulebook.pdf).
           </p>
@@ -378,7 +217,7 @@ export default function EditionPage() {
           <input id="rulesLabel" className="form-input" type="text"
             placeholder="NEG 2026 Rulebook"
             value={rulesLabel}
-            onChange={(e) => { setRulesLabel(e.target.value); setDirty(true); setJustSaved(false); }} />
+            onChange={(e) => handleRulesLabelChange(e.target.value)} />
           <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Display name for the rules PDF link.
           </p>
@@ -403,7 +242,7 @@ export default function EditionPage() {
             style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
             rows={8}
             value={venuesJson}
-            onChange={(e) => { setVenuesJson(e.target.value); setDirty(true); setJustSaved(false); setJsonError(null); }}
+            onChange={(e) => handleVenuesJsonChange(e.target.value)}
           />
           <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Shape: {`[{ "name": "...", "address": "...", "mapUrl": "..." }]`}
@@ -416,7 +255,7 @@ export default function EditionPage() {
             style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
             rows={8}
             value={organizersJson}
-            onChange={(e) => { setOrganizersJson(e.target.value); setDirty(true); setJustSaved(false); setJsonError(null); }}
+            onChange={(e) => handleOrganizersJsonChange(e.target.value)}
           />
           <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Shape: {`[{ "name": "...", "role": "...", "photoUrl": "...", "email": "..." }]`}
@@ -429,7 +268,7 @@ export default function EditionPage() {
             style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
             rows={8}
             value={partnersJson}
-            onChange={(e) => { setPartnersJson(e.target.value); setDirty(true); setJustSaved(false); setJsonError(null); }}
+            onChange={(e) => handlePartnersJsonChange(e.target.value)}
           />
           <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Shape: {`[{ "name": "...", "logoUrl": "...", "url": "..." }]`}
