@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCurrentEdition } from '@/lib/edition';
 import {
   subscribeStandings, subscribeSections, subscribeSports, subscribeMatches,
 } from '@/lib/firestore';
+import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
+import EmptyState from '@/app/admin/_components/EmptyState';
 import { recomputeAndSaveStandings } from '@/lib/standings';
 import type { Standings, Section, Sport, Match } from '@/types';
 
@@ -60,7 +61,7 @@ export default function AdminStandingsPage() {
     return <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>;
   }
   if (!editionId) {
-    return <NoCurrentEdition />;
+    return <NoCurrentEdition entity="standings" />;
   }
 
   const activeSports = sports.filter((s) => s.active);
@@ -142,11 +143,11 @@ export default function AdminStandingsPage() {
       )}
 
       {!standings ? (
-        <EmptyBox>
+        <EmptyState>
           No standings document yet. Run <strong>Recompute</strong> once you have finished matches to publish the first snapshot.
-        </EmptyBox>
+        </EmptyState>
       ) : rows.length === 0 ? (
-        <EmptyBox>No rows for this view yet.</EmptyBox>
+        <EmptyState>No rows for this view yet.</EmptyState>
       ) : (
         <>
           <div className="table-wrapper admin-desktop-table">
@@ -267,27 +268,3 @@ export default function AdminStandingsPage() {
   );
 }
 
-function EmptyBox({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="card" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--neg-grey)', fontSize: '0.92rem' }}>
-      {children}
-    </div>
-  );
-}
-
-function NoCurrentEdition() {
-  return (
-    <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', maxWidth: 640 }}>
-      <AlertCircle size={22} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
-      <div>
-        <h2 style={{ fontSize: '1.05rem', margin: '0 0 6px' }}>No current edition set</h2>
-        <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', margin: '0 0 16px' }}>
-          Standings belong to an edition. Create one and mark it as current first.
-        </p>
-        <Link href="/admin/edition" className="btn-primary" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>
-          Go to Edition Management
-        </Link>
-      </div>
-    </div>
-  );
-}
