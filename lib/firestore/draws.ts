@@ -10,8 +10,7 @@ import {
   writeBatch,
   db,
 } from './_client';
-import type { Match } from '@/types';
-import type { StatType } from '@/types';
+import type { Match, StatType } from '@/types';
 import { computeSFSeedings, computeFinalSeedings } from '@/lib/scoring';
 
 // ─── Draw ─────────────────────────────────────────────────────────────────────
