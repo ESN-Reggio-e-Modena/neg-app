@@ -3,7 +3,6 @@ import { computeGroupStandings, getGroupLabels, sportConfigOf } from '@/lib/scor
 import type { Match, Sport, Section } from '@/types';
 import { Flag } from './Flag';
 import { MatchRow } from './MatchRow';
-import { getRecentForm } from '../sport.helpers';
 
 export function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
   sport: Sport; matches: Match[]; sectionMap: Map<string, Section>; sportMatches: Match[];

@@ -4,7 +4,6 @@ import {
   setDoc,
   onSnapshot,
   db,
-  snapshot,
 } from './_client';
 import type { Standings } from '@/types';
 
