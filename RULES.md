@@ -12,22 +12,22 @@ and this doc should be updated.
 
 ## 1. Sports & format
 
-All three sports run the same structure: **group stage → semi-finals → final
-+ 3rd-place playoff**. Internally the `Sport.format` field is the single
-value `'group-knockout'`.
+Every sport runs the same shape: **group stage → knockout → final + 3rd-place
+playoff**. Internally the `Sport.format` field is the single value
+`'group-knockout'`.
 
-| Sport      | Teams | Group stage                                                       | Group matches | Knockout              |
-| ---------- | ----- | ----------------------------------------------------------------- | ------------- | --------------------- |
-| Volleyball | 10    | 2 groups of 5                                                     | 20            | 2 SFs → F + 3rd-place |
-| Basketball | 6     | 1 group, full round-robin (everyone plays everyone)               | 15            | 2 SFs → F + 3rd-place |
-| Futsal     | 7     | 1 group, partial schedule — each team plays 4 games               | 14            | 2 SFs → F + 3rd-place |
+The sports, the number of groups, their labels, and how many teams advance are
+all **edition data** (`sports/{id}` documents) — nothing here is hard-coded. The
+2026 edition runs **four** sports: futsal, volleyball, basketball (3x3) and
+beach volleyball. Group labels follow each sport's `groups` array — a numbered
+draw (`Group 1…N`) or a lettered one (`Group A…D`); the admin matches form reads
+those labels directly, so any count/labelling works without code changes.
 
-**Advancement to the SFs:**
-
-- 2-group sports (Volleyball): top **2 per group** advance → 4 teams.
-- 1-group sports (Basketball, Futsal): top **4** overall advance.
-
-The rule applied in code is `advancePerGroup = ceil(4 / groupCount)`.
+**Advancement to the knockout** is distributed across groups from the sport's
+configured `advancing` size — `perGroup = floor(advancing / groupCount)` with
+the remainder spread across groups (see [`advancingSectionIds`](lib/scoring/advance.ts)).
+With enough entrants the knockout adds earlier rounds — **play-in (`PI`)** and
+**quarter-finals (`QF`)** — ahead of the semi-finals.
 
 ---
 
@@ -37,12 +37,14 @@ Every match's `stage` field uses one of these values. The admin matches page
 enforces it through a `<select>`; legacy free-text values are preserved but
 should be migrated.
 
-| Stage           | Meaning                          |
-| --------------- | -------------------------------- |
-| `Group A` … `D` | Group-stage match                |
-| `SF`            | Semi-final                       |
-| `F`             | Final                            |
-| `3rd`           | 3rd-place playoff (between SF losers) |
+| Stage             | Meaning                          |
+| ----------------- | -------------------------------- |
+| `Group 1…N` / `A…D` | Group-stage match (label from the sport's `groups`) |
+| `PI`              | Play-in (pre-quarter-final)      |
+| `QF`              | Quarter-final                    |
+| `SF`              | Semi-final                       |
+| `F`               | Final                            |
+| `3rd`             | 3rd-place playoff (between SF losers) |
 
 ---
 
@@ -56,8 +58,8 @@ should be migrated.
 | Draw   | 1      |
 | Loss   | 0      |
 
-Hard-coded across all three sports for this edition. Only **finished**
-matches count; live and upcoming matches don't accumulate yet.
+Applied across every sport this edition. Only **finished** matches count;
+live and upcoming matches don't accumulate yet.
 
 ### Tiebreakers (in order)
 
@@ -97,8 +99,8 @@ been played) have `placement: undefined` and earn 0 points until decided.
 ### Why we stop at 5th-tied
 
 The rulebook explicitly allows shortening the table "in case the competition
-system does not have enough athletes or rounds." For these three sports the
-group stage doesn't run a true repêchage and the futsal schedule is partial,
+system does not have enough athletes or rounds." For these sports the
+group stage doesn't run a true repêchage and some schedules are partial,
 so a finer 5th/6th split would be unreliable. We award placement 5 (tied) to
 everyone eliminated in the group stage and leave 6th unfilled.
 
@@ -195,6 +197,6 @@ The following are exercised by the inline sanity test (`pointsFor` +
 | Standings recompute (client-side)   | [`lib/standings.ts`](lib/standings.ts)            |
 | Standings recompute (Cloud Function safety-net) | [`functions/src/index.ts`](functions/src/index.ts) |
 | Match stage vocabulary (admin)      | [`app/admin/matches/page.tsx`](app/admin/matches/page.tsx) |
-| Public group + bracket + podium     | [`app/(public)/results/page.tsx`](app/(public)/results/page.tsx) |
-| Public standings + NEG legend       | [`app/(public)/standings/page.tsx`](app/(public)/standings/page.tsx) |
+| Public per-sport group + bracket + podium | [`app/(public)/sports/[sportId]/`](app/(public)/sports/[sportId]/) |
+| Public overall standings + NEG legend | [`app/(public)/overall/page.tsx`](app/(public)/overall/page.tsx) |
 | Demo seed (10/6/7 teams, all matches) | [`lib/seed.ts`](lib/seed.ts)                    |
