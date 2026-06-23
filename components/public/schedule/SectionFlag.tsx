@@ -1,0 +1,16 @@
+'use client';
+
+import { emojiToIso } from '@/lib/flags';
+import type { Section } from '@/types';
+
+export function SectionFlag({ section }: { section: Section | undefined }) {
+  const iso = emojiToIso(section?.flagEmoji);
+  if (!iso) return <span style={{ width: 20, display: 'inline-block' }} />;
+  return (
+    <span
+      className={`fi fi-${iso} fis`}
+      style={{ width: 20, height: 14, display: 'inline-block', borderRadius: 2, flexShrink: 0 }}
+      aria-label={section?.country || section?.name}
+    />
+  );
+}
