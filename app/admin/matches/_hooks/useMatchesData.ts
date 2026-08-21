@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
-import { parseDateKey } from '@/components/public/_time';
+import { useEditionData } from '@/lib/hooks';
+import { parseDateKey } from '@/lib/time';
 import type { Match, MatchStatus, Section, Sport } from '@/types';
 
 export function useMatchesData({
@@ -12,23 +13,15 @@ export function useMatchesData({
   editionId: string | null;
   clearEditScore?: () => void;
 }) {
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [sections, setSections] = useState<Section[]>([]);
+  const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
+  const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
   const [filter, setFilter] = useState<'all' | MatchStatus>('all');
 
   // Day, Sport, and Search filters
   const [selectedDay, setSelectedDay] = useState<string | 'all'>('all');
   const [selectedSport, setSelectedSport] = useState<string | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-
-  useEffect(() => {
-    if (!editionId) return;
-    const unsubM = subscribeMatches(editionId, setMatches);
-    const unsubSp = subscribeSports(editionId, setSports);
-    const unsubSec = subscribeSections(editionId, setSections);
-    return () => { unsubM(); unsubSp(); unsubSec(); setMatches([]); setSports([]); setSections([]); };
-  }, [editionId]);
 
   // Cancel any in-progress score edit when a filter changes — done in the
   // handlers (below) rather than a useEffect, so the compiler can optimize.

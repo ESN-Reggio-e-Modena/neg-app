@@ -1,20 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSections } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import type { Section } from '@/types';
 import { emojiToIso } from '@/lib/flags';
 
 export default function SectionsGrid() {
   const { editionId } = useCurrentEdition();
-  const [sections, setSections] = useState<Section[]>([]);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const unsub = subscribeSections(editionId, setSections);
-    return () => { unsub(); setSections([]); };
-  }, [editionId]);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
 
   const sorted = [...sections].sort((a, b) => a.name.localeCompare(b.name));
 

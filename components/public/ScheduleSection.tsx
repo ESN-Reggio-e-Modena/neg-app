@@ -7,7 +7,7 @@ import {
   formatDayShort,
   weekdayIndex,
   WEEKDAYS_LONG,
-} from './_time';
+} from '@/lib/time';
 import { useScheduleData } from './schedule/useScheduleData';
 import { MatchCard } from './schedule/MatchCard';
 

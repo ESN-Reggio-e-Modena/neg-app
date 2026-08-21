@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCurrentEdition } from '@/lib/edition';
 import {
   subscribeStandings, subscribeSections, subscribeSports, subscribeMatches,
+  logAdminAction,
 } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
 import EmptyState from '@/app/admin/_components/EmptyState';
 import { recomputeAndSaveStandings } from '@/lib/standings';
@@ -17,25 +19,13 @@ const RANK_MEDALS = ['🥇', '🥈', '🥉'];
 
 export default function AdminStandingsPage() {
   const { editionId, loading: editionLoading } = useCurrentEdition();
-  const [standings, setStandings] = useState<Standings | null>(null);
-  const [sections, setSections] = useState<Section[]>([]);
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [matches, setMatches] = useState<Match[]>([]);
+  const standings = useEditionData<Standings | null>(editionId, subscribeStandings, null);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
+  const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
   const [tab, setTab] = useState<'overall' | string>('overall');
   const [recomputing, setRecomputing] = useState(false);
   const [recomputeMsg, setRecomputeMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const unsubSt = subscribeStandings(editionId, setStandings);
-    const unsubSec = subscribeSections(editionId, setSections);
-    const unsubSp = subscribeSports(editionId, setSports);
-    const unsubM = subscribeMatches(editionId, setMatches);
-    return () => {
-      unsubSt(); unsubSec(); unsubSp(); unsubM();
-      setStandings(null); setSections([]); setSports([]); setMatches([]);
-    };
-  }, [editionId]);
 
   async function handleRecompute() {
     if (!editionId) return;
@@ -43,6 +33,7 @@ export default function AdminStandingsPage() {
     setRecomputeMsg(null);
     try {
       await recomputeAndSaveStandings(matches, sports, sections, editionId);
+      await logAdminAction('update', 'standings', editionId, { after: { matchCount: matches.length } });
       setRecomputeMsg('Standings recomputed from match results.');
       setTimeout(() => setRecomputeMsg(null), 3000);
     } catch (e) {

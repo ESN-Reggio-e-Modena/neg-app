@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import type { Match } from '@/types';
 
 /* ─── Venue shape (mirrors Edition.venues) ───────────────────────────────── */
@@ -21,14 +22,8 @@ const VENUE_MAP_QUERIES: Record<string, string> = {
 
 export default function VenuesSection() {
   const { edition, editionId } = useCurrentEdition();
-  const [matches, setMatches] = useState<Match[]>([]);
+  const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
   const [selectedVenue, setSelectedVenue] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const unsub = subscribeMatches(editionId, setMatches);
-    return () => { unsub(); setMatches([]); };
-  }, [editionId]);
 
   /* When edition.venues is set, use those; otherwise derive names from matches
      and map them onto VenueItem objects (no address/mapUrl in that path). */

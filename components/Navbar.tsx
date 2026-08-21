@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
 import type { Sport } from '@/types';
 
@@ -24,18 +25,14 @@ function formatNavDate(start?: string, end?: string) {
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [sports, setSports] = useState<Sport[]>([]);
 
   const transparent = false;
 
   const { editionId, edition } = useCurrentEdition();
   const dateLabel = formatNavDate(edition?.startDate, edition?.endDate);
 
-  useEffect(() => {
-    if (!editionId) return;
-    const unsub = subscribeSports(editionId, (all) => setSports(all.filter((s) => s.active)));
-    return () => { unsub(); setSports([]); };
-  }, [editionId]);
+  const allSports = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const sports = useMemo(() => allSports.filter((s) => s.active), [allSports]);
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);

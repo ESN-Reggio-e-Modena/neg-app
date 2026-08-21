@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { Globe, Dumbbell, Users, CalendarDays, Trophy, Activity, AlertCircle } from 'lucide-react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports, subscribeSections, subscribeMatches } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
+import { formatDateRange } from '@/lib/time';
 import type { Sport, Section, Match } from '@/types';
 
 function deriveStatus(edition: { startDate?: string; endDate?: string }) {
@@ -24,17 +25,9 @@ const STATUS_STYLES: Record<string, { className: string; label: string }> = {
 
 export default function AdminDashboard() {
   const { edition, editionId, loading } = useCurrentEdition();
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [sections, setSections] = useState<Section[]>([]);
-  const [matches, setMatches] = useState<Match[]>([]);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const unsubSp = subscribeSports(editionId, setSports);
-    const unsubSec = subscribeSections(editionId, setSections);
-    const unsubM = subscribeMatches(editionId, setMatches);
-    return () => { unsubSp(); unsubSec(); unsubM(); setSports([]); setSections([]); setMatches([]); };
-  }, [editionId]);
+  const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
+  const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
 
   const activeSports = sports.filter((s) => s.active).length;
   const upcomingMatches = matches.filter((m) => m.status === 'upcoming').length;
@@ -196,15 +189,4 @@ export default function AdminDashboard() {
       </div>
     </div>
   );
-}
-
-function formatDateRange(startIso: string, endIso: string): string {
-  const s = new Date(startIso);
-  const e = new Date(endIso);
-  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return '';
-  const sameMonth = s.getMonth() === e.getMonth() && s.getFullYear() === e.getFullYear();
-  if (sameMonth) {
-    return `${s.getDate()}–${e.getDate()} ${e.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`;
-  }
-  return `${s.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${e.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }

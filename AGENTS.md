@@ -1,0 +1,100 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. Read this file top
+to bottom before making changes; it tells you where things live and which
+rules keep the codebase coherent.
+
+## What this is
+
+Web app for the **National Erasmus Games (NEG)** — a multi-sport tournament
+for ESN sections. One codebase serves:
+
+- **Public site** (`/`) — schedule, live scores, per-sport pages, overall standings.
+- **Admin console** (`/admin`) — organisers manage editions, sports, sections,
+  matches, the group draw and standings.
+
+Everything that changes year-to-year (city, dates, teams, branding) is **data
+in Firestore**, edited from the admin UI — never hard-coded.
+
+Stack: Next.js 16 (App Router, **static export**), React 19 + React Compiler,
+TypeScript, Tailwind v4, Firebase (Firestore realtime reads in the browser,
+Auth, one Cloud Function), Vitest.
+
+## Repository layout
+
+```
+app/(public)/        Public routes (home, schedule, sports/[sportId], overall, organizers)
+app/admin/           Admin routes, gated by app/admin/layout.tsx (auth redirect)
+components/public/   Shared public-site components (home sections, schedule cards, Flag)
+lib/scoring/         PURE scoring engine — no I/O, fully unit-tested
+lib/firestore/       All Firestore access; barrel index.ts, private _client.ts
+lib/hooks.ts         useEditionData — edition-scoped Firestore subscription hook
+lib/time.ts          Deterministic date/time formatting (no new Date(iso) parsing)
+types/index.ts       Shared domain types (Edition, Sport, Section, Match, Standings…)
+functions/src/       Cloud Function: standings recompute on match writes
+firestore.rules      Security rules (public read, signed-in write)
+```
+
+Route-local code lives beside its route: `page.tsx` plus `_components/` and
+`_hooks/` subdirectories, with pure logic extracted into `<area>.helpers.ts`
+(co-located `<area>.helpers.test.ts` when practical).
+
+## Architectural rules (do not violate)
+
+1. **`lib/scoring/` stays pure.** No Firestore, no React, no environment
+   access. It runs identically in browser tests and inside Cloud Functions.
+2. **Keep `lib/scoring/` and `functions/src/_shared/` in sync.** After any
+   change under `lib/scoring/`, run `node functions/scripts/sync-shared.mjs`
+   (or just `cd functions && npm run build`). `_shared/` is a generated copy —
+   never edit it directly.
+3. **All Firestore access goes through `lib/firestore/`.** Components and
+   hooks import from the `@/lib/firestore` barrel only. Realtime data flows
+   through `useEditionData(editionId, subscribeX, initial)` in `lib/hooks.ts`.
+4. **Date formatting uses `lib/time.ts`.** It parses ISO strings manually to
+   avoid SSR/client timezone drift. Do not introduce `new Date(iso)` or
+   `toLocaleDateString` for display formatting. (Only exception: relative
+   "time ago" labels may use date-fns' `formatDistanceToNow`.)
+5. **Yearly content belongs in the `editions/{id}` document**, with sensible
+   fallbacks in code — not in components.
+6. **React Compiler targets the code**: avoid `setState` directly in an effect
+   body and `try/finally` in components. Prefer derived state or the
+   during-render adjust pattern (see existing hooks for examples).
+7. **Admin mutations log to the audit trail** via `logAdminAction(...)` from
+   `lib/firestore` after the write succeeds (best-effort, never blocks).
+8. **Placeholder team IDs** in matches: `'TBD'` (knockout slot not yet known),
+   `'BYE'`, and `slot-*` (may appear in pre-draw/imported datasets; applying a
+   draw replaces any team ID matching a draw-map key). The engine filters all
+   three with `isRealTeam()`; UI checks the specific sentinel each view cares
+   about.
+
+## Where different changes belong
+
+| Change | Touch |
+|---|---|
+| Scoring / standings / advancement rules | `lib/scoring/*` (+ tests, then sync to functions) |
+| New Firestore collection or query | new module in `lib/firestore/`, export via its barrel |
+| Public page / section | `app/(public)/...` route or `components/public/` |
+| Admin page / form | `app/admin/<route>/` (page + `_hooks/` + `<route>.helpers.ts`) |
+| Domain type change | `types/index.ts`; mirror minimal shape in `functions/src/index.ts` |
+| Date display | `lib/time.ts` |
+| Cloud Function behavior | `functions/src/index.ts` |
+
+## Commands
+
+```bash
+npm test              # Vitest unit tests (scoring engine + helper modules)
+npm run typecheck     # tsc --noEmit
+npm run dev           # dev server (needs .env.local, see README)
+npm run build         # static export → ./out (needs real Firebase env values)
+node functions/scripts/sync-shared.mjs   # after touching lib/scoring/
+cd functions && npm run build            # sync + typecheck functions
+```
+
+There is no separate linter; `typecheck` + `test` are the gates.
+
+## Read before modifying
+
+- Scoring behavior: `RULES.md` (domain rules) and `lib/scoring/` sources.
+- Feature → code mapping: `docs/FEATURES.md`.
+- Module boundaries and data flow: `docs/ARCHITECTURE.md`.
+- Setup, env vars, deployment, yearly playbook: `README.md`.

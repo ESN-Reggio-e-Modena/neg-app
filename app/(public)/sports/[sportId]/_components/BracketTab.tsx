@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { stageType, matchOutcome, sportConfigOf } from '@/lib/scoring';
 import type { StatType } from '@/lib/scoring';
 import type { Match, Sport, Section } from '@/types';
-import { Flag } from './Flag';
+import { Flag } from '@/components/public/Flag';
 import { Empty } from './Empty';
 import { buildPodium } from '../sport.helpers';
 
@@ -55,7 +55,7 @@ function BracketMatchCard({
     }}>
       {/* Team A */}
       <div style={rowStyle(outcome?.aWon)}>
-        <Flag section={sA ?? undefined} size="md" />
+        <Flag section={sA ?? undefined} />
         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.88rem' }}>{nameA}</span>
         {outcome ? (
           <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.aDisplay}</span>
@@ -65,7 +65,7 @@ function BracketMatchCard({
       </div>
       {/* Team B */}
       <div style={{ ...rowStyle(outcome?.bWon), borderBottom: 'none' }}>
-        <Flag section={sB ?? undefined} size="md" />
+        <Flag section={sB ?? undefined} />
         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.88rem' }}>{nameB}</span>
         {outcome ? (
           <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.bDisplay}</span>

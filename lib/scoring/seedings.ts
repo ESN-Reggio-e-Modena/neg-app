@@ -4,7 +4,7 @@ import { isGroupStage, stageType, getGroupLabels, computeGroupStandings } from '
 import { setsWon } from './sets';
 
 // Returns true if a team ID is a real section (not a placeholder).
-export function isRealTeam(id: string | undefined): boolean {
+function isRealTeam(id: string | undefined): boolean {
   if (!id) return false;
   return id !== 'TBD' && id !== 'BYE' && !id.startsWith('slot-');
 }

@@ -94,12 +94,15 @@ Any user who can sign in is treated as an organiser (see
 ## Useful commands
 
 ```bash
-npm run dev      # Dev server with hot reload
-npm run build    # Production build → static export in ./out
-npm start        # Serve a production build locally
-npm test         # Run the scoring-engine unit tests (Vitest)
-npm run test:watch
+npm run dev        # Dev server with hot reload
+npm test           # Unit tests (Vitest) — scoring engine + helper modules
+npm run typecheck  # tsc --noEmit
+npm run build      # Production build → static export in ./out (needs .env.local)
 ```
+
+> The site is a **static export** (`output: 'export'`). To preview a build,
+> serve the generated `./out` folder with any static server — `next start`
+> does not apply to exported output.
 
 ---
 
@@ -110,12 +113,15 @@ app/
   (public)/          Public site (home, schedule, sports, overall, organizers)
   admin/             Back office (login, edition, sports, sections, matches,
                      draw, standings, seed) — gated by app/admin/layout.tsx
-components/          Shared + public UI components
+components/          Shared + public UI components (home sections, schedule cards)
 lib/
   firebase.ts        Firebase SDK init (reads NEXT_PUBLIC_* env)
   auth.tsx           Auth context / useAuth()
   edition.tsx        Current-edition context / useCurrentEdition()
-  firestore.ts       All Firestore reads/writes + real-time subscriptions
+  hooks.ts           useEditionData — the one pattern for realtime subscriptions
+  firestore/         All Firestore reads/writes; barrel index.ts + one module
+                     per collection (_client.ts is private wiring)
+  time.ts            Deterministic date/time formatting helpers
   scoring/           Pure, unit-tested scoring engine (points, standings,
                      group advancement, placements, tie-breaks…)
 functions/
@@ -124,6 +130,8 @@ functions/
 firestore.rules      Security rules
 firebase.json        Hosting / Functions / Firestore / emulators config
 types/index.ts       Shared TypeScript types (Edition, Sport, Section, Match…)
+docs/                ARCHITECTURE.md and FEATURES.md (feature → code map)
+AGENTS.md            Conventions for AI coding agents
 ```
 
 ### The scoring engine is shared, and it's the source of truth
@@ -155,7 +163,7 @@ singleton `settings/current`.
 | `matches/{id}`     | A fixture: sport, two sections, datetime, venue, stage, score |
 | `standings/{editionId}` | Computed standings (overall + per sport)                 |
 | `draws/{editionId}`| Group-draw slot → section assignments                          |
-| `auditLog/{id}`    | Append-only admin action log (immutable)                       |
+| `auditLog/{id}`    | Append-only admin action log — the admin UI appends an entry after every successful mutation |
 
 The **2026 edition** is populated with the real tournament results (29 ESN
 sections; full group-stage and knockout matches across all four sports). Group

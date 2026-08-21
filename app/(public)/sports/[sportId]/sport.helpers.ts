@@ -1,6 +1,5 @@
 import { stageType, matchOutcome, pointsFor } from '@/lib/scoring';
 import type { StatType } from '@/lib/scoring';
-import { MONTHS_SHORT } from '@/components/public/_time';
 import type { Match } from '@/types';
 
 export type Tab = 'overview' | 'standings' | 'bracket' | 'rules';
@@ -18,15 +17,6 @@ export function getSportRulesPdf(editionOverride?: { rulesUrl?: string } | null)
 
 export function getSportRulesLabel(editionOverride?: { rulesLabel?: string } | null): string {
   return editionOverride?.rulesLabel || 'NEG 2026 Rulebook';
-}
-
-export function fmtTime(iso: string) {
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
-  if (!m) return '';
-  const month = MONTHS_SHORT[Number(m[2]) - 1].toUpperCase();
-  const day   = String(Number(m[3])).padStart(2, '0');
-  const hhmm  = m[4] && m[5] ? ` · ${m[4]}:${m[5]}` : '';
-  return `${day} ${month}${hhmm}`;
 }
 
 export function buildPodium(sportId: string, matches: Match[], statType: StatType) {

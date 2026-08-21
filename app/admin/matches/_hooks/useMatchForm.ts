@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { saveMatch, deleteMatch, autoAssignKnockoutTeams } from '@/lib/firestore';
+import { saveMatch, deleteMatch, autoAssignKnockoutTeams, logAdminAction } from '@/lib/firestore';
 import { recomputeAndSaveStandings } from '@/lib/standings';
 import { setsToTotals } from '@/lib/scoring';
 import type { Match, MatchStatus, ScoreSet, Section, Sport } from '@/types';
@@ -98,6 +98,7 @@ export function useMatchForm({
         scoreB: existing?.scoreB ?? 0,
       };
       const savedId = await saveMatch(payload, editId ?? undefined);
+      await logAdminAction(editId ? 'update' : 'create', 'match', savedId, { after: payload });
       const savedMatch: Match = { ...payload, id: savedId };
       const next = editId
         ? matches.map((m) => (m.id === editId ? savedMatch : m))
@@ -115,6 +116,7 @@ export function useMatchForm({
     if (!m) return;
     try {
       await saveMatch({ ...m, status }, id);
+      await logAdminAction('update', 'match', id, { before: { status: m.status }, after: { status } });
       const next = matches.map((x) => (x.id === id ? { ...x, status } : x));
       await triggerRecompute(next);
     } catch (e) {
@@ -127,6 +129,10 @@ export function useMatchForm({
     if (!m) return;
     try {
       await saveMatch({ ...m, scoreA, scoreB }, id);
+      await logAdminAction('update', 'match', id, {
+        before: { scoreA: m.scoreA, scoreB: m.scoreB },
+        after: { scoreA, scoreB },
+      });
       const next = matches.map((x) => (x.id === id ? { ...x, scoreA, scoreB } : x));
       await triggerRecompute(next);
     } catch (e) {
@@ -140,6 +146,10 @@ export function useMatchForm({
     try {
       const totals = setsToTotals(sets);
       await saveMatch({ ...m, sets, scoreA: totals.scoreA, scoreB: totals.scoreB }, id);
+      await logAdminAction('update', 'match', id, {
+        before: { sets: m.sets ?? [], scoreA: m.scoreA, scoreB: m.scoreB },
+        after: { sets, scoreA: totals.scoreA, scoreB: totals.scoreB },
+      });
       const next = matches.map((x) =>
         x.id === id ? { ...x, sets, scoreA: totals.scoreA, scoreB: totals.scoreB } : x
       );
@@ -153,6 +163,7 @@ export function useMatchForm({
     if (!confirm('Delete this match?')) return;
     try {
       await deleteMatch(m.id);
+      await logAdminAction('delete', 'match', m.id, { before: { ...m } });
       const next = matches.filter((x) => x.id !== m.id);
       await triggerRecompute(next);
     } catch (e) {

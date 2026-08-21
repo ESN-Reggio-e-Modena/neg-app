@@ -2,7 +2,7 @@ import type { Match } from './_match-types';
 import { DEFAULT_CONFIG, type GroupRow, type SportScoringConfig } from './types';
 import { computeGroupStandings, getGroupLabels } from './groups';
 
-export interface OverallRow extends GroupRow { ppg: number }
+interface OverallRow extends GroupRow { ppg: number }
 
 export function computeOverallGroupRanking(
   matches: Match[],
