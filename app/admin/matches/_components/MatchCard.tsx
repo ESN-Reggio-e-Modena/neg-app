@@ -2,7 +2,7 @@
 
 import { Radio, CheckCircle, Clock, Edit2, Check, X } from 'lucide-react';
 import type { Match, MatchStatus, ScoreSet, Section, Sport } from '@/types';
-import { formatDatetime } from '../matches.helpers';
+import { formatDatetime } from '@/lib/time';
 import { setsWon } from '@/lib/scoring';
 import SetEditor from './SetEditor';
 

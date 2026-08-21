@@ -1,21 +1,35 @@
-import {
-  collection,
-  addDoc,
-  getDocs,
-  query,
-  orderBy,
-  db,
-  snapshot,
-} from './_client';
+import { collection, addDoc, db } from './_client';
+import { auth } from '../firebase';
 import type { AuditEntry } from '@/types';
 
 // ─── Audit Log ────────────────────────────────────────────────────────────────
-export async function addAuditEntry(entry: Omit<AuditEntry, 'id'>): Promise<void> {
-  await addDoc(collection(db, 'auditLog'), entry);
-}
+// Append-only trail of admin mutations. Reads are restricted to signed-in
+// users by firestore.rules; nothing may update or delete entries.
+// Call after a mutation succeeds.
 
-export async function getAuditLog(limit = 20): Promise<AuditEntry[]> {
-  const q = query(collection(db, 'auditLog'), orderBy('timestamp', 'desc'));
-  const snap = await getDocs(q);
-  return snapshot<AuditEntry>(snap).slice(0, limit);
+export type AuditAction = 'create' | 'update' | 'delete' | 'set-current' | 'apply-draw' | 'seed' | 'wipe';
+
+// Best-effort audit write. Never throws — a failed log entry must not break
+// an admin action that already succeeded. `before`/`after` must be plain
+// objects; undefined values are omitted (Firestore rejects nested undefined).
+export async function logAdminAction(
+  action: AuditAction,
+  entity: string,
+  entityId: string,
+  data: { before?: Record<string, unknown>; after?: Record<string, unknown> } = {},
+): Promise<void> {
+  const entry: Omit<AuditEntry, 'id'> = {
+    action,
+    entity,
+    entityId,
+    adminEmail: auth.currentUser?.email ?? 'unknown',
+    timestamp: new Date().toISOString(),
+    ...(data.before !== undefined ? { before: data.before } : {}),
+    ...(data.after !== undefined ? { after: data.after } : {}),
+  };
+  try {
+    await addDoc(collection(db, 'auditLog'), entry);
+  } catch (e) {
+    console.warn('Audit log write failed:', e);
+  }
 }

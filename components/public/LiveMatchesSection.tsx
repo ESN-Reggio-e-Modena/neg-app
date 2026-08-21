@@ -1,44 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
-import { emojiToIso } from '@/lib/flags';
-import { MONTHS_SHORT } from './_time';
+import { fmtTime } from '@/lib/time';
+import { Flag } from '@/components/public/Flag';
 import type { Match, Sport, Section } from '@/types';
-
-function fmtTime(iso: string) {
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
-  if (!m) return '';
-  const month = MONTHS_SHORT[Number(m[2]) - 1].toUpperCase();
-  const day = String(Number(m[3])).padStart(2, '0');
-  const hhmm = m[4] && m[5] ? ` · ${m[4]}:${m[5]}` : '';
-  return `${day} ${month}${hhmm}`;
-}
-
-function Flag({ section }: { section: Section | undefined }) {
-  const iso = emojiToIso(section?.flagEmoji);
-  if (!section) return <span className="flag flag--lg flag-empty" aria-hidden="true" />;
-  return iso
-    ? <span className={`fi fi-${iso} fis flag flag--lg`} aria-label={section.country || section.name} />
-    : <span className="flag flag--lg flag-empty" aria-hidden="true" />;
-}
 
 export default function LiveMatchesSection() {
   const { editionId } = useCurrentEdition();
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [sections, setSections] = useState<Section[]>([]);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const u1 = subscribeMatches(editionId, setMatches);
-    const u2 = subscribeSports(editionId, setSports);
-    const u3 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); u3(); setMatches([]); setSports([]); setSections([]); };
-  }, [editionId]);
+  const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
+  const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
 
   const sportMap = useMemo(() => new Map(sports.map((s) => [s.id, s])), [sports]);
   const sectionMap = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);

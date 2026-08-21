@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import { computeGroupStandings, getGroupLabels, stageType, pointsFor, sportConfigOf, matchOutcome, groupColumns, groupDiffAndFor, advancingSectionIds, DEFAULT_CONFIG } from '@/lib/scoring';
 import type { StatType } from '@/lib/scoring';
 import { getSportTheme } from '@/lib/sportTheme';
@@ -10,17 +11,9 @@ import type { Match, Sport, Section } from '@/types';
 export function useSportData(sportId: string) {
   const { editionId, edition, loading } = useCurrentEdition();
 
-  const [matches,  setMatches]  = useState<Match[]>([]);
-  const [sports,   setSports]   = useState<Sport[]>([]);
-  const [sections, setSections] = useState<Section[]>([]);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const u1 = subscribeMatches(editionId, setMatches);
-    const u2 = subscribeSports(editionId, setSports);
-    const u3 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); u3(); setMatches([]); setSports([]); setSections([]); };
-  }, [editionId]);
+  const matches  = useEditionData<Match[]>(editionId, subscribeMatches, []);
+  const sports   = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
 
   const sectionMap   = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
   const sport        = sports.find((s) => s.id === sportId);

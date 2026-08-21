@@ -1,23 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeStandings, subscribeSections } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import type { Standings, Section } from '@/types';
 import { emojiToIso } from '@/lib/flags';
 
 export default function LeaderboardPreview() {
   const { editionId } = useCurrentEdition();
-  const [standings, setStandings] = useState<Standings | null>(null);
-  const [sections, setSections] = useState<Section[]>([]);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const u1 = subscribeStandings(editionId, setStandings);
-    const u2 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); setStandings(null); setSections([]); };
-  }, [editionId]);
+  const standings = useEditionData<Standings | null>(editionId, subscribeStandings, null);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
 
   const sectionMap = new Map(sections.map((s) => [s.id, s]));
   const topRows = (standings?.overall ?? []).slice(0, 5);

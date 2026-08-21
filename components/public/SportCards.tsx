@@ -1,26 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports, subscribeMatches, subscribeSections } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
 import { getGroupLabels } from '@/lib/scoring';
 import type { Sport, Match, Section } from '@/types';
 
 export default function SportCards() {
   const { editionId } = useCurrentEdition();
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [sections, setSections] = useState<Section[]>([]);
-
-  useEffect(() => {
-    if (!editionId) return;
-    const u1 = subscribeSports(editionId, setSports);
-    const u2 = subscribeMatches(editionId, setMatches);
-    const u3 = subscribeSections(editionId, setSections);
-    return () => { u1(); u2(); u3(); setSports([]); setMatches([]); setSections([]); };
-  }, [editionId]);
+  const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
 
   const activeSports = sports.filter((s) => s.active);
 

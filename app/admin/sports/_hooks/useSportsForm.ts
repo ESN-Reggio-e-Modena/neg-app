@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { subscribeSports, saveSport, deleteSport } from '@/lib/firestore';
+import { subscribeSports, saveSport, deleteSport, logAdminAction } from '@/lib/firestore';
 import type { Sport } from '@/types';
 import { type FormState, BLANK_FORM } from '../sports.helpers';
 
@@ -73,7 +73,7 @@ export function useSportsForm(editionId: string | null) {
     setError(null);
     try {
       const existing = editId ? sports.find((s) => s.id === editId) : null;
-      await saveSport({
+      const payload = {
         editionId,
         name: form.name.trim(),
         icon: form.icon || '🏆',
@@ -85,7 +85,9 @@ export function useSportsForm(editionId: string | null) {
         statType: form.statType,
         advancing: Number(form.advancing),
         active: existing?.active ?? true,
-      }, editId ?? undefined);
+      };
+      const id = await saveSport(payload, editId ?? undefined);
+      await logAdminAction(editId ? 'update' : 'create', 'sport', id, { after: payload });
       closeModal();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Save failed.');
@@ -96,6 +98,7 @@ export function useSportsForm(editionId: string | null) {
   async function toggleActive(s: Sport) {
     try {
       await saveSport({ ...s, active: !s.active }, s.id);
+      await logAdminAction('update', 'sport', s.id, { before: { active: s.active }, after: { active: !s.active } });
     } catch (e) {
       alert(e instanceof Error ? e.message : 'Could not toggle.');
     }
@@ -105,6 +108,7 @@ export function useSportsForm(editionId: string | null) {
     if (!confirm(`Delete "${s.name}"? Matches already created for this sport will remain but be orphaned.`)) return;
     try {
       await deleteSport(s.id);
+      await logAdminAction('delete', 'sport', s.id);
     } catch (e) {
       alert(e instanceof Error ? e.message : 'Could not delete.');
     }

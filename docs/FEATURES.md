@@ -1,0 +1,62 @@
+# Features → Code
+
+"I need to change this behavior. Where should I look?" — one row per feature.
+Entry points are where a change request lands first; tests list what already
+guards the behavior.
+
+## Public site (`app/(public)/`, `components/public/`)
+
+| Feature | Entry point | Core logic | Depends on | Tests |
+|---|---|---|---|---|
+| Home hero / countdown | `components/public/HeroSection.tsx`, `hero/Countdown.tsx` | `getTimeLeft` | `lib/time.ts`, `useCurrentEdition` | `lib/time.test.ts` |
+| Live matches strip | `components/public/LiveMatchesSection.tsx` | filter `status === 'live'`, fallback to recent finished | `useEditionData`, `lib/sportTheme.ts`, shared `Flag` | — |
+| Sport cards grid | `components/public/SportCards.tsx` | played/live counts per sport | `lib/scoring.getGroupLabels` | — |
+| Schedule day groups | `app/(public)/schedule/page.tsx` → `components/public/schedule/` | `computeDayLabel`, event mapping in `helpers.ts` | `useScheduleData` (grouping), `lib/time.parseDateKey` | `components/public/schedule/helpers.test.ts` |
+| Per-sport page (tabs) | `app/(public)/sports/[sportId]/page.tsx` → `SportPageClient.tsx` | tab switch; data in `_hooks/useSportData.ts` | `useEditionData`, scoring engine, `sport.helpers.ts` | `sport.helpers.test.ts` |
+| ├ Group standings tab | `_components/GroupStandingsTab.tsx` | `computeGroupStandings`, tie-break display helpers | scoring engine | via engine tests |
+| ├ Bracket tab | `_components/BracketTab.tsx` | SF/F/3rd lookup, `'TBD'`/`'BYE'` rendering | scoring engine (`stageType`) | via engine tests |
+| └ Rules tab | `_components/RulesTab.tsx` | PDF link resolution `getSportRulesPdf` | edition doc | — |
+| Overall leaderboard | `app/(public)/overall/page.tsx` | reads saved standings; NEG legend | `subscribeStandings` | engine `overall.test.ts` |
+| Organizers | `app/(public)/organizers/` | static lists from edition doc | edition doc | — |
+
+## Admin console (`app/admin/`, gated by `app/admin/layout.tsx` auth redirect)
+
+| Feature | Entry point | Core logic | Persistence | Tests |
+|---|---|---|---|---|
+| Auth gate + shell | `app/admin/layout.tsx`, `login/page.tsx` | redirect when signed out | Firebase Auth | — |
+| Dashboard | `app/admin/page.tsx` | status derivation, counters | read-only | — |
+| Edition form | `edition/page.tsx`, `_hooks/useEditionForm.ts`, `edition.helpers.ts` | JSON array fields (venues/organizers/partners) validation | `editions/{id}`, sets `settings/current` | `edition.helpers.test.ts` |
+| Points table editor | `sports/_components/RulebookReference.tsx` | parse/validate placement→points map | `editions/{id}.pointsTable` | engine `points.test.ts` |
+| Sports CRUD | `sports/page.tsx`, `_hooks/useSportsForm.ts`, `sports.helpers.ts` | groups parsing, win/draw points validation | `sports/{id}` | `sports.helpers.test.ts` |
+| Sections CRUD | `sections/page.tsx`, `_hooks/useSectionsForm.ts`, `sections.helpers.ts` | sport assignment toggle | `sections/{id}` | — |
+| Group draw | `draw/page.tsx`, `_hooks/useDraw.ts`, `_components/DrawSlotGrid.tsx` | slot assignment, duplicate detection, randomize | `draws/{editionId}`, then rewrites `slot-*` IDs in matches | — |
+| Match scheduling + scores | `matches/page.tsx`, `_hooks/{useMatchesData,useMatchForm,useInlineScore}.ts`, `matches.helpers.ts` | stage vocabulary (`KNOCKOUT_STAGES`), set-score editor, filters | `matches/{id}`, triggers recompute | `matches.helpers.test.ts` |
+| Standings admin | `standings/page.tsx`, `standings.helpers.ts` | manual recompute button, per-sport tables | `standings/{editionId}` | `standings.helpers.test.ts` |
+| Demo seed | `seed/page.tsx` → `lib/seed.ts` | full 2026 dataset create/wipe | everything under `2026` | — |
+
+Every admin mutation above also calls `logAdminAction(...)` after success →
+append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
+
+## Engine & server
+
+| Feature | Owner | Notes | Tests |
+|---|---|---|---|
+| Match points, group standings, ties | `lib/scoring/groups.ts`, `sets.ts`, `display.ts` | pure; consumed by UI + functions | `groups.test.ts`, `sets.test.ts`, `display.test.ts` |
+| Advancement to knockout | `lib/scoring/advance.ts` | distributes `advancing` across groups | `advance.test.ts` |
+| SF/F/3rd seeding | `lib/scoring/seedings.ts` | derives knockout pairings; `isRealTeam()` placeholder filter | `seedings.test.ts` |
+| Final placements + NEG points | `lib/scoring/placements.ts`, `points.ts`, `noId.ts` | rulebook cascade/tie rules | `placements*.test.ts`, `points.test.ts`, `noId.test.ts` |
+| Standings assembly | `lib/scoring/standings.ts`, `overall.ts` | per-sport + overall rows | `standings.test.ts`, `overall.test.ts` |
+| Client recompute | `lib/standings.ts` | thin save wrapper over the engine | covered by engine tests |
+| Server safety net | `functions/src/index.ts` (`onMatchWrite`) | recompute + auto-assign knockout IDs on any match write | — |
+
+## Cross-cutting
+
+- **Realtime data**: `lib/hooks.ts` `useEditionData` — the single pattern for
+  edition-scoped Firestore subscriptions; used everywhere in the UI.
+- **Date formatting**: `lib/time.ts` (SSR-safe manual ISO parsing); relative
+  "time ago" labels use date-fns' `formatDistanceToNow`.
+- **Audit trail**: admin mutations append to `auditLog/{id}` via
+  `logAdminAction(...)` (`lib/firestore/audit.ts`) after success — actions:
+  create/update/delete/set-current/apply-draw/seed/wipe. No viewer UI yet.
+- **Domain types**: `types/index.ts`; `functions/src/index.ts` mirrors the
+  minimal subset.

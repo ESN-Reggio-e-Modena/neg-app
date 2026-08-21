@@ -5,6 +5,7 @@ import { useCurrentEdition } from '@/lib/edition';
 import {
   subscribeSports, subscribeSections, saveDraw, subscribeDraw,
   applyDrawToMatches,
+  logAdminAction,
 } from '@/lib/firestore';
 import type { DrawMap } from '@/lib/firestore';
 import { DRAW_CONFIG } from '@/lib/seed';
@@ -201,6 +202,7 @@ export function useDraw(): UseDrawReturn {
       // Save first to ensure Firestore has the latest
       await saveDraw(editionId, draw);
       const count = await applyDrawToMatches(editionId, draw);
+      await logAdminAction('apply-draw', 'draw', editionId, { after: { matchesUpdated: count } });
       setFeedback({ kind: 'success', message: `Draw applied! ${count} match(es) updated.` });
     } catch (e) {
       setFeedback({ kind: 'error', message: e instanceof Error ? e.message : 'Apply failed.' });

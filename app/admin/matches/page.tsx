@@ -10,7 +10,7 @@ import {
   parseDateKey,
   weekdayIndex,
   WEEKDAYS_LONG,
-} from '@/components/public/_time';
+} from '@/lib/time';
 
 import { useMatchesData } from './_hooks/useMatchesData';
 import { useMatchForm } from './_hooks/useMatchForm';

@@ -2,7 +2,7 @@
 import { Fragment, useState } from 'react';
 import { computeGroupStandings, getGroupLabels, groupColumns, groupDiffAndFor, sportConfigOf } from '@/lib/scoring';
 import type { Match, Sport, Section } from '@/types';
-import { Flag } from './Flag';
+import { Flag } from '@/components/public/Flag';
 import { FormSquares } from './FormSquares';
 import { Empty } from './Empty';
 import { getRecentForm } from '../sport.helpers';
@@ -69,7 +69,7 @@ export function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }
                           <td className="mono" style={{ padding: '10px 12px', color: isAdvancing ? 'var(--neg-indigo)' : 'var(--neg-mute)', fontWeight: isAdvancing ? 600 : 500, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</td>
                           <td style={{ padding: '10px 12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <Flag section={section} size="md" />
+                              <Flag section={section} />
                               <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{section?.name ?? '—'}</span>
                               {isOpen && <FormSquares form={form} />}
                             </div>

@@ -1,7 +1,6 @@
 import {
   collection,
   doc,
-  getDocs,
   setDoc,
   addDoc,
   deleteDoc,
@@ -14,12 +13,6 @@ import {
 import type { Sport } from '@/types';
 
 // ─── Sports ──────────────────────────────────────────────────────────────────
-export async function getSports(editionId: string): Promise<Sport[]> {
-  const q = query(collection(db, 'sports'), where('editionId', '==', editionId));
-  const snap = await getDocs(q);
-  return snapshot<Sport>(snap);
-}
-
 export async function saveSport(data: Omit<Sport, 'id'>, id?: string): Promise<string> {
   if (id) {
     await setDoc(doc(db, 'sports', id), data, { merge: true });

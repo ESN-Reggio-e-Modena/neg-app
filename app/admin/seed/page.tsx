@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Database, Trash2, CheckCircle2 } from 'lucide-react';
 import { seedDemoData, wipeDemoData, DEMO_EDITION_ID, type SeedSummary } from '@/lib/seed';
+import { logAdminAction } from '@/lib/firestore';
 
 type Status =
   | { kind: 'idle' }
@@ -18,6 +19,9 @@ export default function SeedPage() {
     setStatus({ kind: 'running', action: 'seed' });
     try {
       const summary = await seedDemoData({ setAsCurrent: true });
+      await logAdminAction('seed', 'edition', DEMO_EDITION_ID, {
+        after: { sections: summary.sections, matches: summary.matches },
+      });
       setStatus({ kind: 'done', action: 'seed', summary });
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof Error ? e.message : 'Seed failed.' });
@@ -29,6 +33,7 @@ export default function SeedPage() {
     setStatus({ kind: 'running', action: 'wipe' });
     try {
       await wipeDemoData();
+      await logAdminAction('wipe', 'edition', DEMO_EDITION_ID);
       setStatus({ kind: 'done', action: 'wipe' });
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof Error ? e.message : 'Wipe failed.' });

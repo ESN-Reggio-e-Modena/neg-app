@@ -1,7 +1,6 @@
 import {
   collection,
   doc,
-  getDocs,
   getDoc,
   setDoc,
   addDoc,
@@ -13,11 +12,6 @@ import {
 import type { Edition } from '@/types';
 
 // ─── Editions ────────────────────────────────────────────────────────────────
-export async function getEditions(): Promise<Edition[]> {
-  const snap = await getDocs(collection(db, 'editions'));
-  return snapshot<Edition>(snap);
-}
-
 export async function getEdition(id: string): Promise<Edition | null> {
   const snap = await getDoc(doc(db, 'editions', id));
   return snap.exists() ? ({ id: snap.id, ...snap.data() } as Edition) : null;

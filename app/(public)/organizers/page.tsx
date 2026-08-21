@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import StaffList from './StaffList';
-import OCList from './OCList';
-import OrganizerHero from './OrganizerHero';
+import StaffList from './_components/StaffList';
+import OCList from './_components/OCList';
+import OrganizerHero from './_components/OrganizerHero';
 
 export const metadata: Metadata = {
   title: 'Organizers — National Erasmus Games',

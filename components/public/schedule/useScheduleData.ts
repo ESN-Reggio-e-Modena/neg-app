@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import type { Match, Sport, Section } from '@/types';
 import {
   parseDateKey,
   parseTime,
-} from '../_time';
+} from '@/lib/time';
 import { computeDayLabel, type ScheduleEvent } from './helpers';
 
 export type { ScheduleEvent };
@@ -33,19 +34,11 @@ export interface UseScheduleDataResult {
 
 export function useScheduleData(): UseScheduleDataResult {
   const { editionId } = useCurrentEdition();
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [sections, setSections] = useState<Section[]>([]);
+  const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
+  const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [activeSport, setActiveSport] = useState<string>('all');
-
-  useEffect(() => {
-    if (!editionId) return;
-    const unsubM = subscribeMatches(editionId, setMatches);
-    const unsubSp = subscribeSports(editionId, setSports);
-    const unsubSec = subscribeSections(editionId, setSections);
-    return () => { unsubM(); unsubSp(); unsubSec(); setMatches([]); setSports([]); setSections([]); };
-  }, [editionId]);
 
   const sportMap = useMemo(() => new Map(sports.map((s) => [s.id, s])), [sports]);
   const sectionMap = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);

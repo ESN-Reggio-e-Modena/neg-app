@@ -2,8 +2,8 @@
 import { matchOutcome } from '@/lib/scoring';
 import type { StatType } from '@/lib/scoring';
 import type { Match, Section } from '@/types';
-import { Flag } from './Flag';
-import { fmtTime } from '../sport.helpers';
+import { Flag } from '@/components/public/Flag';
+import { fmtTime } from '@/lib/time';
 
 export function MatchRow({ match, sectionMap, statType = 'goals' }: { match: Match; sectionMap: Map<string, Section>; statType?: StatType }) {
   const a = sectionMap.get(match.teamAId);

@@ -1,22 +1,23 @@
 // Deterministic date helpers — avoid SSR/client TZ drift by parsing the ISO
 // string manually rather than instantiating `new Date(iso)` (which localises).
 
-export const WEEKDAYS_SHORT = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-export const WEEKDAYS_LONG  = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-export const MONTHS_LONG    = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const MONTHS_SHORT   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS_LONG   = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export function parseDateOnly(iso: string): { year: number; month: number; day: number } | null {
+function parseDateOnly(iso: string): { year: number; month: number; day: number } | null {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return null;
   return { year: Number(m[1]), month: Number(m[2]) - 1, day: Number(m[3]) };
 }
 
+// "2026-07-15T18:30" → "18:30"
 export function parseTime(iso: string): string {
   const m = iso.match(/T(\d{2}):(\d{2})/);
   return m ? `${m[1]}:${m[2]}` : '';
 }
 
+// "2026-07-15T18:30" → "2026-07-15" (day key for grouping)
 export function parseDateKey(iso: string): string {
   const m = iso.match(/^(\d{4}-\d{2}-\d{2})/);
   return m ? m[1] : iso;
@@ -26,12 +27,6 @@ export function weekdayIndex(iso: string): number {
   const d = parseDateOnly(iso);
   if (!d) return 0;
   return new Date(Date.UTC(d.year, d.month, d.day)).getUTCDay();
-}
-
-export function formatDayHeading(iso: string): string {
-  const d = parseDateOnly(iso);
-  if (!d) return iso;
-  return `${WEEKDAYS_LONG[weekdayIndex(iso)]}, ${d.day} ${MONTHS_LONG[d.month]}`;
 }
 
 export function formatDayShort(iso: string): string {
@@ -61,6 +56,29 @@ export function formatDateRangeMono(startIso: string, endIso: string): string {
     return `${String(s.day).padStart(2,'0')} — ${String(e.day).padStart(2,'0')} ${MONTHS_SHORT[e.month].toUpperCase()} ${e.year}`;
   }
   return `${String(s.day).padStart(2,'0')} ${MONTHS_SHORT[s.month].toUpperCase()} — ${String(e.day).padStart(2,'0')} ${MONTHS_SHORT[e.month].toUpperCase()} ${e.year}`;
+}
+
+// Match datetime → compact display label: "15 JUL", plus " · HH:MM" when a
+// time is present. Used by the public schedule and live-match lists.
+export function fmtTime(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (!m) return '';
+  const month = MONTHS_SHORT[Number(m[2]) - 1].toUpperCase();
+  const day = String(Number(m[3])).padStart(2, '0');
+  const hhmm = m[4] && m[5] ? ` · ${m[4]}:${m[5]}` : '';
+  return `${day} ${month}${hhmm}`;
+}
+
+// Admin match lists: "15 Jul", plus ", HH:MM" when a time is present.
+// Accepts datetime-local strings ('YYYY-MM-DDTHH:mm') and full ISO.
+export function formatDatetime(iso: string): string {
+  if (!iso) return '—';
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (!m) return iso;
+  const day = String(Number(m[3]));
+  const month = MONTHS_SHORT[Number(m[2]) - 1];
+  const time = m[4] && m[5] ? `, ${m[4]}:${m[5]}` : '';
+  return `${day} ${month}${time}`;
 }
 
 export interface TimeLeft {

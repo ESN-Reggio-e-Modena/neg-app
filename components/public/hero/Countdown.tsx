@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { getTimeLeft, pad2 } from '../_time';
+import { getTimeLeft, pad2 } from '@/lib/time';
 
 interface CountdownProps {
   targetIso: string;

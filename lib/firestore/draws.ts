@@ -2,7 +2,6 @@ import {
   collection,
   doc,
   getDocs,
-  getDoc,
   setDoc,
   query,
   where,
@@ -17,11 +16,6 @@ import { computeSFSeedings, computeFinalSeedings } from '@/lib/scoring';
 // A draw document maps slot placeholder IDs to real section IDs per sport.
 // Structure: draws/{editionId} → { [sportId]: { [slotId]: sectionId } }
 export type DrawMap = Record<string, Record<string, string>>;
-
-export async function getDraw(editionId: string): Promise<DrawMap | null> {
-  const snap = await getDoc(doc(db, 'draws', editionId));
-  return snap.exists() ? (snap.data() as DrawMap) : null;
-}
 
 export async function saveDraw(editionId: string, draw: DrawMap): Promise<void> {
   await setDoc(doc(db, 'draws', editionId), draw, { merge: true });

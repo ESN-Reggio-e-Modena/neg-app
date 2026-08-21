@@ -7,6 +7,7 @@ import {
   deleteEdition,
   setCurrentEditionId,
   subscribeCurrentEditionId,
+  logAdminAction,
 } from '@/lib/firestore';
 import type { Edition } from '@/types';
 import {
@@ -133,6 +134,7 @@ export function useEditionForm() {
     setError(null);
     try {
       const id = await saveEdition(payload, selectedId ?? undefined);
+      await logAdminAction(selectedId ? 'update' : 'create', 'edition', id, { after: payload });
       setSelectedId(id);
       setDirty(false);
       setJustSaved(true);
@@ -148,6 +150,7 @@ export function useEditionForm() {
     if (!confirm('Delete this edition? Sports, sections and matches for it will remain but become orphaned.')) return;
     try {
       await deleteEdition(selectedId);
+      await logAdminAction('delete', 'edition', selectedId);
       if (currentId === selectedId) {
         // Nothing to switch to automatically — admin must pick a new current.
       }
@@ -163,6 +166,7 @@ export function useEditionForm() {
     if (!selectedId) return;
     try {
       await setCurrentEditionId(selectedId);
+      await logAdminAction('set-current', 'settings', selectedId);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not set current edition.');
     }

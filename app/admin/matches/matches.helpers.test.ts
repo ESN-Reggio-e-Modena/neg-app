@@ -1,8 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { formatDatetime } from './matches.helpers';
+import { KNOCKOUT_STAGES } from './matches.helpers';
+import { formatDatetime } from '@/lib/time';
+
+describe('KNOCKOUT_STAGES', () => {
+  it('is the fixed knockout vocabulary', () => {
+    expect(KNOCKOUT_STAGES).toEqual(['PI', 'QF', 'SF', 'F', '3rd']);
+  });
+});
 
 describe('formatDatetime', () => {
-  it('formats a known ISO datetime into the exact admin display string', () => {
+  it('formats a known datetime-local value into the admin display string', () => {
     expect(formatDatetime('2026-05-29T14:20')).toBe('29 May, 14:20');
     expect(formatDatetime('')).toBe('—');
   });

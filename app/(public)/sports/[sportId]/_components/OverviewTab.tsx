@@ -1,7 +1,7 @@
 'use client';
 import { computeGroupStandings, getGroupLabels, sportConfigOf } from '@/lib/scoring';
 import type { Match, Sport, Section } from '@/types';
-import { Flag } from './Flag';
+import { Flag } from '@/components/public/Flag';
 import { MatchRow } from './MatchRow';
 
 export function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
@@ -56,7 +56,7 @@ export function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
                   <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>{label}</span>
                   {section ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <Flag section={section} size="md" />
+                      <Flag section={section} />
                       <div>
                         <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--neg-ink)' }}>{section.name}</div>
                         {leader && (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { saveEdition } from '@/lib/firestore';
+import { saveEdition, logAdminAction } from '@/lib/firestore';
 import { GROUP_MATCH_POINTS, DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Edition } from '@/types';
 import { toStrMap } from '../sports.helpers';
@@ -42,6 +42,10 @@ export default function RulebookReference({
     try {
       const { id: _id, ...rest } = edition;
       await saveEdition({ ...rest, pointsTable: parsed }, editionId);
+      await logAdminAction('update', 'edition', editionId, {
+        ...(edition.pointsTable !== undefined ? { before: { pointsTable: edition.pointsTable } } : {}),
+        after: { pointsTable: parsed },
+      });
     } catch (e) {
       setPtsError(e instanceof Error ? e.message : 'Save failed.');
     }

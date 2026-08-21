@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeStandings, subscribeSections, subscribeSports } from '@/lib/firestore';
+import { useEditionData } from '@/lib/hooks';
 import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Standings, Section, Sport } from '@/types';
 import { emojiToIso } from '@/lib/flags';
@@ -17,18 +18,11 @@ function ordinal(n: number): string {
 
 export default function OverallPage() {
   const { editionId, edition, loading } = useCurrentEdition();
-  const [standings, setStandings] = useState<Standings | null>(null);
-  const [sections,  setSections]  = useState<Section[]>([]);
-  const [sports,    setSports]    = useState<Sport[]>([]);
   const [, tick] = useState(0);
 
-  useEffect(() => {
-    if (!editionId) return;
-    const u1 = subscribeStandings(editionId, setStandings);
-    const u2 = subscribeSections(editionId, setSections);
-    const u3 = subscribeSports(editionId, setSports);
-    return () => { u1(); u2(); u3(); setStandings(null); setSections([]); setSports([]); };
-  }, [editionId]);
+  const standings = useEditionData<Standings | null>(editionId, subscribeStandings, null);
+  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
+  const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
 
   const pointsTable = edition?.pointsTable ?? DEFAULT_POINTS_TABLE;
   const rulesUrl   = edition?.rulesUrl   || '/rules/NEG 2026 Rulebook.pdf';
