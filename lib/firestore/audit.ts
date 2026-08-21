@@ -1,4 +1,4 @@
-import { collection, addDoc, db } from './_client';
+import { collection, addDoc, getDocs, query, orderBy, limit, db, snapshot } from './_client';
 import { auth } from '../firebase';
 import type { AuditEntry } from '@/types';
 
@@ -32,4 +32,12 @@ export async function logAdminAction(
   } catch (e) {
     console.warn('Audit log write failed:', e);
   }
+}
+
+// Most recent entries, newest first. One-shot read for the admin audit page —
+// history doesn't need a live listener.
+export async function getAuditLog(max = 100): Promise<AuditEntry[]> {
+  const q = query(collection(db, 'auditLog'), orderBy('timestamp', 'desc'), limit(max));
+  const snap = await getDocs(q);
+  return snapshot<AuditEntry>(snap);
 }

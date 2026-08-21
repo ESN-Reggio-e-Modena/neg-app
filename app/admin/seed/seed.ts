@@ -1,9 +1,9 @@
 import {
   collection, doc, setDoc, deleteDoc, getDocs, query, where, writeBatch,
 } from 'firebase/firestore';
-import { db } from './firebase';
-import { setCurrentEditionId } from './firestore';
-import { recomputeAndSaveStandings } from './standings';
+import { db } from '@/lib/firebase';
+import { setCurrentEditionId } from '@/lib/firestore';
+import { recomputeAndSaveStandings } from '@/lib/standings';
 import { makeNoId } from '@/lib/scoring';
 import type { Edition, Sport, Section, Match, MatchStatus } from '@/types';
 
@@ -169,39 +169,6 @@ function sid(name: string): string {
   if (!id) throw new Error(`Unknown section name: "${name}"`);
   return id;
 }
-
-// ─── Draw slot configuration ─────────────────────────────────────────────────
-// Populated with the real section ids so the draw admin page renders coherently.
-export const DRAW_CONFIG: Record<string, { groups: Record<string, string[]> }> = {
-  [SPORT_FUTSAL]: {
-    groups: {
-      'Group 1': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 1'].map(sid),
-      'Group 2': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 2'].map(sid),
-      'Group 3': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 3'].map(sid),
-      'Group 4': SPORT_GROUP_NAMES[SPORT_FUTSAL]['Group 4'].map(sid),
-    },
-  },
-  [SPORT_VOLLEY]: {
-    groups: {
-      'Group 1': SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 1'].map(sid),
-      'Group 2': SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 2'].map(sid),
-      'Group 3': SPORT_GROUP_NAMES[SPORT_VOLLEY]['Group 3'].map(sid),
-    },
-  },
-  [SPORT_BASKET]: {
-    groups: {
-      'Group 1': SPORT_GROUP_NAMES[SPORT_BASKET]['Group 1'].map(sid),
-      'Group 2': SPORT_GROUP_NAMES[SPORT_BASKET]['Group 2'].map(sid),
-    },
-  },
-  [SPORT_BEACH]: {
-    groups: {
-      'Group 1': SPORT_GROUP_NAMES[SPORT_BEACH]['Group 1'].map(sid),
-      'Group 2': SPORT_GROUP_NAMES[SPORT_BEACH]['Group 2'].map(sid),
-      'Group 3': SPORT_GROUP_NAMES[SPORT_BEACH]['Group 3'].map(sid),
-    },
-  },
-};
 
 // ─── Venues ──────────────────────────────────────────────────────────────────
 const VENUE_FUTSAL  = 'Centro Sportivo Ponente Ghezzi';

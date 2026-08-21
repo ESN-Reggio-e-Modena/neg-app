@@ -155,7 +155,7 @@ export default function MatchRow({
                       <span>{setsWon(match.sets).b}</span>
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--neg-grey)', letterSpacing: '0.04em' }}>
-                      {match.sets.map((s, i) => `${s.scoreA}–${s.scoreB}`).join(' ')}
+                      {match.sets.map((s) => `${s.scoreA}–${s.scoreB}`).join(' ')}
                     </div>
                   </>
                 ) : (

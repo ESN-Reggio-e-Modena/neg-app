@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { AlertTriangle, Database, Trash2, CheckCircle2 } from 'lucide-react';
-import { seedDemoData, wipeDemoData, DEMO_EDITION_ID, type SeedSummary } from '@/lib/seed';
+import { seedDemoData, wipeDemoData, DEMO_EDITION_ID, type SeedSummary } from './seed';
 import { logAdminAction } from '@/lib/firestore';
 
 type Status =

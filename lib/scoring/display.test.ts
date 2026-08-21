@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { matchOutcome, groupColumns, groupDiffAndFor } from './display';
 import type { Match } from './_match-types';
+import type { GroupRow } from './types';
 
 const base = { id:'m', editionId:'e', sportId:'s', teamAId:'a', teamBId:'b', venue:'', datetime:'', stage:'F' } as const;
 
@@ -24,12 +25,12 @@ describe('matchOutcome', () => {
 describe('groupColumns / groupDiffAndFor', () => {
   it('sets labels + set diff', () => {
     expect(groupColumns('sets').forLabel).toBe('SW');
-    expect(groupDiffAndFor({ setsFor:6, setsAgainst:2, scoreFor:100, scoreAgainst:80 } as any, 'sets'))
+    expect(groupDiffAndFor({ setsFor:6, setsAgainst:2, scoreFor:100, scoreAgainst:80, points:0 } as GroupRow, 'sets'))
       .toEqual({ diff:4, forValue:6 });
   });
   it('goals labels + score diff', () => {
     expect(groupColumns('goals').forLabel).toBe('GF');
-    expect(groupDiffAndFor({ setsFor:0, setsAgainst:0, scoreFor:10, scoreAgainst:4 } as any, 'goals'))
+    expect(groupDiffAndFor({ setsFor:0, setsAgainst:0, scoreFor:10, scoreAgainst:4, points:0 } as GroupRow, 'goals'))
       .toEqual({ diff:6, forValue:10 });
   });
 });

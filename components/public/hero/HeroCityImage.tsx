@@ -9,7 +9,6 @@ export default function HeroCityImage({ coverImageUrl, city, year }: HeroCityIma
     <div className="hero-right">
       <div className="hero-image-container">
         {coverImageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={coverImageUrl}
             alt={`${city || 'Host city'} illustration`}

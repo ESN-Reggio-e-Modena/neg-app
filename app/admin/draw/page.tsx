@@ -12,7 +12,6 @@ export default function DrawPage() {
     editionId,
     editionLoading,
     sports,
-    sections,
     activeSport,
     sportSections,
     sportDraw,
@@ -136,7 +135,6 @@ export default function DrawPage() {
           currentSport={currentSport}
           sportDraw={sportDraw}
           sportSections={sportSections}
-          sections={sections}
           duplicates={duplicates}
           updateSlot={updateSlot}
         />

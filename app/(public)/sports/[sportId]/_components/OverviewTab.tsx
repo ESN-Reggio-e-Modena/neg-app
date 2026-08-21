@@ -4,8 +4,8 @@ import type { Match, Sport, Section } from '@/types';
 import { Flag } from '@/components/public/Flag';
 import { MatchRow } from './MatchRow';
 
-export function OverviewTab({ sport, matches, sectionMap, sportMatches }: {
-  sport: Sport; matches: Match[]; sectionMap: Map<string, Section>; sportMatches: Match[];
+export function OverviewTab({ sport, sectionMap, sportMatches }: {
+  sport: Sport; sectionMap: Map<string, Section>; sportMatches: Match[];
 }) {
   const upcoming = sportMatches.filter((m) => m.status === 'upcoming');
   const finished = sportMatches.filter((m) => m.status === 'finished');

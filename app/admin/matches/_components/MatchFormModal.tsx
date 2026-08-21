@@ -10,7 +10,6 @@ interface MatchFormModalProps {
   form: FormState;
   setForm: React.Dispatch<React.SetStateAction<FormState>>;
   sports: Sport[];
-  sections: Section[];
   teamOptions: Section[];
   error: string | null;
   saving: boolean;
@@ -24,7 +23,6 @@ export default function MatchFormModal({
   form,
   setForm,
   sports,
-  sections,
   teamOptions,
   error,
   saving,

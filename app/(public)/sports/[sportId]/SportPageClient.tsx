@@ -71,7 +71,6 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
 
             {theme.vector && (
               <div className="sport-vector-wrap" style={{ width: 'clamp(180px, 28vw, 340px)', height: 'clamp(180px, 28vw, 340px)', flexShrink: 0, alignSelf: 'flex-end' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={theme.vector} alt="" aria-hidden="true"
                   style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom' }}
                 />
@@ -105,9 +104,9 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
 
       {/* Tab content */}
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '40px 48px 120px' }} className="sport-content">
-        {tab === 'overview'  && <OverviewTab sport={sport} matches={matches} sectionMap={sectionMap} sportMatches={sportMatches} />}
+        {tab === 'overview'  && <OverviewTab sport={sport} sectionMap={sectionMap} sportMatches={sportMatches} />}
         {tab === 'standings' && <GroupStandingsTab sport={sport} sportMatches={sportMatches} sectionMap={sectionMap} advancing={advancing} />}
-        {tab === 'bracket'   && <BracketTab sport={sport} sportId={sportId} sportMatches={sportMatches} matches={matches} sectionMap={sectionMap} config={config} />}
+        {tab === 'bracket'   && <BracketTab sportId={sportId} sportMatches={sportMatches} matches={matches} sectionMap={sectionMap} config={config} />}
         {tab === 'rules'     && <RulesTab sport={sport} edition={edition} />}
       </div>
 

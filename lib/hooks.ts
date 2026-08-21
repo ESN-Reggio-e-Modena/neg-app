@@ -19,8 +19,9 @@ export function useEditionData<T>(
     if (!editionId) return;
     const unsub = subscribe(editionId, setData);
     return () => { unsub(); setData(initial); };
-    // `initial` is always a literal at call sites, so editionId is the only real dep
-  }, [editionId]);
+    // Call sites pass module-level subscribe fns and literal initials, so this
+    // behaves as editionId-only in practice while staying rule-correct.
+  }, [editionId, subscribe, initial]);
 
   return data;
 }

@@ -158,7 +158,7 @@ export default function MatchCard({
                     <Edit2 size={10} style={{ opacity: 0.6, marginLeft: 2 }} />
                   </div>
                   <div style={{ fontSize: '0.68rem', color: 'var(--neg-grey)' }}>
-                    {match.sets.map((s, i) => `${s.scoreA}–${s.scoreB}`).join(' ')}
+                    {match.sets.map((s) => `${s.scoreA}–${s.scoreB}`).join(' ')}
                   </div>
                 </>
               ) : (

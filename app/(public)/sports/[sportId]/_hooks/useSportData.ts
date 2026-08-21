@@ -3,8 +3,7 @@ import { useMemo } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches, subscribeSports, subscribeSections } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
-import { computeGroupStandings, getGroupLabels, stageType, pointsFor, sportConfigOf, matchOutcome, groupColumns, groupDiffAndFor, advancingSectionIds, DEFAULT_CONFIG } from '@/lib/scoring';
-import type { StatType } from '@/lib/scoring';
+import { getGroupLabels, sportConfigOf, advancingSectionIds, DEFAULT_CONFIG } from '@/lib/scoring';
 import { getSportTheme } from '@/lib/sportTheme';
 import type { Match, Sport, Section } from '@/types';
 

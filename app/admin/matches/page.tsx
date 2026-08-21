@@ -7,7 +7,6 @@ import { useCurrentEdition } from '@/lib/edition';
 import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
 import {
   formatDayShort,
-  parseDateKey,
   weekdayIndex,
   WEEKDAYS_LONG,
 } from '@/lib/time';
@@ -42,7 +41,6 @@ export default function MatchesPage() {
     setTempScoreA, setTempScoreB, setTempSets,
     handleStartEditScore, handleCancelEditScore, handleSaveEditScore,
   } = useInlineScore({
-    editingScoreId,
     setEditingScoreId,
     matches,
     sports,
@@ -352,7 +350,6 @@ export default function MatchesPage() {
         form={form}
         setForm={setForm}
         sports={sports}
-        sections={sections}
         teamOptions={teamOptions}
         error={error}
         saving={saving}

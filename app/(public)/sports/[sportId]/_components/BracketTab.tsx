@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { stageType, matchOutcome, sportConfigOf } from '@/lib/scoring';
 import type { StatType } from '@/lib/scoring';
-import type { Match, Sport, Section } from '@/types';
+import type { Match, Section } from '@/types';
 import { Flag } from '@/components/public/Flag';
 import { Empty } from './Empty';
 import { buildPodium } from '../sport.helpers';
@@ -88,8 +88,8 @@ function BracketMatchCard({
   );
 }
 
-export function BracketTab({ sport, sportId, sportMatches, matches, sectionMap, config }: {
-  sport: Sport; sportId: string; sportMatches: Match[]; matches: Match[]; sectionMap: Map<string, Section>; config: ReturnType<typeof sportConfigOf>;
+export function BracketTab({ sportId, sportMatches, matches, sectionMap, config }: {
+  sportId: string; sportMatches: Match[]; matches: Match[]; sectionMap: Map<string, Section>; config: ReturnType<typeof sportConfigOf>;
 }) {
   const podium = buildPodium(sportId, matches, config.statType);
   const medal = (p: number) => p === 1 ? '🥇' : p === 2 ? '🥈' : '🥉';

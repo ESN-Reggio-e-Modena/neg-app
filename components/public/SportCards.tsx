@@ -3,17 +3,16 @@
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
-import { subscribeSports, subscribeMatches, subscribeSections } from '@/lib/firestore';
+import { subscribeSports, subscribeMatches } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
 import { getGroupLabels } from '@/lib/scoring';
-import type { Sport, Match, Section } from '@/types';
+import type { Sport, Match } from '@/types';
 
 export default function SportCards() {
   const { editionId } = useCurrentEdition();
   const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
   const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
-  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
 
   const activeSports = sports.filter((s) => s.active);
 
@@ -43,7 +42,6 @@ export default function SportCards() {
               key={sport.id}
               sport={sport}
               matches={matches}
-              sections={sections}
             />
           ))}
         </div>
@@ -65,10 +63,9 @@ export default function SportCards() {
   );
 }
 
-function SportCard({ sport, matches, sections }: {
+function SportCard({ sport, matches }: {
   sport: Sport;
   matches: Match[];
-  sections: Section[];
 }) {
   const theme = getSportTheme(sport.name);
   const sportMatches = useMemo(() => matches.filter((m) => m.sportId === sport.id), [matches, sport.id]);
@@ -123,7 +120,6 @@ function SportCard({ sport, matches, sections }: {
           opacity: 0.2,
           pointerEvents: 'none',
         }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={silhouetteVector}
             alt=""

@@ -1,15 +1,13 @@
 'use client';
 
-import type { DrawMap } from '@/lib/firestore';
-import { DRAW_CONFIG } from '@/lib/seed';
 import type { Sport, Section } from '@/types';
+import type { DrawLayout } from '../draw.helpers';
 
 interface DrawSlotGridProps {
-  config: (typeof DRAW_CONFIG)[string];
+  config: DrawLayout;
   currentSport: Sport | undefined;
   sportDraw: Record<string, string>;
   sportSections: Section[];
-  sections: Section[];
   duplicates: Set<string>;
   updateSlot: (slotId: string, sectionId: string) => void;
 }
@@ -19,7 +17,6 @@ export function DrawSlotGrid({
   currentSport,
   sportDraw,
   sportSections,
-  sections,
   duplicates,
   updateSlot,
 }: DrawSlotGridProps) {
@@ -49,7 +46,6 @@ export function DrawSlotGrid({
               const slotNum = slotId.split('-').pop();
               const assignedId = sportDraw[slotId] ?? '';
               const isDuplicate = assignedId && duplicates.has(assignedId);
-              const section = sections.find((s) => s.id === assignedId);
 
               return (
                 <div key={slotId} style={{

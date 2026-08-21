@@ -4,14 +4,12 @@ import { useState } from 'react';
 import type { Match, ScoreSet, Sport } from '@/types';
 
 export function useInlineScore({
-  editingScoreId,
   setEditingScoreId,
   matches,
   sports,
   onScoreChange,
   onSetScoreChange,
 }: {
-  editingScoreId: string | null;
   setEditingScoreId: React.Dispatch<React.SetStateAction<string | null>>;
   matches: Match[];
   sports: Sport[];

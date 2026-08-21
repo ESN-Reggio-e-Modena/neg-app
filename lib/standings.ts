@@ -1,4 +1,4 @@
-import type { Match, Sport, Section, Standings } from '@/types';
+import type { Match, Sport, Section } from '@/types';
 import { saveStandings, getEdition } from './firestore';
 import { computeStandings as engineComputeStandings } from './scoring';
 
