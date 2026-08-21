@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   LayoutDashboard, Globe, Dumbbell, Users, Shuffle, CalendarDays, LogOut, ChevronRight, Trophy, Menu, X,
+  ScrollText,
 } from 'lucide-react';
 
 const NAV = [
@@ -17,6 +18,7 @@ const NAV = [
   { href: '/admin/draw', label: 'Draw', icon: Shuffle },
   { href: '/admin/matches', label: 'Matches', icon: CalendarDays },
   { href: '/admin/standings', label: 'Standings', icon: Trophy },
+  { href: '/admin/audit', label: 'Audit Log', icon: ScrollText },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

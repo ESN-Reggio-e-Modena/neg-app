@@ -1,9 +1,9 @@
 'use client';
 
 import { useCurrentEdition } from '@/lib/edition';
-import { subscribeSports, subscribeSections } from '@/lib/firestore';
+import { subscribeSports } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
-import type { Sport, Section } from '@/types';
+import type { Sport } from '@/types';
 import { formatDateRangeMono } from '@/lib/time';
 import Countdown from './hero/Countdown';
 import HeroCityImage from './hero/HeroCityImage';
@@ -11,7 +11,6 @@ import HeroCityImage from './hero/HeroCityImage';
 export default function HeroSection() {
   const { edition, editionId } = useCurrentEdition();
   const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
-  const sections = useEditionData<Section[]>(editionId, subscribeSections, []);
 
   const targetIso = edition?.openingCeremonyDate ?? '';
   const startMs = edition?.startDate ? new Date(edition.startDate).getTime() : null;

@@ -122,6 +122,7 @@ lib/
   firestore/         All Firestore reads/writes; barrel index.ts + one module
                      per collection (_client.ts is private wiring)
   time.ts            Deterministic date/time formatting helpers
+  hooks.ts           useEditionData() realtime-subscription hook
   scoring/           Pure, unit-tested scoring engine (points, standings,
                      group advancement, placements, tie-breaks…)
 functions/

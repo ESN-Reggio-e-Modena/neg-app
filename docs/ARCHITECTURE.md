@@ -71,10 +71,12 @@ server at request time; results appear live without redeploying.
 
 ### 4. Group draw
 
-Admin draw page edits a slot→section map (`draws/{editionId}`, typed
-`DrawMap`). *Applying* the draw replaces any team ID matching a draw-map key,
-which is how `slot-*` placeholders (from pre-draw or imported datasets) become
-real sections. Before scores exist, knockout matches hold `'TBD'`; the engine
+Admin draw page derives each sport's slot layout from edition data — group
+labels from the sport doc, seat counts from sections assigned to that sport
+(`deriveDrawLayout` in `app/admin/draw/draw.helpers.ts`) — and edits a
+slot→section map (`draws/{editionId}`, typed `DrawMap`). *Applying* the draw
+replaces any team ID matching a draw-map key, which is how `slot-*`
+placeholders (from pre-draw or imported datasets) become real sections. Before scores exist, knockout matches hold `'TBD'`; the engine
 seeds SF/F/3rd as results come in.
 
 ## Shared infrastructure

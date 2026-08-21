@@ -199,6 +199,6 @@ The following are exercised by [`points.test.ts`](lib/scoring/points.test.ts)
 | Match stage vocabulary (admin)      | [`app/admin/matches/matches.helpers.ts`](app/admin/matches/matches.helpers.ts) (`KNOCKOUT_STAGES`, enforced by the stage `<select>` in `MatchFormModal.tsx`) |
 | Public per-sport group + bracket + podium | [`app/(public)/sports/[sportId]/`](app/(public)/sports/[sportId]/) |
 | Public overall standings + NEG legend | [`app/(public)/overall/page.tsx`](app/(public)/overall/page.tsx) |
-| Demo seed (13 futsal / 13 volley / 11 basket / 14 beach-volley teams, all matches) | [`lib/seed.ts`](lib/seed.ts) |
+| Demo seed (13 futsal / 13 volley / 11 basket / 14 beach-volley teams, all matches) | [`app/admin/seed/seed.ts`](app/admin/seed/seed.ts) |
 
 A fuller feature → code map lives in [`docs/FEATURES.md`](docs/FEATURES.md).

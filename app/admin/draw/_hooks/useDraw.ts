@@ -8,8 +8,8 @@ import {
   logAdminAction,
 } from '@/lib/firestore';
 import type { DrawMap } from '@/lib/firestore';
-import { DRAW_CONFIG } from '@/lib/seed';
 import type { Sport, Section } from '@/types';
+import { deriveDrawLayout, type DrawLayout } from '../draw.helpers';
 
 export type DrawFeedback = { kind: 'success' | 'error'; message: string };
 
@@ -23,7 +23,7 @@ export interface UseDrawReturn {
   selectedSport: string | null;
   sportSections: Section[];
   sportDraw: Record<string, string>;
-  config: (typeof DRAW_CONFIG)[string] | null;
+  config: DrawLayout | null;
   duplicates: Set<string>;
   filled: number;
   total: number;
@@ -72,11 +72,17 @@ export function useDraw(): UseDrawReturn {
     return sections.filter((s) => s.sportIds.includes(activeSport));
   }, [activeSport, sections]);
 
-  // Current sport's draw config
-  const config = activeSport ? DRAW_CONFIG[activeSport] : null;
+  // Current sport's draw layout, derived from the sport doc + assigned sections
+  const config = useMemo(() => {
+    const sport = sports.find((s) => s.id === activeSport);
+    return sport ? deriveDrawLayout(sport, sections) : null;
+  }, [activeSport, sports, sections]);
 
   // Current sport's draw state
-  const sportDraw = activeSport ? (draw[activeSport] ?? {}) : {};
+  const sportDraw = useMemo(
+    () => (activeSport ? (draw[activeSport] ?? {}) : {}),
+    [activeSport, draw],
+  );
 
   // Check for duplicate assignments in current sport
   const duplicates = useMemo(() => {
@@ -175,18 +181,16 @@ export function useDraw(): UseDrawReturn {
 
   async function handleApply() {
     if (!editionId) return;
-    // Check that ALL sports have all slots filled
+    // Check that ALL active sports have all their derived slots filled
     let incomplete = false;
-    for (const [sportId, cfg] of Object.entries(DRAW_CONFIG)) {
-      const sportDrawData = draw[sportId] ?? {};
-      for (const slots of Object.values(cfg.groups)) {
-        for (const slot of slots) {
-          if (!sportDrawData[slot]) {
-            incomplete = true;
-            break;
-          }
+    for (const s of sports.filter((x) => x.active)) {
+      const layout = deriveDrawLayout(s, sections);
+      const sportDrawData = draw[s.id] ?? {};
+      for (const slot of Object.values(layout.groups).flat()) {
+        if (!sportDrawData[slot]) {
+          incomplete = true;
+          break;
         }
-        if (incomplete) break;
       }
       if (incomplete) break;
     }

@@ -25,6 +25,7 @@ Auth, one Cloud Function), Vitest.
 ```
 app/(public)/        Public routes (home, schedule, sports/[sportId], overall, organizers)
 app/admin/           Admin routes, gated by app/admin/layout.tsx (auth redirect)
+app/admin/seed/seed.ts  Demo dataset seeder (admin-only tooling)
 components/public/   Shared public-site components (home sections, schedule cards, Flag)
 lib/scoring/         PURE scoring engine — no I/O, fully unit-tested
 lib/firestore/       All Firestore access; barrel index.ts, private _client.ts
@@ -82,6 +83,7 @@ Route-local code lives beside its route: `page.tsx` plus `_components/` and
 ## Commands
 
 ```bash
+npm run lint          # ESLint (includes eslint-plugin-react-compiler rules)
 npm test              # Vitest unit tests (scoring engine + helper modules)
 npm run typecheck     # tsc --noEmit
 npm run dev           # dev server (needs .env.local, see README)
@@ -90,7 +92,7 @@ node functions/scripts/sync-shared.mjs   # after touching lib/scoring/
 cd functions && npm run build            # sync + typecheck functions
 ```
 
-There is no separate linter; `typecheck` + `test` are the gates.
+`lint`, `typecheck`, and `test` are all gates — all three must be green.
 
 ## Read before modifying
 

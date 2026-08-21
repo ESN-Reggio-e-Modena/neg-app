@@ -29,10 +29,11 @@ guards the behavior.
 | Points table editor | `sports/_components/RulebookReference.tsx` | parse/validate placement→points map | `editions/{id}.pointsTable` | engine `points.test.ts` |
 | Sports CRUD | `sports/page.tsx`, `_hooks/useSportsForm.ts`, `sports.helpers.ts` | groups parsing, win/draw points validation | `sports/{id}` | `sports.helpers.test.ts` |
 | Sections CRUD | `sections/page.tsx`, `_hooks/useSectionsForm.ts`, `sections.helpers.ts` | sport assignment toggle | `sections/{id}` | — |
-| Group draw | `draw/page.tsx`, `_hooks/useDraw.ts`, `_components/DrawSlotGrid.tsx` | slot assignment, duplicate detection, randomize | `draws/{editionId}`, then rewrites `slot-*` IDs in matches | — |
+| Group draw | `draw/page.tsx`, `_hooks/useDraw.ts`, `_components/DrawSlotGrid.tsx`, `draw.helpers.ts` | slot layout derived from the sport doc's groups + assigned sections (`deriveDrawLayout`); duplicate detection; randomize | `draws/{editionId}` (slot id → section), then rewrites matching placeholder team IDs in matches | `draw.helpers.test.ts` |
 | Match scheduling + scores | `matches/page.tsx`, `_hooks/{useMatchesData,useMatchForm,useInlineScore}.ts`, `matches.helpers.ts` | stage vocabulary (`KNOCKOUT_STAGES`), set-score editor, filters | `matches/{id}`, triggers recompute | `matches.helpers.test.ts` |
 | Standings admin | `standings/page.tsx`, `standings.helpers.ts` | manual recompute button, per-sport tables | `standings/{editionId}` | `standings.helpers.test.ts` |
-| Demo seed | `seed/page.tsx` → `lib/seed.ts` | full 2026 dataset create/wipe | everything under `2026` | — |
+| Demo seed | `seed/page.tsx` → `seed/seed.ts` | full 2026 dataset create/wipe | everything under `2026` | — |
+| Audit log viewer | `audit/page.tsx` | read-only table of latest entries, before/after JSON diff | reads `auditLog` via `getAuditLog(100)` | — |
 
 Every admin mutation above also calls `logAdminAction(...)` after success →
 append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
@@ -57,6 +58,7 @@ append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
   "time ago" labels use date-fns' `formatDistanceToNow`.
 - **Audit trail**: admin mutations append to `auditLog/{id}` via
   `logAdminAction(...)` (`lib/firestore/audit.ts`) after success — actions:
-  create/update/delete/set-current/apply-draw/seed/wipe. No viewer UI yet.
+  create/update/delete/set-current/apply-draw/seed/wipe. Read side:
+  `/admin/audit` (one-shot query, no live listener).
 - **Domain types**: `types/index.ts`; `functions/src/index.ts` mirrors the
   minimal subset.
