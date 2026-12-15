@@ -28,7 +28,7 @@ npm run dev                    # apri http://localhost:3000
 ```
 - Il sito è su <http://localhost:3000> e la console su <http://localhost:3000/admin/login>. Per fermare `npm run dev` premi `Ctrl+C`.
 - Se la porta 3000 è occupata: `npm run dev -- -p 3001`.
-- Anche in locale il sito legge e scrive i **dati veri** del progetto scritto in `.env.local`. Se entri nella console e salvi qualcosa, lo vedono tutti.
+- Anche in locale il sito legge e scrive i **dati veri** del progetto scritto in `.env.local`. Se entri nella console e salvi qualcosa, lo vedono tutti. Per provare senza toccare i dati veri usa gli emulatori (vedi «Prove in locale con dati finti»).
 
 ## Dove si cambia cosa
 | Voglio cambiare… | Dove |
@@ -42,7 +42,7 @@ npm run dev                    # apri http://localhost:3000
 | Partite, orari, campi, risultati | Console → **Matches** (`/admin/matches`). Le classifiche si ricalcolano da sole |
 | Regole di calcolo (3 punti per vittoria, spareggi, tabellone, piazzamenti) | `lib/scoring/`, spiegate in `RULES.md`. Solo con i test (vedi «Modificarlo con Claude») |
 | Testi fissi del sito (titoli, pulsanti, piè di pagina), in inglese | `components/public/*.tsx`, `components/Navbar.tsx`, `components/Footer.tsx`, `app/(public)/**/page.tsx`. Titolo della scheda del browser: `app/layout.tsx` |
-| Colori e font | `app/globals.css` (variabili `--neg-*`), font in `public/fonts/`. Colori degli sport: `lib/sportTheme.ts` |
+| Colori e font | I colori ESN sono in `app/esn-tokens.css` (valori ufficiali del design system: non si cambiano a mano); `app/globals.css` ha le variabili `--neg-*` e gli stili condivisi (pulsanti, campi, tabelle). Font in `public/fonts/`. Colori degli sport: `lib/sportTheme.ts`. Le regole di grafica le controlla `npm test` (vedi «Design») |
 | Logo ESN | `public/logo/` (file ufficiali, non si modificano) e `components/EsnLogo.tsx`; è usato in `components/Navbar.tsx` |
 | Logo NEG e icona della scheda | `public/logo.png`, `public/Favicon.png` |
 | Partner e loro loghi | Console → Edition → Partners (campo `logoUrl`: l'indirizzo dell'immagine). Quelli di riserva (se l'edizione non ne ha) sono in `components/public/PartnersSection.tsx` e `public/partners/` |
@@ -94,7 +94,13 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=000000000000 \
 NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:0000000000000000 \
 npm run build
 ```
-Gli emulatori Firebase sono descritti in `firebase.json`, ma il sito non si collega a loro: per provare il sito non servono.
+### Prove in locale con dati finti (emulatori)
+Per provare la console e salvare cose **senza toccare il progetto vero** si usano gli emulatori Firebase: un finto database e un finto accesso, sul tuo computer, che si svuotano quando li spegni. Servono la Firebase CLI (`npm install -g firebase-tools`) e Java 21 o più recente: `java -version` deve rispondere (su Mac `brew install openjdk@21`, poi esegui le due righe che brew scrive alla fine per renderlo visibile al terminale). Non serve fare `firebase login`.
+1. In un terminale: `npm run emulators`. Lascialo acceso; il pannello degli emulatori è su <http://127.0.0.1:4000>.
+2. In un secondo terminale: `npm run dev:emulators`. Apre il sito su <http://localhost:3000> collegato agli emulatori (usa valori finti scritti nello script: **non serve** `.env.local` e non lo cambia).
+3. Nel pannello → Authentication → «Add user»: crea un utente qualsiasi (per esempio `prova@example.com` con una password a tua scelta). Entra con quello su `/admin/login`.
+4. Apri `/admin/seed`, premi «Seed demo data» e conferma con «OK» nella finestra che compare: ora il sito ha sport, squadre e partite finte, e puoi provare tutta la console. È l'unico caso in cui `/admin/seed` è sicuro.
+Per spegnere tutto `Ctrl+C` nei due terminali. Il sito pubblicato e `npm run build` non sono mai collegati agli emulatori: lo script `dev:emulators` è l'unico che lo fa.
 
 ## Pubblicare
 Qui non c'è la pubblicazione automatica: si pubblica a mano, da chi ha accesso al progetto Firebase, con `firebase login`, `npm run build` e `firebase deploy --only hosting` (passi completi in «Deployment (Firebase)» nel riferimento tecnico). Per cambiare risultati o partite **non serve ripubblicare**: basta la console. Si ripubblica solo quando cambia il codice. Chiedi sempre conferma prima di lanciare `firebase deploy`: aggiorna il sito vero.
@@ -103,6 +109,8 @@ Qui non c'è la pubblicazione automatica: si pubblica a mano, da chi ha accesso 
 | Comando | Cosa fa |
 |---|---|
 | `npm run dev` | Sito in locale su <http://localhost:3000> (serve `.env.local`) |
+| `npm run emulators` | Accende gli emulatori Firebase (finto database e finto accesso), per le prove senza toccare i dati veri. Serve la Firebase CLI e Java |
+| `npm run dev:emulators` | Come `npm run dev`, ma collegato agli emulatori con valori finti (non serve `.env.local`). Vedi «Prove in locale con dati finti» |
 | `npm run build` | Costruisce il sito statico nella cartella `out/` (serve `.env.local` o i valori finti) |
 | `npm test` | Test automatici (Vitest) |
 | `npm run test:watch` | Come `npm test`, ma si rilancia da solo a ogni modifica |
@@ -127,7 +135,7 @@ Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new 
 ## Test
 | Comando | Cosa controlla |
 |---|---|
-| `npm test` | Motore di punteggio, funzioni di supporto delle pagine, colori ESN (`lib/brand.test.ts`) e loghi (`components/EsnLogo.test.ts`). Non usa Firebase né la rete |
+| `npm test` | Motore di punteggio, funzioni di supporto delle pagine, colori ESN (`lib/brand.test.ts`), loghi (`components/EsnLogo.test.ts`), **regole di grafica** (`lib/design.test.ts`: colori solo da token, niente gradienti né maiuscolo spaziato, testo da 13 px, niente emoji decorative, testo mai nei colori pieni) e contrasto dei colori degli sport (`lib/sportTheme.test.ts`). Non usa Firebase né la rete |
 | `npm run lint` | Stile e regole del codice, comprese quelle di React Compiler |
 | `npm run typecheck` | Controllo dei tipi |
 | `npm run build` | Costruzione del sito in `out/` (serve `.env.local` o i valori finti) |
@@ -136,8 +144,18 @@ Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new 
 `npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
 
 ## Design
-Il sito segue in parte il design system ESN (cartella `design-system`, skill `esn-design-system`): colori ESN (Dark Blue `#2E3192`, Cyan `#00AEEF`, Magenta `#EC008C`, Green `#7AC143`, Orange `#F47B20`, controllati da `lib/brand.test.ts`), font Lato e Kelson Sans (`public/fonts/`) e logo ESN nell'intestazione. Il logo del design system porta la dicitura «Modena e Reggio Emilia»: se per i NEG serve un logo ESN senza la sezione, si sostituiscono i due file in `public/logo/` e in `docs/assets/` e si adattano le proporzioni in `components/EsnLogo.tsx` (`npm test` dice se non tornano).
-Restano da allineare, con un lavoro di grafica a parte: il tema scuro (il sito è solo chiaro), i titoli e le etichette tutto maiuscolo con lettere spaziate, i testi sotto i 13 px, le aree toccabili sotto i 44 px (menu dell'intestazione, link del piè di pagina), le emoji decorative (medaglie, spillo della mappa, console) e la striscia ESN (la classe `esn-bar` usata nella console non ha uno stile).
+Il sito segue il design system ESN (cartella `design-system`, regole in `DESIGN.md`, skill `esn-design-system`) per le parti **misurabili**, e `npm test` le controlla: se un test fallisce, il messaggio dice file e riga da correggere (`lib/design.test.ts`, `lib/sportTheme.test.ts`).
+- **Colori solo da token.** Gli esadecimali stanno in un unico file, `app/esn-tokens.css` (copia del tema chiaro di `design-system/esn.css`: il test li confronta quando le due cartelle sono vicine). Il resto del codice usa `var(--…)`; le variabili `--neg-*` di `app/globals.css` sono nomi storici che puntano a quei token.
+- **Il testo non usa mai i colori pieni del marchio.** Cyan, Magenta, Green e Orange su bianco non arrivano a 4,5:1: per il testo ci sono `--accent-ink`, `--t-magenta-ink`, `--t-green-ink`, `--t-orange-ink`; per errori, conferme e avvisi `--danger`, `--ok`, `--warn` (il magenta non è un colore d'errore). Gli sport hanno tre colori in `lib/sportTheme.ts`: `fill` (riempimento), `on` (testo sul riempimento) e `ink` (testo su bianco); il test ne misura il contrasto.
+- **Forma.** Niente gradienti (tranne la striscia ESN, classe `esn-bar`), sfocature o ombre colorate; niente maiuscolo forzato né lettere spaziate; testo da almeno 13 px; raggi dalla scala 6 / 10 / 14 / 20 / pillola; niente emoji decorative (le bandiere e le icone degli sport sono dati scelti dagli organizzatori e restano).
+- **Interazione.** Ogni controllo è alto almeno 44 px (pulsanti `.btn-*`, pulsanti con sola icona `.icon-btn`, link del menu, filtri), campi da 48 px e 16 px di testo, anello di focus arancio su link e pulsanti, `prefers-reduced-motion` spegne le animazioni.
+- **Font e logo.** Lato e Kelson Sans (woff2 del design system in `public/fonts/`); DM Mono, da Google Fonts in `app/layout.tsx`, resta solo per i numeri dei punteggi. Il logo ESN è in intestazione, piè di pagina, accesso e menu della console.
+
+**Non allineato** (richiede un lavoro di grafica a parte, da chiedere esplicitamente):
+- il tema scuro: il sito è solo chiaro;
+- il testo corrente è spesso 14-15 px, mentre il design system chiede 16 px (le didascalie da 13 px sono a norma);
+- la scala di spaziatura a 4 px, la colonna centrata da 760 px e la barra di navigazione in basso su telefono: il sito ha il suo impianto, pensato per un evento a squadre;
+- il logo del design system porta la dicitura «Modena e Reggio Emilia»: per un evento nazionale di ESN Italy può non essere quella giusta. Se serve un logo ESN senza la sezione, si sostituiscono i due file in `public/logo/` e in `docs/assets/` e si adattano le proporzioni in `components/EsnLogo.tsx` (`npm test` dice se non tornano). Decisione di chi gestisce l'immagine di ESN Italy.
 
 ## Problemi comuni
 | Problema | Cosa fare |
@@ -272,6 +290,8 @@ npm run build      # Production build → static export in ./out (needs .env.loc
 
 ```
 app/
+  esn-tokens.css     ESN design-system tokens (the only file with hand-written colours)
+  globals.css        Shared styles: --neg-* aliases, buttons, forms, .esn-bar stripe
   (public)/          Public site (home, schedule, sports, overall, organizers)
   admin/             Back office (login, edition, sports, sections, matches,
                      draw, standings, seed) — gated by app/admin/layout.tsx
@@ -291,7 +311,7 @@ functions/
   src/index.ts       Cloud Function: recompute standings on any match write
   src/_shared/       COPY of lib/scoring, used server-side (see note below)
 firestore.rules      Security rules
-firebase.json        Hosting / Functions / Firestore / emulators config
+firebase.json        Hosting / Functions / Firestore / emulators config (npm run emulators)
 types/index.ts       Shared TypeScript types (Edition, Sport, Section, Match…)
 docs/                ARCHITECTURE.md and FEATURES.md (feature → code map)
 AGENTS.md            Conventions for AI coding agents
