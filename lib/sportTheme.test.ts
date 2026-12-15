@@ -9,6 +9,12 @@ describe('getSportTheme', () => {
     expect(getSportTheme('Volleyball').cssVar).toBe('var(--neg-blue)');
     expect(getSportTheme('Athletics').cssVar).toBe('var(--neg-pink)');
   });
+  it('uses the official ESN colours', () => {
+    expect(getSportTheme('Futsal').color).toBe('#7AC143');
+    expect(getSportTheme('Basket 3x3').color).toBe('#F47B20');
+    expect(getSportTheme('Beach Volleyball').color).toBe('#EC008C');
+    expect(getSportTheme('Volleyball').color).toBe('#00AEEF');
+  });
   it('falls back to neutral grey for unknown names', () => {
     expect(getSportTheme('Chess')).toEqual({ color: '#545454', cssVar: 'var(--neg-mute)', vector: '' });
   });
