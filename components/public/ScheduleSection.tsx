@@ -32,8 +32,7 @@ export default function ScheduleSection() {
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 40 }} className="schedule-hero-grid">
             <div style={{ flex: 1, paddingBottom: 40 }}>
               <div className="mono" style={{
-                fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase',
-                color: 'rgba(255,255,255,0.55)', marginBottom: 12,
+                fontSize: 13, color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)', marginBottom: 12,
               }}>
                 NEG {edition?.city || 'Cesenatico'} {edition?.year || 2026}
               </div>
@@ -42,14 +41,13 @@ export default function ScheduleSection() {
                 fontWeight: 700,
                 lineHeight: 0.92,
                 letterSpacing: '-0.02em',
-                textTransform: 'uppercase',
-                color: '#ffffff',
+                color: 'var(--neg-white)',
                 margin: '0 0 20px',
               }}>
                 Schedule
               </h1>
               <p style={{
-                color: 'rgba(255,255,255,0.55)',
+                color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)',
                 fontSize: '0.9rem',
                 lineHeight: 1.65,
                 maxWidth: 480,
@@ -83,9 +81,7 @@ export default function ScheduleSection() {
 
         {scheduleByDay.length === 0 ? (
           <p className="mono" style={{
-            fontSize: 12,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            fontSize: 13,
             color: 'var(--neg-mute)',
             paddingTop: 48,
             borderTop: '1px solid var(--neg-line)',
@@ -123,11 +119,9 @@ export default function ScheduleSection() {
                   >
                     <div style={{
                       fontFamily: 'var(--font-heading)',
-                      fontSize: 10,
+                      fontSize: 13,
                       fontWeight: 700,
-                      letterSpacing: '0.2em',
-                      textTransform: 'uppercase',
-                      opacity: isActive ? 0.65 : 0.45,
+                      color: isActive ? 'color-mix(in srgb, currentColor 80%, transparent)' : 'var(--neg-mute)',
                       marginBottom: 5,
                     }}>
                       {formatDayShort(day.date)}
@@ -138,15 +132,14 @@ export default function ScheduleSection() {
                       fontWeight: 700,
                       letterSpacing: '-0.01em',
                       lineHeight: 1,
-                      textTransform: 'uppercase',
                       marginBottom: 7,
                     }}>
                       {WEEKDAYS_LONG[wdIdx]}
                     </div>
                     <div style={{
-                      fontSize: 11,
+                      fontSize: 13,
                       fontFamily: 'var(--font-body)',
-                      opacity: isActive ? 0.65 : 0.45,
+                      color: isActive ? 'color-mix(in srgb, currentColor 80%, transparent)' : 'var(--neg-mute)',
                       lineHeight: 1.3,
                     }}>
                       {day.label}
@@ -162,16 +155,15 @@ export default function ScheduleSection() {
                 onClick={() => setActiveSport('all')}
                 className="sport-pill"
                 style={{
+                  minHeight: 'var(--tap)',
                   padding: '7px 18px',
                   borderRadius: 'var(--radius-xl)',
                   border: `1.5px solid ${activeSport === 'all' ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
                   background: activeSport === 'all' ? 'var(--neg-ink)' : 'transparent',
                   color: activeSport === 'all' ? 'var(--neg-paper)' : 'var(--neg-mute)',
                   fontFamily: 'var(--font-heading)',
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                 }}
@@ -179,7 +171,7 @@ export default function ScheduleSection() {
                 All Sports
               </button>
               {activeDaySports.map((sport) => {
-                const color = getSportTheme(sport.name).color;
+                const { color, ink } = getSportTheme(sport.name);
                 const isActive = activeSport === sport.id;
                 return (
                   <button
@@ -187,16 +179,15 @@ export default function ScheduleSection() {
                     onClick={() => setActiveSport(sport.id)}
                     className="sport-pill"
                     style={{
+                      minHeight: 'var(--tap)',
                       padding: '7px 18px',
                       borderRadius: 'var(--radius-xl)',
                       border: `1.5px solid ${isActive ? color : 'var(--neg-line)'}`,
-                      background: isActive ? color : 'transparent',
-                      color: isActive ? '#fff' : 'var(--neg-mute)',
+                      background: isActive ? `color-mix(in srgb, ${color} 16%, transparent)` : 'transparent',
+                      color: isActive ? ink : 'var(--neg-mute)',
                       fontFamily: 'var(--font-heading)',
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: 700,
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
                       cursor: 'pointer',
                       transition: 'all 0.15s',
                       display: 'inline-flex',
@@ -204,7 +195,7 @@ export default function ScheduleSection() {
                       gap: 6,
                     }}
                   >
-                    {sport.icon && <span style={{ fontSize: 13 }}>{sport.icon}</span>}
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} aria-hidden="true" />
                     {sport.name}
                   </button>
                 );
@@ -214,9 +205,7 @@ export default function ScheduleSection() {
             {/* Match list grouped by time */}
             {eventsByTime.length === 0 ? (
               <p className="mono" style={{
-                fontSize: 12,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
+                fontSize: 13,
                 color: 'var(--neg-mute)',
                 paddingTop: 32,
                 borderTop: '1px solid var(--neg-line)',

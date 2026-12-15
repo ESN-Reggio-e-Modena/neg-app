@@ -60,7 +60,7 @@ function BracketMatchCard({
         {outcome ? (
           <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.aDisplay}</span>
         ) : (
-          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--neg-mute)', flexShrink: 0 }}>—</span>
+          <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--neg-mute)', flexShrink: 0 }}>—</span>
         )}
       </div>
       {/* Team B */}
@@ -70,18 +70,18 @@ function BracketMatchCard({
         {outcome ? (
           <span className="mono" style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.88rem', flexShrink: 0 }}>{outcome.bDisplay}</span>
         ) : (
-          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--neg-mute)', flexShrink: 0 }}>—</span>
+          <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--neg-mute)', flexShrink: 0 }}>—</span>
         )}
       </div>
       {/* vs indicator for upcoming */}
       {isUpcoming && !isBye && (
         <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--neg-soft)' }}>
-          <span className="mono" style={{ fontSize: 9, letterSpacing: '0.2em', color: 'var(--neg-mute)', textTransform: 'uppercase' }}>vs</span>
+          <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>vs</span>
         </div>
       )}
       {isLive && (
         <div style={{ textAlign: 'center', padding: '2px 0', background: 'var(--neg-soft)' }}>
-          <span className="badge-live" style={{ fontSize: 9, padding: '1px 6px' }}>Live</span>
+          <span className="badge-live" style={{ fontSize: 13, padding: '1px 6px' }}>Live</span>
         </div>
       )}
     </div>
@@ -92,7 +92,7 @@ export function BracketTab({ sportId, sportMatches, matches, sectionMap, config 
   sportId: string; sportMatches: Match[]; matches: Match[]; sectionMap: Map<string, Section>; config: ReturnType<typeof sportConfigOf>;
 }) {
   const podium = buildPodium(sportId, matches, config.statType);
-  const medal = (p: number) => p === 1 ? '🥇' : p === 2 ? '🥈' : '🥉';
+  const medal = (p: number) => p === 1 ? '1st' : p === 2 ? '2nd' : '3rd';
   const medalLabel = (p: number) => p === 1 ? 'Gold' : p === 2 ? 'Silver' : 'Bronze';
 
   // Group matches by stage key; F and 3rd share a column
@@ -130,7 +130,7 @@ export function BracketTab({ sportId, sportMatches, matches, sectionMap, config 
                 <div key={row.sectionId} style={{ display: 'flex', alignItems: 'center', gap: 14, flex: '1 1 200px' }}>
                   <span style={{ fontSize: '2.2rem', lineHeight: 1 }}>{medal(row.placement)}</span>
                   <div>
-                    <div className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--neg-mute)', marginBottom: 4 }}>
+                    <div className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)', marginBottom: 4 }}>
                       {medalLabel(row.placement)} · {row.points} pts
                     </div>
                     <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--neg-ink)' }}>{section?.name ?? '—'}</div>
@@ -162,8 +162,7 @@ export function BracketTab({ sportId, sportMatches, matches, sectionMap, config 
                 <div key={stageKey} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 220 }}>
                   {/* Column heading */}
                   <div style={{
-                    fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 11,
-                    textTransform: 'uppercase', letterSpacing: '0.1em',
+                    fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13,
                     color: 'var(--neg-mute)', paddingBottom: 8,
                     borderBottom: '1px solid var(--neg-line)',
                   }}>
@@ -179,8 +178,7 @@ export function BracketTab({ sportId, sportMatches, matches, sectionMap, config 
                   {thirdMatches.length > 0 && (
                     <>
                       <div style={{
-                        fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 11,
-                        textTransform: 'uppercase', letterSpacing: '0.1em',
+                        fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13,
                         color: 'var(--neg-mute)', paddingBottom: 8, paddingTop: 4,
                         borderBottom: '1px solid var(--neg-line)',
                       }}>

@@ -49,17 +49,16 @@ export default function OverallPage() {
     <div className="page-shell" style={{ maxWidth: 1280, margin: '0 auto', padding: '64px 32px 120px' }}>
       {/* Page header */}
       <div style={{ marginBottom: 56, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div className="eyebrow" style={{ color: 'var(--neg-blue)' }}>Overall</div>
+        <div className="eyebrow" style={{ color: 'var(--accent-ink)' }}>Overall</div>
         <h1 style={{ fontSize: 'clamp(2.5rem, 6vw, 5rem)', lineHeight: 1 }}>
           Leaderboard
         </h1>
         {standings?.updatedAt && (
           <div suppressHydrationWarning style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
-            fontSize: 11, color: 'var(--neg-mute)',
+            fontSize: 13, color: 'var(--neg-mute)',
             fontFamily: 'var(--font-mono), monospace',
-            letterSpacing: '0.08em', textTransform: 'uppercase',
-          }}>
+            }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--neg-pink)', animation: 'pulse-dot 1.4s ease-in-out infinite' }} />
             Updated {formatDistanceToNow(new Date(standings.updatedAt), { addSuffix: true })}
           </div>
@@ -95,7 +94,7 @@ export default function OverallPage() {
                       <span className="mono" style={{
                         fontSize: 15, fontWeight: isTop3 ? 600 : 500,
                         color: isTop3 ? 'var(--neg-ink)' : 'var(--neg-mute)',
-                        letterSpacing: 0, fontVariantNumeric: 'tabular-nums',
+                        fontVariantNumeric: 'tabular-nums',
                       }}>
                         {String(rank).padStart(2, '0')}
                       </span>
@@ -111,7 +110,7 @@ export default function OverallPage() {
                             {section?.name ?? 'Unknown section'}
                           </div>
                           {section?.country && (
-                            <div className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)', marginTop: 3 }}>
+                            <div className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)', marginTop: 3 }}>
                               {section.country}
                             </div>
                           )}
@@ -127,16 +126,15 @@ export default function OverallPage() {
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
                               <span style={{
                                 fontSize: '0.9rem', fontWeight: 600,
-                                color: placement === 1 ? '#b8860b' : placement === 2 ? '#757575' : placement === 3 ? '#a0522d' : 'var(--neg-ink)',
+                                color: placement === 1 ? 'var(--warn)' : placement === 2 ? 'var(--ink-3)' : placement === 3 ? 'var(--t-orange-ink)' : 'var(--neg-ink)',
                                 letterSpacing: '-0.01em',
                               }}>
                                 {placement ? ordinal(placement) : '—'}
                               </span>
                               <span style={{
-                                fontSize: '0.68rem', color: 'var(--neg-mute)',
+                                fontSize: '0.8125rem', color: 'var(--neg-mute)',
                                 fontFamily: 'var(--font-mono), monospace',
-                                letterSpacing: '0.04em',
-                              }}>
+                                }}>
                                 {pts}pts
                               </span>
                             </div>
@@ -180,9 +178,9 @@ function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Reco
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
             {placements.map((p) => (
               <div key={p} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>{ordinal(p)}</span>
+                <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>{ordinal(p)}</span>
                 <span style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--neg-ink)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                  {pointsTable[p]} <span style={{ fontSize: '0.75rem', color: 'var(--neg-mute)' }}>pts</span>
+                  {pointsTable[p]} <span style={{ fontSize: '0.8125rem', color: 'var(--neg-mute)' }}>pts</span>
                 </span>
               </div>
             ))}
@@ -197,7 +195,7 @@ function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Reco
           minWidth: 260,
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <div className="eyebrow" style={{ color: 'var(--neg-mute)', fontSize: 10 }}>Official document</div>
+            <div className="eyebrow" style={{ color: 'var(--neg-mute)', fontSize: 13 }}>Official document</div>
             <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--neg-ink)' }}>{rulesLabel}</div>
           </div>
           <a
@@ -206,12 +204,11 @@ function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Reco
             download
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 7,
-              padding: '9px 16px',
-              background: 'var(--neg-ink)', color: '#fff',
+              minHeight: 'var(--tap)', padding: '9px 16px',
+              background: 'var(--neg-ink)', color: 'var(--neg-white)',
               borderRadius: 6, textDecoration: 'none',
               fontFamily: 'var(--font-heading)', fontWeight: 700,
-              fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em',
-              alignSelf: 'flex-start',
+              fontSize: 13, alignSelf: 'flex-start',
               transition: 'opacity 0.15s',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.8')}

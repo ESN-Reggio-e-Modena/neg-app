@@ -26,12 +26,11 @@ export function RulesTab({ sport, edition }: { sport: Sport; edition?: { rulesUr
           id={`rules-download-${sport.id}`}
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
-            padding: '10px 20px',
-            background: 'var(--neg-ink)', color: '#fff',
+            minHeight: 'var(--tap)', padding: '10px 20px',
+            background: 'var(--neg-ink)', color: 'var(--neg-white)',
             borderRadius: 6, textDecoration: 'none',
             fontFamily: 'var(--font-heading)', fontWeight: 700,
-            fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.08em',
-            transition: 'opacity 0.15s',
+            fontSize: 13, transition: 'opacity 0.15s',
             flexShrink: 0,
           }}
           onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.8')}
@@ -49,7 +48,7 @@ export function RulesTab({ sport, edition }: { sport: Sport; edition?: { rulesUr
       {/* PDF viewer — hidden on mobile */}
       <div className="rules-pdf-viewer" style={{
         border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)',
-        overflow: 'hidden', background: '#f5f5f5',
+        overflow: 'hidden', background: 'var(--neg-soft)',
       }}>
         <iframe
           src={`${pdfUrl}#toolbar=1&navpanes=0&scrollbar=1`}

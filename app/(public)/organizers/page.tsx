@@ -82,7 +82,7 @@ export default function OrganizersPage() {
           <div>
             <div
               className="eyebrow"
-              style={{ color: 'var(--neg-pink)', marginBottom: 4 }}
+              style={{ color: 'var(--t-magenta-ink)', marginBottom: 4 }}
             >
               Volunteers
             </div>

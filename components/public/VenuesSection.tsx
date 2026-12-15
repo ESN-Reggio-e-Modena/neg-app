@@ -97,9 +97,7 @@ export default function VenuesSection() {
           }}>
             {venues.length === 0 ? (
               <p className="mono" style={{
-                fontSize: 12,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
+                fontSize: 13,
                 color: 'var(--neg-mute)',
                 padding: '32px 0',
               }}>
@@ -124,16 +122,14 @@ export default function VenuesSection() {
                     width: '100%',
                     textAlign: 'left',
                     cursor: 'pointer',
-                    outline: 'none',
                     transition: 'all 0.15s ease',
                   }}
                   className="venue-row-btn"
                   data-active={activeVenue === v.name}
                 >
                   <span className="mono" style={{
-                    fontSize: 11,
+                    fontSize: 13,
                     color: 'var(--neg-mute)',
-                    letterSpacing: '0.08em',
                     fontVariantNumeric: 'tabular-nums',
                   }}>
                     {String(i + 1).padStart(2, '0')}
@@ -148,11 +144,11 @@ export default function VenuesSection() {
                   </span>
                   <span className="venue-indicator" style={{
                     fontSize: '0.9rem',
-                    color: 'var(--neg-blue)',
+                    color: 'var(--accent-ink)',
                     opacity: activeVenue === v.name ? 1 : 0,
                     transition: 'opacity 0.15s ease',
                   }}>
-                    📍
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
                   </span>
                 </button>
               ))
@@ -194,21 +190,16 @@ export default function VenuesSection() {
           gap: 48px;
           align-items: stretch;
         }
-        .venue-row-btn {
-          opacity: 0.75;
-        }
         .venue-row-btn:hover {
-          opacity: 1;
-          background: rgba(46, 49, 146, 0.02) !important;
+          background: color-mix(in srgb, var(--neg-ink) 2%, transparent) !important;
         }
         .venue-row-btn[data-active="true"] {
-          opacity: 1;
-          background: rgba(46, 49, 146, 0.04) !important;
+          background: color-mix(in srgb, var(--neg-ink) 4%, transparent) !important;
           padding-left: 8px !important;
           padding-right: 8px !important;
         }
         .venue-row-btn[data-active="true"] .venue-name {
-          color: var(--neg-blue) !important;
+          color: var(--accent-ink) !important;
         }
         @media (max-width: 820px) {
           .venues-grid-layout {

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCurrentEdition } from '@/lib/edition';
+import EsnLogo from './EsnLogo';
 
 const footerLinks = [
   { href: '/', label: 'Overview' },
@@ -28,7 +29,7 @@ export default function Footer() {
       }} className="footer-grid">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-            <Image src="/logo.png" alt="NEG" width={40} height={28} style={{ height: 'auto' }} />
+            <Image src="/logo.png" alt="NEG" width={40} height={40} />
             <span style={{
               fontWeight: 600,
               fontSize: '1rem',
@@ -51,7 +52,7 @@ export default function Footer() {
 
         <div>
           <div className="eyebrow" style={{ marginBottom: 18 }}>Pages</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {footerLinks.map((l) => (
               <Link
                 key={l.href}
@@ -66,6 +67,7 @@ export default function Footer() {
 
         <div>
           <div className="eyebrow" style={{ marginBottom: 18 }}>Organised by</div>
+          <div style={{ marginBottom: 12 }}><EsnLogo height={40} /></div>
           <div style={{ fontSize: '0.92rem', color: 'var(--neg-ink)' }}>ESN Italy</div>
           <div style={{ fontSize: '0.85rem', color: 'var(--neg-mute)', marginTop: 4 }}>
             Erasmus Student Network
@@ -85,25 +87,24 @@ export default function Footer() {
         gap: 12,
       }}>
         <div className="mono" style={{
-          fontSize: '10px',
+          fontSize: '0.8125rem',
           color: 'var(--neg-mute)',
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-        }}>
+          }}>
           © {new Date().getFullYear()} NEG · All rights reserved
         </div>
         <div className="mono" style={{
-          fontSize: '10px',
+          fontSize: '0.8125rem',
           color: 'var(--neg-mute)',
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-        }}>
+          }}>
           {edition?.city || 'Cesenatico'} · {edition?.country || 'Italy'}
         </div>
       </div>
 
       <style>{`
         .footer-link {
+          display: inline-flex;
+          align-items: center;
+          min-height: var(--tap);
           font-size: 0.92rem;
           color: var(--neg-mute);
           text-decoration: none;

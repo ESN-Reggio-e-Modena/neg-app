@@ -40,7 +40,7 @@ export default function LeaderboardPreview() {
               Leaderboard
             </h2>
           </div>
-          <Link href="/overall" className="btn-ghost" style={{ fontSize: 12, padding: '10px 18px' }}>
+          <Link href="/overall" className="btn-ghost" style={{ fontSize: 13, padding: '10px 18px' }}>
             View Full Standings →
           </Link>
         </div>
@@ -67,7 +67,7 @@ export default function LeaderboardPreview() {
                   const iso = emojiToIso(section?.flagEmoji);
                   const rank = i + 1;
                   const isTop3 = rank <= 3;
-                  const medalColor = rank === 1 ? '#FFD700' : rank === 2 ? '#C0C0C0' : rank === 3 ? '#CD7F32' : null;
+                  const medalColor = rank === 1 ? 'var(--neg-orange)' : rank === 2 ? 'var(--ink-3)' : rank === 3 ? 'var(--t-orange-ink)' : null;
 
                   return (
                     <tr
@@ -112,7 +112,7 @@ export default function LeaderboardPreview() {
                               {section?.name ?? 'Unknown section'}
                             </div>
                             {section?.country && (
-                              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)', marginTop: 2 }}>
+                              <div className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)', marginTop: 2 }}>
                                 {section.country}
                               </div>
                             )}
@@ -141,7 +141,7 @@ export default function LeaderboardPreview() {
 
       <style>{`
         .leaderboard-row:hover {
-          background: rgba(46, 49, 146, 0.02) !important;
+          background: color-mix(in srgb, var(--neg-ink) 2%, transparent) !important;
         }
       `}</style>
     </section>

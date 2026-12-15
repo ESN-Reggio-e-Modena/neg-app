@@ -17,7 +17,7 @@ export function useSportData(sportId: string) {
   const sectionMap   = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
   const sport        = sports.find((s) => s.id === sportId);
   const sportMatches = useMemo(() => matches.filter((m) => m.sportId === sportId), [matches, sportId]);
-  const theme        = sport ? getSportTheme(sport.name) : { color: '#545454', cssVar: 'var(--neg-mute)', vector: '' };
+  const theme        = sport ? getSportTheme(sport.name) : { color: 'var(--neg-mute)', cssVar: 'var(--neg-mute)', vector: '' };
 
   const groupLabels = useMemo(() => getGroupLabels(sportMatches), [sportMatches]);
   const config = useMemo(() => (sport ? sportConfigOf(sport) : DEFAULT_CONFIG), [sport]);

@@ -49,9 +49,7 @@ export default function SectionsGrid() {
 
         {sorted.length === 0 ? (
           <p className="mono" style={{
-            fontSize: 12,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            fontSize: 13,
             color: 'var(--neg-mute)',
             paddingTop: 48,
             borderTop: '1px solid var(--neg-line)',
@@ -107,9 +105,7 @@ export default function SectionsGrid() {
                     </div>
                     {section.country && (
                       <div className="mono" style={{
-                        fontSize: 10,
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
+                        fontSize: 13,
                         color: 'var(--neg-mute)',
                         marginTop: 4,
                       }}>

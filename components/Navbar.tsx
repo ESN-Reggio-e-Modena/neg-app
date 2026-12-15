@@ -30,36 +30,37 @@ export default function Navbar() {
 
   // Dark text on white background
   const logoInk   = 'var(--neg-ink)';
-  const logoAccent = 'var(--neg-blue)';
+  const logoAccent = 'var(--accent-ink)';
   const logoYear  = 'var(--neg-ink)';
-  const linkColor = 'rgba(0,0,0,0.55)';
+  const linkColor = 'var(--ink-2)';
 
   return (
     <>
       <header style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
-        background: transparent ? 'transparent' : '#ffffff',
-        borderBottom: transparent ? '1px solid transparent' : '1px solid rgba(0,0,0,0.08)',
+        background: transparent ? 'transparent' : 'var(--neg-white)',
+        borderBottom: transparent ? '1px solid transparent' : '1px solid color-mix(in srgb, var(--ink) 8%, transparent)',
         transition: 'background 0.3s ease, border-color 0.3s ease',
       }}>
+        <div className="esn-bar" aria-hidden="true" />
         <div className="nav-inner" style={{
           maxWidth: 1280, margin: '0 auto', padding: '0 32px',
           display: 'flex', alignItems: 'center', gap: 24,
           height: 60,
         }}>
           {/* ESN logo + NEG wordmark */}
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 0, textDecoration: 'none', flexShrink: 0 }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 0, minHeight: 'var(--tap)', textDecoration: 'none', flexShrink: 0 }}>
             <span className="nav-esn"><EsnLogo height={32} /></span>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoInk, lineHeight: 1, transition: 'color 0.3s' }}>NEG</span>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoAccent, lineHeight: 1 }}>ITALY</span>
-            <span style={{ display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.55rem', letterSpacing: '-0.01em', lineHeight: 1.05, marginLeft: 3, paddingTop: 2, alignSelf: 'flex-start' }}>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', color: logoInk, lineHeight: 1, transition: 'color 0.3s' }}>NEG</span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', color: logoAccent, lineHeight: 1 }}>ITALY</span>
+            <span style={{ display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.8125rem', letterSpacing: '-0.01em', lineHeight: 1.05, marginLeft: 3, paddingTop: 2, alignSelf: 'flex-start' }}>
               <span style={{ color: logoAccent }}>20</span>
               <span style={{ color: logoYear, transition: 'color 0.3s' }}>26</span>
             </span>
           </Link>
 
           {/* Desktop nav */}
-          <nav style={{ display: 'flex', gap: 0, alignItems: 'center', marginLeft: 'auto' }} className="desktop-nav">
+          <nav style={{ display: 'flex', gap: 8, alignItems: 'center', marginLeft: 'auto' }} className="desktop-nav">
             {staticLinks.map(({ href, label }) => {
               const active = isActive(href);
               return (
@@ -100,14 +101,14 @@ export default function Navbar() {
 
           {/* Mobile toggle */}
           <button aria-label="Toggle menu" onClick={() => setOpen((o) => !o)} className="mobile-menu-btn"
-            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', padding: 6, color: 'var(--neg-ink)', marginLeft: 'auto' }}>
+            style={{ display: 'none', alignItems: 'center', justifyContent: 'center', width: 'var(--tap)', height: 'var(--tap)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--neg-ink)', marginLeft: 'auto' }}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
 
         {/* Mobile menu */}
         {open && (
-          <div style={{ borderTop: '1px solid rgba(0,0,0,0.08)', background: '#ffffff', padding: '8px 24px 20px' }}>
+          <div style={{ borderTop: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)', background: 'var(--neg-white)', padding: '8px 24px 20px' }}>
             {[...staticLinks, ...sports.map((s) => ({ href: `/sports/${s.id}`, label: s.name, _sport: s })), ...trailingLinks].map((link) => {
               const active = isActive(link.href);
               const sport  = '_sport' in link ? link._sport as Sport : undefined;
@@ -117,10 +118,9 @@ export default function Navbar() {
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '13px 4px',
                   fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.82rem',
-                  textTransform: 'uppercase', letterSpacing: '0.08em',
-                  color: active ? 'var(--neg-ink)' : 'rgba(0,0,0,0.5)',
+                  color: active ? 'var(--neg-ink)' : 'var(--ink-2)',
                   textDecoration: 'none',
-                  borderBottom: '1px solid rgba(0,0,0,0.07)',
+                  borderBottom: '1px solid color-mix(in srgb, var(--ink) 7%, transparent)',
                 }}>
                   {theme && <span style={{ width: 8, height: 8, borderRadius: '50%', background: theme.color, flexShrink: 0 }} />}
                   {link.label}
@@ -135,12 +135,11 @@ export default function Navbar() {
         <style>{`
           .nav-link {
             position: relative;
-            padding: 8px 12px;
+            min-height: var(--tap);
+            padding: 8px 8px;
             font-family: var(--font-heading);
-            font-size: 12px;
+            font-size: 0.8125rem;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
@@ -159,7 +158,7 @@ export default function Navbar() {
           .nav-link::after {
             content: '';
             position: absolute;
-            left: 12px; right: 12px; bottom: 2px;
+            left: 8px; right: 8px; bottom: 2px;
             height: 2px;
             background: var(--neg-ink);
             transform: scaleX(0);
@@ -180,7 +179,7 @@ export default function Navbar() {
         `}</style>
       </header>
 
-      <div style={{ height: 64 }} aria-hidden="true" />
+      <div style={{ height: 68 }} aria-hidden="true" />
     </>
   );
 }

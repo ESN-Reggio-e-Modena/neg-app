@@ -34,7 +34,7 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
             <div style={{ paddingBottom: 40 }}>
               {/* Eyebrow stats */}
               {(groupLabels.length > 0 || teamCount > 0) && (
-                <div className="mono" style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.75)', marginBottom: 16, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                <div className="mono" style={{ fontSize: 13, color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)', marginBottom: 16, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                   {groupLabels.length > 0 && <span>{groupLabels.length} {groupLabels.length === 1 ? 'Group' : 'Groups'}</span>}
                   {groupLabels.length > 0 && sport.advancing > 0 && <span>·</span>}
                   {sport.advancing > 0 && <span>Top {sport.advancing} advance</span>}
@@ -42,7 +42,7 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
                 </div>
               )}
 
-              <h1 style={{ fontSize: 'clamp(4rem, 10vw, 8rem)', color: '#ffffff', lineHeight: 0.9, marginBottom: 40 }}>
+              <h1 style={{ fontSize: 'clamp(4rem, 10vw, 8rem)', color: 'var(--neg-white)', lineHeight: 0.9, marginBottom: 40 }}>
                 {sport.name}
               </h1>
 
@@ -50,20 +50,20 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
               <div style={{ display: 'flex', gap: 40, flexWrap: 'wrap' }}>
                 {topVenue && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Venue</span>
-                    <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.95rem', color: '#ffffff', letterSpacing: '0.02em', textTransform: 'uppercase' }}>{topVenue}</span>
+                    <span className="mono" style={{ fontSize: 13, color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)' }}>Venue</span>
+                    <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--neg-white)' }}>{topVenue}</span>
                   </div>
                 )}
                 {totalMatches > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Played</span>
-                    <span className="mono" style={{ fontSize: '1.4rem', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.02em' }}>{playedCount} / {totalMatches}</span>
+                    <span className="mono" style={{ fontSize: 13, color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)' }}>Played</span>
+                    <span className="mono" style={{ fontSize: '1.4rem', fontWeight: 500, color: 'var(--neg-white)', letterSpacing: '-0.02em' }}>{playedCount} / {totalMatches}</span>
                   </div>
                 )}
                 {liveCount > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Live now</span>
-                    <span className="mono" style={{ fontSize: '1.4rem', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.02em' }}>{liveCount}</span>
+                    <span className="mono" style={{ fontSize: 13, color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)' }}>Live now</span>
+                    <span className="mono" style={{ fontSize: '1.4rem', fontWeight: 500, color: 'var(--neg-white)', letterSpacing: '-0.02em' }}>{liveCount}</span>
                   </div>
                 )}
               </div>
@@ -81,16 +81,15 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
       </section>
 
       {/* Tab navigation — on white background, below the coloured hero */}
-      <div style={{ borderBottom: '1px solid var(--neg-line)', background: '#ffffff' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 48px', display: 'flex', gap: 0 }} className="sport-tabs-inner">
+      <div style={{ borderBottom: '1px solid var(--neg-line)', background: 'var(--neg-white)' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 48px', display: 'flex', gap: 8 }} className="sport-tabs-inner">
           {TABS.map(({ id, label }) => (
             <button key={id} onClick={() => setTab(id)} style={{
-              padding: '16px 20px',
+              padding: '16px 12px',
               background: 'transparent', border: 'none',
               borderBottom: tab === id ? `2px solid var(--neg-ink)` : '2px solid transparent',
               marginBottom: -1,
-              fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 12,
-              textTransform: 'uppercase', letterSpacing: '0.08em',
+              fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13,
               color: tab === id ? 'var(--neg-ink)' : 'var(--neg-mute)',
               cursor: 'pointer',
               transition: 'color 0.15s, border-color 0.15s',

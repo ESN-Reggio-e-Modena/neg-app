@@ -49,7 +49,7 @@ export default function Countdown({ targetIso, startMs, endMs }: CountdownProps)
 
       {showCountdown && (
         <div className="hero-countdown-area">
-          <div className="eyebrow" style={{ color: 'var(--neg-blue)', marginBottom: 16, letterSpacing: '0.15em', fontSize: 11 }}>
+          <div className="eyebrow" style={{ color: 'var(--accent-ink)', marginBottom: 16, fontSize: 13 }}>
             Opening Ceremony countdown
           </div>
           <div className="hero-countdown-units">
@@ -69,7 +69,7 @@ export default function Countdown({ targetIso, startMs, endMs }: CountdownProps)
                 >
                   {pad2(u.value)}
                 </span>
-                <span className="eyebrow" style={{ color: 'var(--neg-mute)', fontSize: 9, marginTop: 6, fontWeight: 500, letterSpacing: '0.05em' }}>
+                <span className="eyebrow" style={{ color: 'var(--neg-mute)', fontSize: 13, marginTop: 6, fontWeight: 500 }}>
                   {u.label}
                 </span>
                 {i < units.length - 1 && (
@@ -84,7 +84,7 @@ export default function Countdown({ targetIso, startMs, endMs }: CountdownProps)
       {mounted && isLive && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14 }}>
           <span className="badge-live" style={{
-            fontSize: 11,
+            fontSize: 13,
             padding: '6px 14px',
             background: 'var(--neg-paper)',
             borderColor: 'var(--neg-pink)',
@@ -95,7 +95,7 @@ export default function Countdown({ targetIso, startMs, endMs }: CountdownProps)
             The games are under way! Follow live brackets and match schedule.
           </p>
           <Link href="/overall" className="btn-primary" style={{
-            fontSize: 12,
+            fontSize: 13,
             padding: '10px 18px',
           }}>
             View Leaderboard →
@@ -105,14 +105,14 @@ export default function Countdown({ targetIso, startMs, endMs }: CountdownProps)
 
       {mounted && isFinished && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14 }}>
-          <div className="eyebrow" style={{ color: 'var(--neg-mute)', letterSpacing: '0.15em' }}>
+          <div className="eyebrow" style={{ color: 'var(--neg-mute)' }}>
             Edition Concluded
           </div>
           <p style={{ color: 'var(--neg-mute)', fontSize: '0.98rem', margin: 0 }}>
             The matches have completed. View the final overall leaderboard.
           </p>
           <Link href="/overall" className="btn-primary" style={{
-            fontSize: 12,
+            fontSize: 13,
             padding: '10px 18px',
           }}>
             Final Standings →
@@ -122,7 +122,7 @@ export default function Countdown({ targetIso, startMs, endMs }: CountdownProps)
 
       {mounted && !isLive && !isFinished && !showCountdown && (
         <div style={{ padding: '8px 0' }}>
-          <div className="eyebrow" style={{ color: 'var(--neg-mute)', letterSpacing: '0.15em' }}>
+          <div className="eyebrow" style={{ color: 'var(--neg-mute)' }}>
             Dates to be announced
           </div>
           <p style={{ color: 'var(--neg-mute)', fontSize: '0.95rem', marginTop: 8, marginBottom: 0 }}>

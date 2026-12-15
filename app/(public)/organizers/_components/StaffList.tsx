@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
+import { inkOf } from '@/lib/sportTheme';
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 
@@ -93,7 +94,6 @@ function StaffMemberCard({ name, photo }: { name: string; photo?: string }) {
             fontWeight: 700,
             fontSize: '1rem',
             color: 'var(--neg-ink)',
-            textTransform: 'uppercase',
             letterSpacing: '-0.01em',
             lineHeight: 1.1,
           }}
@@ -162,7 +162,7 @@ export default function StaffList() {
             />
             <span
               className="eyebrow"
-              style={{ color: `var(${accentVar})`, fontSize: 11 }}
+              style={{ color: inkOf(accentVar), fontSize: 13 }}
             >
               {team}
             </span>

@@ -95,10 +95,10 @@ function SportCard({ sport, matches }: {
       className="sport-card"
       style={{
         '--card-color': theme.color,
-        background: theme.color,
+        background: theme.fill,
         borderRadius: 'var(--radius-lg)',
         padding: 'clamp(24px, 3vw, 32px)',
-        color: '#ffffff',
+        color: theme.on,
         position: 'relative',
         overflow: 'hidden',
         display: 'flex',
@@ -138,10 +138,8 @@ function SportCard({ sport, matches }: {
       {/* Top row: stats + LIVE badge */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
         <div className="mono" style={{
-          fontSize: 10,
-          letterSpacing: '0.16em',
-          textTransform: 'uppercase',
-          color: 'rgba(255,255,255,0.8)',
+          fontSize: 13,
+          color: 'inherit',
           lineHeight: 1.5,
         }}>
           {teamCount > 0 && <span>{teamCount} Teams</span>}
@@ -156,22 +154,19 @@ function SportCard({ sport, matches }: {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 5,
-            fontSize: 10,
+            fontSize: 13,
             fontFamily: 'var(--font-heading)',
             fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.14em',
-            background: 'rgba(255,255,255,0.2)',
-            backdropFilter: 'blur(4px)',
+            background: 'color-mix(in srgb, currentColor 20%, transparent)',
             padding: '4px 10px',
             borderRadius: 'var(--radius-xl)',
-            color: '#ffffff',
+            color: 'inherit',
           }}>
             <span style={{
               width: 6,
               height: 6,
               borderRadius: '50%',
-              background: '#ffffff',
+              background: 'currentColor',
               animation: 'pulse-dot 1.4s ease-in-out infinite',
             }} />
             Live
@@ -186,8 +181,7 @@ function SportCard({ sport, matches }: {
           fontWeight: 700,
           lineHeight: 0.95,
           letterSpacing: '-0.01em',
-          textTransform: 'uppercase',
-          color: '#ffffff',
+          color: 'inherit',
           margin: '20px 0 16px',
         }}>
           {sport.name}
@@ -198,10 +192,8 @@ function SportCard({ sport, matches }: {
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {totalMatches > 0 && (
           <div className="mono" style={{
-            fontSize: 10,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            color: 'rgba(255,255,255,0.75)',
+            fontSize: 13,
+            color: 'inherit',
             display: 'flex',
             gap: 16,
           }}>
@@ -210,27 +202,24 @@ function SportCard({ sport, matches }: {
           </div>
         )}
         <div style={{
-          fontSize: 11,
+          fontSize: 13,
           fontFamily: 'var(--font-heading)',
           fontWeight: 700,
-          textTransform: 'uppercase',
-          letterSpacing: '0.1em',
-          color: 'rgba(255,255,255,0.85)',
+          color: 'inherit',
           display: 'flex',
           gap: 8,
           alignItems: 'center',
         }}>
           <span>Standings</span>
-          <span style={{ opacity: 0.4 }}>·</span>
+          <span style={{ color: 'inherit' }}>·</span>
           <span>Bracket</span>
-          <span style={{ opacity: 0.4, marginLeft: 2 }}>→</span>
+          <span style={{ color: 'inherit', marginLeft: 2 }}>→</span>
         </div>
       </div>
 
       <style>{`
         .sport-card:hover {
           transform: translateY(-4px);
-          box-shadow: 0 12px 32px rgba(0,0,0,0.18);
         }
       `}</style>
     </Link>
