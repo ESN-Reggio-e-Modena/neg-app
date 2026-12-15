@@ -9,18 +9,10 @@ import { subscribeSports } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
 import type { Sport } from '@/types';
+import EsnLogo from './EsnLogo';
 
 const staticLinks  = [{ href: '/', label: 'Home' }, { href: '/schedule', label: 'Schedule' }];
 const trailingLinks = [{ href: '/overall', label: 'Leaderboard' }, { href: '/organizers', label: 'Organizers' }];
-
-function formatNavDate(start?: string, end?: string) {
-  if (!start || !end) return '';
-  const s = start.match(/(\d{4})-(\d{2})-(\d{2})/);
-  const e = end.match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (!s || !e) return '';
-  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  return `${Number(s[3])}–${Number(e[3])} ${months[Number(e[2]) - 1]} ${e[1]}`;
-}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -28,8 +20,7 @@ export default function Navbar() {
 
   const transparent = false;
 
-  const { editionId, edition } = useCurrentEdition();
-  const dateLabel = formatNavDate(edition?.startDate, edition?.endDate);
+  const { editionId } = useCurrentEdition();
 
   const allSports = useEditionData<Sport[]>(editionId, subscribeSports, []);
   const sports = useMemo(() => allSports.filter((s) => s.active), [allSports]);
@@ -42,7 +33,6 @@ export default function Navbar() {
   const logoAccent = 'var(--neg-blue)';
   const logoYear  = 'var(--neg-ink)';
   const linkColor = 'rgba(0,0,0,0.55)';
-  const dateColor = 'rgba(0,0,0,0.4)';
 
   return (
     <>
@@ -57,8 +47,9 @@ export default function Navbar() {
           display: 'flex', alignItems: 'center', gap: 24,
           height: 60,
         }}>
-          {/* Logo + date */}
+          {/* ESN logo + NEG wordmark */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 0, textDecoration: 'none', flexShrink: 0 }}>
+            <span className="nav-esn"><EsnLogo height={32} /></span>
             <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoInk, lineHeight: 1, transition: 'color 0.3s' }}>NEG</span>
             <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', textTransform: 'uppercase', color: logoAccent, lineHeight: 1 }}>ITALY</span>
             <span style={{ display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.55rem', letterSpacing: '-0.01em', lineHeight: 1.05, marginLeft: 3, paddingTop: 2, alignSelf: 'flex-start' }}>
@@ -66,16 +57,6 @@ export default function Navbar() {
               <span style={{ color: logoYear, transition: 'color 0.3s' }}>26</span>
             </span>
           </Link>
-
-          {dateLabel && (
-            <span className="mono date-label" style={{
-              fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase',
-              color: dateColor, transition: 'color 0.3s',
-              whiteSpace: 'nowrap',
-            }}>
-              {dateLabel}
-            </span>
-          )}
 
           {/* Desktop nav */}
           <nav style={{ display: 'flex', gap: 0, alignItems: 'center', marginLeft: 'auto' }} className="desktop-nav">
@@ -167,6 +148,13 @@ export default function Navbar() {
             white-space: nowrap;
             transition: color 0.15s;
           }
+          .nav-esn {
+            display: flex;
+            align-items: center;
+            margin-right: 14px;
+            padding-right: 14px;
+            border-right: 1px solid var(--neg-line);
+          }
           /* underline for active/hovered links */
           .nav-link::after {
             content: '';
@@ -181,12 +169,12 @@ export default function Navbar() {
           .nav-link[data-active="true"]::after,
           .nav-link:hover::after { transform: scaleX(1); }
 
-          @media (max-width: 900px) {
-            .date-label { display: none !important; }
-          }
-          @media (max-width: 820px) {
+          /* Logo + 4 sports need ~1200px of header: below 1280px the menu button takes over */
+          @media (max-width: 1279px) {
             .desktop-nav { display: none !important; }
             .mobile-menu-btn { display: flex !important; }
+          }
+          @media (max-width: 820px) {
             .nav-inner { padding: 0 20px !important; }
           }
         `}</style>
