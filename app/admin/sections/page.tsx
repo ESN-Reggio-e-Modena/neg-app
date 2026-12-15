@@ -86,11 +86,11 @@ export default function SectionsPage() {
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {sports.filter((sp) => s.sportIds.includes(sp.id)).map((sp) => (
                         <span key={sp.id} style={{
-                          background: 'rgba(0,174,239,0.08)',
-                          color: 'var(--neg-cyan)',
+                          background: 'color-mix(in srgb, var(--neg-blue) 8%, transparent)',
+                          color: 'var(--accent-ink)',
                           padding: '2px 10px',
                           borderRadius: 999,
-                          fontSize: '0.75rem',
+                          fontSize: '0.8125rem',
                           fontWeight: 600,
                         }}>{sp.icon} {sp.name}</span>
                       ))}
@@ -102,10 +102,7 @@ export default function SectionsPage() {
                       <button className="btn-ghost" style={{ padding: '6px 12px', fontSize: '0.82rem' }} onClick={() => openEdit(s)}>
                         <Edit2 size={13} /> Edit
                       </button>
-                      <button
-                        onClick={() => handleDelete(s)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 6 }}
-                      >
+                      <button className="icon-btn" title="Delete" aria-label="Delete section" onClick={() => handleDelete(s)}>
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -124,10 +121,10 @@ export default function SectionsPage() {
                     <span style={{ fontSize: '1.5rem' }}>{s.flagEmoji}</span>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
-                      <div style={{ color: 'var(--neg-grey)', fontSize: '0.8rem' }}>{s.country || '—'}</div>
+                      <div style={{ color: 'var(--neg-grey)', fontSize: '0.8125rem' }}>{s.country || '—'}</div>
                     </div>
                   </div>
-                  <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.72rem' }} onClick={() => openEdit(s)}>
+                  <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.8125rem' }} onClick={() => openEdit(s)}>
                     <Edit2 size={12} /> Edit
                   </button>
                 </div>
@@ -135,21 +132,21 @@ export default function SectionsPage() {
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
                   {sports.filter((sp) => s.sportIds.includes(sp.id)).map((sp) => (
                     <span key={sp.id} style={{
-                      background: 'rgba(0,174,239,0.08)',
-                      color: 'var(--neg-cyan)',
+                      background: 'color-mix(in srgb, var(--neg-blue) 8%, transparent)',
+                      color: 'var(--accent-ink)',
                       padding: '2px 10px',
                       borderRadius: 999,
-                      fontSize: '0.75rem',
+                      fontSize: '0.8125rem',
                       fontWeight: 600,
                     }}>{sp.icon} {sp.name}</span>
                   ))}
-                  {s.sportIds.length === 0 && <span style={{ color: 'var(--neg-grey)', fontSize: '0.8rem' }}>None assigned</span>}
+                  {s.sportIds.length === 0 && <span style={{ color: 'var(--neg-grey)', fontSize: '0.8125rem' }}>None assigned</span>}
                 </div>
 
                 <div style={{ marginTop: 10 }}>
                   <button
                     className="btn-ghost"
-                    style={{ padding: '8px 12px', fontSize: '0.72rem' }}
+                    style={{ padding: '8px 12px', fontSize: '0.8125rem' }}
                     onClick={() => handleDelete(s)}
                   >
                     <Trash2 size={12} /> Delete
@@ -166,7 +163,7 @@ export default function SectionsPage() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
               <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Section' : 'Add Section'}</h2>
-              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)' }}>
+              <button className="icon-btn" aria-label="Close" onClick={closeModal}>
                 <X size={20} />
               </button>
             </div>
@@ -201,23 +198,22 @@ export default function SectionsPage() {
                 <div className="form-label" style={{ marginBottom: 10 }}>Sports Participation</div>
                 {sports.length === 0 ? (
                   <div style={{ fontSize: '0.85rem', color: 'var(--neg-grey)' }}>
-                    No sports defined yet. <Link href="/admin/sports" style={{ color: 'var(--neg-cyan)' }}>Add sports first</Link>.
+                    No sports defined yet. <Link href="/admin/sports" style={{ color: 'var(--accent-ink)' }}>Add sports first</Link>.
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {sports.map((sp) => (
-                      <label key={sp.id} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+                      <label key={sp.id} className="check-row">
                         <input type="checkbox" checked={form.sportIds.includes(sp.id)}
-                          onChange={() => toggleSport(sp.id)}
-                          style={{ width: 16, height: 16, accentColor: 'var(--neg-cyan)', cursor: 'pointer' }} />
-                        <span style={{ fontSize: '0.9rem' }}>{sp.icon} {sp.name}</span>
+                          onChange={() => toggleSport(sp.id)} />
+                        <span>{sp.icon} {sp.name}</span>
                       </label>
                     ))}
                   </div>
                 )}
               </div>
 
-              {error && <div style={{ color: 'var(--neg-magenta)', fontSize: '0.85rem' }}>{error}</div>}
+              {error && <div style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</div>}
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
                 <button className="btn-ghost" onClick={closeModal}>Cancel</button>

@@ -6,14 +6,19 @@ import { getAuditLog } from '@/lib/firestore';
 import { formatDatetime } from '@/lib/time';
 import type { AuditEntry } from '@/types';
 
+const OK     = { bg: 'var(--ok-bg)',     fg: 'var(--ok)' };
+const INFO   = { bg: 'var(--info-bg)',   fg: 'var(--info)' };
+const WARN   = { bg: 'var(--warn-bg)',   fg: 'var(--warn)' };
+const DANGER = { bg: 'var(--danger-bg)', fg: 'var(--danger)' };
+
 const ACTION_STYLES: Record<string, { bg: string; fg: string }> = {
-  create:      { bg: 'rgba(122,193,67,0.14)', fg: 'var(--neg-green)' },
-  update:      { bg: 'rgba(0,174,239,0.12)',  fg: 'var(--neg-blue)' },
-  delete:      { bg: 'rgba(236,0,140,0.10)',  fg: 'var(--neg-magenta)' },
-  'set-current': { bg: 'rgba(244,121,32,0.12)', fg: 'var(--neg-orange)' },
-  'apply-draw': { bg: 'rgba(122,193,67,0.14)', fg: 'var(--neg-green)' },
-  seed:        { bg: 'rgba(122,193,67,0.14)', fg: 'var(--neg-green)' },
-  wipe:        { bg: 'rgba(236,0,140,0.10)',  fg: 'var(--neg-magenta)' },
+  create: OK,
+  update: INFO,
+  delete: DANGER,
+  'set-current': WARN,
+  'apply-draw': OK,
+  seed: OK,
+  wipe: DANGER,
 };
 
 export default function AdminAuditPage() {
@@ -41,7 +46,7 @@ export default function AdminAuditPage() {
     <div className="page-shell" style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 32px 80px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <div className="eyebrow" style={{ color: 'var(--neg-blue)' }}>Admin</div>
+          <div className="eyebrow" style={{ color: 'var(--accent-ink)' }}>Admin</div>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Audit Log</h1>
           <p style={{ color: 'var(--neg-grey)', fontSize: '0.9rem', marginTop: 4 }}>
             Append-only trail of admin mutations (latest {Math.min(entries.length, 100)}).
@@ -53,7 +58,7 @@ export default function AdminAuditPage() {
       </div>
 
       {error && (
-        <div className="card" style={{ padding: 16, marginBottom: 16, color: 'var(--neg-magenta)' }}>{error}</div>
+        <div className="card" style={{ padding: 16, marginBottom: 16, color: 'var(--danger)' }}>{error}</div>
       )}
       {loading && entries.length === 0 && <div style={{ color: 'var(--neg-grey)' }}>Loading…</div>}
       {!loading && !error && entries.length === 0 && (
@@ -87,7 +92,7 @@ export default function AdminAuditPage() {
                   {e.adminEmail}
                 </span>
                 <span style={{
-                  fontSize: '0.75rem', fontWeight: 700, padding: '3px 10px', borderRadius: 999,
+                  fontSize: '0.8125rem', fontWeight: 700, padding: '3px 10px', borderRadius: 999,
                   background: style.bg, color: style.fg,
                 }}>
                   {e.action}
@@ -95,7 +100,7 @@ export default function AdminAuditPage() {
                 <span style={{ fontSize: '0.85rem', color: 'var(--neg-ink)' }}>
                   {e.entity}<span style={{ color: 'var(--neg-mute)' }}> · {e.entityId}</span>
                 </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--neg-mute)' }}>{hasDiff ? (expanded ? '▾' : '▸') : ''}</span>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--neg-mute)' }}>{hasDiff ? (expanded ? '▾' : '▸') : ''}</span>
               </button>
               {expanded && (
                 <div style={{ padding: '0 20px 16px', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -114,10 +119,10 @@ export default function AdminAuditPage() {
 function JsonBlock({ label, value }: { label: string; value: Record<string, unknown> }) {
   return (
     <div style={{ flex: '1 1 320px' }}>
-      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--neg-grey)', marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--neg-grey)', marginBottom: 4 }}>{label}</div>
       <pre style={{
-        margin: 0, padding: 12, background: 'var(--neg-off)', borderRadius: 8,
-        fontSize: '0.78rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+        margin: 0, padding: 12, background: 'var(--neg-off)', borderRadius: 'var(--radius-md)',
+        fontSize: '0.8125rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
       }}>
         {JSON.stringify(value, null, 2)}
       </pre>

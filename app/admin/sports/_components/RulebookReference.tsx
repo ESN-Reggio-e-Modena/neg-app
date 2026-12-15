@@ -64,7 +64,7 @@ export default function RulebookReference({
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
           <div className="eyebrow" style={{ marginBottom: 8 }}>NEG 2026 Rulebook</div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}>Final placement points</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {placements.map((p) => (
               <div key={p} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <label style={{ fontSize: '0.82rem', fontWeight: 600, width: 36, flexShrink: 0 }}>
@@ -80,12 +80,12 @@ export default function RulebookReference({
                   }
                   min={0}
                 />
-                <span style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>pts</span>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>pts</span>
               </div>
             ))}
           </div>
           {ptsError && (
-            <div style={{ color: 'var(--neg-magenta)', fontSize: '0.8rem', marginTop: 6 }}>{ptsError}</div>
+            <div style={{ color: 'var(--danger)', fontSize: '0.8125rem', marginTop: 6 }}>{ptsError}</div>
           )}
           <button
             className="btn-primary"
@@ -100,14 +100,14 @@ export default function RulebookReference({
           <div className="eyebrow" style={{ marginBottom: 8 }}>Group stage</div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 4 }}>Match points</div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
-              Win: <span style={{ color: 'var(--neg-cyan)' }}>{GROUP_MATCH_POINTS.win}</span>
+            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.8125rem', fontWeight: 600 }}>
+              Win: <span style={{ color: 'var(--accent-ink)' }}>{GROUP_MATCH_POINTS.win}</span>
             </span>
-            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
-              Draw: <span style={{ color: 'var(--neg-cyan)' }}>{GROUP_MATCH_POINTS.draw}</span>
+            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.8125rem', fontWeight: 600 }}>
+              Draw: <span style={{ color: 'var(--accent-ink)' }}>{GROUP_MATCH_POINTS.draw}</span>
             </span>
-            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600 }}>
-              Loss: <span style={{ color: 'var(--neg-cyan)' }}>{GROUP_MATCH_POINTS.loss}</span>
+            <span style={{ background: 'var(--neg-off)', border: '1px solid var(--neg-border)', borderRadius: 999, padding: '4px 12px', fontSize: '0.8125rem', fontWeight: 600 }}>
+              Loss: <span style={{ color: 'var(--accent-ink)' }}>{GROUP_MATCH_POINTS.loss}</span>
             </span>
           </div>
         </div>

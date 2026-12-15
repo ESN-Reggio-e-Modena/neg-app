@@ -27,15 +27,15 @@ export default function SetEditor({
     onChange(sets.filter((_, idx) => idx !== i));
   }
 
-  const btnSize = compact ? 20 : 24;
+  const btnSize = 44; // area minima del design system, anche nella versione compatta
   const iconSize = compact ? 11 : 13;
-  const inputW = compact ? 38 : 44;
+  const inputW = 56; // almeno 44 px di larghezza, anche nella versione compatta
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
       {sets.map((s, i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: compact ? 3 : 4 }}>
-          <span style={{ fontSize: '0.7rem', color: 'var(--neg-grey)', width: 14, textAlign: 'right' }}>{i + 1}.</span>
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', width: 14, textAlign: 'right' }}>{i + 1}.</span>
           <input
             type="number"
             min={0}
@@ -43,48 +43,36 @@ export default function SetEditor({
             onChange={(e) => updateSet(i, 'scoreA', Number(e.target.value))}
             className="score-input"
             autoFocus={i === 0}
-            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)', fontSize: '0.85rem' }}
+            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
             onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}
           />
-          <span style={{ fontWeight: 700, color: 'var(--neg-ink)', fontSize: '0.8rem' }}>–</span>
+          <span style={{ fontWeight: 700, color: 'var(--neg-ink)', fontSize: '0.8125rem' }}>–</span>
           <input
             type="number"
             min={0}
             value={s.scoreB}
             onChange={(e) => updateSet(i, 'scoreB', Number(e.target.value))}
             className="score-input"
-            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)', fontSize: '0.85rem' }}
+            style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
             onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}
           />
-          <button
-            onClick={() => removeSet(i)}
-            title="Remove set"
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              color: 'var(--neg-grey)',
-              padding: 2,
-              display: 'flex',
-              alignItems: 'center',
-              lineHeight: 1,
-            }}
-          >
+          <button className="icon-btn" onClick={() => removeSet(i)} title="Remove set" aria-label="Remove set">
             <X size={iconSize} />
           </button>
         </div>
       ))}
-      <div style={{ display: 'flex', gap: compact ? 3 : 4, marginTop: 2 }}>
+      <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
         <button
           onClick={addSet}
           title="Add set"
           style={{
             background: 'var(--neg-soft)',
             border: '1px dashed var(--neg-line)',
-            borderRadius: 4,
+            borderRadius: 'var(--radius-sm)',
             cursor: 'pointer',
             color: 'var(--neg-grey)',
-            fontSize: '0.7rem',
+            fontSize: '0.8125rem',
+            minHeight: 'var(--tap)',
             padding: compact ? '2px 6px' : '2px 8px',
           }}
         >
@@ -94,10 +82,10 @@ export default function SetEditor({
           onClick={onSave}
           title="Save score"
           style={{
-            background: 'var(--neg-green)',
-            color: '#fff',
+            background: 'var(--ok)',
+            color: 'var(--neg-white)',
             border: 'none',
-            borderRadius: 4,
+            borderRadius: 'var(--radius-sm)',
             width: btnSize,
             height: btnSize,
             display: 'flex',
@@ -112,10 +100,10 @@ export default function SetEditor({
           onClick={onCancel}
           title="Cancel editing"
           style={{
-            background: 'var(--neg-pink)',
-            color: '#fff',
+            background: 'var(--danger)',
+            color: 'var(--neg-white)',
             border: 'none',
-            borderRadius: 4,
+            borderRadius: 'var(--radius-sm)',
             width: btnSize,
             height: btnSize,
             display: 'flex',

@@ -6,6 +6,7 @@ import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports, subscribeSections, subscribeMatches } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import { formatDateRange } from '@/lib/time';
+import { inkOf } from '@/lib/sportTheme';
 import type { Sport, Section, Match } from '@/types';
 
 function deriveStatus(edition: { startDate?: string; endDate?: string }) {
@@ -82,8 +83,8 @@ export default function AdminDashboard() {
         <div style={{ padding: '20px 24px', marginBottom: 40, color: 'var(--neg-grey)' }}>Loading…</div>
       ) : edition ? (
         <div className="admin-dashboard-banner" style={{
-          background: 'linear-gradient(135deg, rgba(0,174,239,0.08), rgba(236,0,140,0.06))',
-          border: '1px solid rgba(0,174,239,0.2)',
+          background: 'var(--info-bg)',
+          border: '1px solid color-mix(in srgb, var(--neg-blue) 20%, transparent)',
           borderRadius: 'var(--radius-md)',
           padding: '20px 24px',
           marginBottom: 40,
@@ -113,8 +114,8 @@ export default function AdminDashboard() {
         </div>
       ) : (
         <div className="admin-dashboard-banner" style={{
-          background: 'rgba(244,121,32,0.06)',
-          border: '1px solid rgba(244,121,32,0.3)',
+          background: 'color-mix(in srgb, var(--neg-orange) 6%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--neg-orange) 30%, transparent)',
           borderRadius: 'var(--radius-md)',
           padding: '20px 24px',
           marginBottom: 40,
@@ -148,7 +149,7 @@ export default function AdminDashboard() {
                   width: 44,
                   height: 44,
                   borderRadius: 'var(--radius-sm)',
-                  background: `${card.accent}12`,
+                  background: `color-mix(in srgb, ${card.accent} 12%, transparent)`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -156,10 +157,10 @@ export default function AdminDashboard() {
                   {card.icon}
                 </div>
                 <span style={{
-                  fontSize: '0.8rem',
+                  fontSize: '0.8125rem',
                   fontWeight: 700,
-                  color: card.accent,
-                  background: `${card.accent}12`,
+                  color: inkOf(card.accent),
+                  background: `color-mix(in srgb, ${card.accent} 12%, transparent)`,
                   padding: '4px 10px',
                   borderRadius: 999,
                 }}>

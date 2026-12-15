@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import EsnLogo from '@/components/EsnLogo';
 import { Lock, Mail, AlertCircle } from 'lucide-react';
 
 export default function AdminLoginPage() {
@@ -41,7 +42,6 @@ export default function AdminLoginPage() {
       <div style={{
         position: 'fixed',
         inset: 0,
-        background: 'radial-gradient(ellipse at 30% 20%, rgba(0,174,239,0.12) 0%, transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(236,0,140,0.1) 0%, transparent 60%)',
         pointerEvents: 'none',
       }} />
 
@@ -52,17 +52,21 @@ export default function AdminLoginPage() {
       }}>
         {/* Card */}
         <div style={{
-          background: 'rgba(255,255,255,0.05)',
-          border: '1px solid rgba(255,255,255,0.1)',
+          background: 'color-mix(in srgb, var(--neg-white) 5%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--neg-white) 10%, transparent)',
           borderRadius: 'var(--radius-lg)',
           padding: '40px 36px',
-          backdropFilter: 'blur(20px)',
         }}>
           {/* Logo */}
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <Image src="/logo.png" alt="NEG" width={52} height={52} style={{ objectFit: 'contain', marginBottom: 16 }} />
-            <h1 style={{ fontSize: '1.3rem', color: '#fff', marginBottom: 6 }}>Admin Access</h1>
-            <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}><EsnLogo height={40} variant="dark" /></div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+              <span style={{ display: 'inline-flex', background: 'var(--neg-white)', borderRadius: 'var(--radius-md)', padding: 6 }}>
+                <Image src="/logo.png" alt="NEG" width={64} height={64} style={{ objectFit: 'contain' }} />
+              </span>
+            </div>
+            <h1 style={{ fontSize: '1.3rem', color: 'var(--neg-white)', marginBottom: 6 }}>Admin Access</h1>
+            <p style={{ fontSize: '0.85rem', color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)', margin: 0 }}>
               National Erasmus Games
             </p>
           </div>
@@ -73,13 +77,13 @@ export default function AdminLoginPage() {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             {/* Email */}
             <div className="form-field">
-              <label className="form-label" htmlFor="email" style={{ color: 'rgba(255,255,255,0.7)' }}>
+              <label className="form-label" htmlFor="email" style={{ color: 'color-mix(in srgb, var(--neg-white) 70%, transparent)' }}>
                 Email
               </label>
               <div style={{ position: 'relative' }}>
                 <Mail size={16} style={{
                   position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
-                  color: 'rgba(255,255,255,0.3)',
+                  color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)',
                 }} />
                 <input
                   id="email"
@@ -90,9 +94,9 @@ export default function AdminLoginPage() {
                   placeholder="admin@esncesenatico.org"
                   className="form-input"
                   style={{
-                    background: 'rgba(255,255,255,0.07)',
-                    border: '1.5px solid rgba(255,255,255,0.12)',
-                    color: '#fff',
+                    background: 'color-mix(in srgb, var(--neg-white) 7%, transparent)',
+                    border: '1.5px solid color-mix(in srgb, var(--neg-white) 12%, transparent)',
+                    color: 'var(--neg-white)',
                     paddingLeft: 38,
                   }}
                 />
@@ -101,13 +105,13 @@ export default function AdminLoginPage() {
 
             {/* Password */}
             <div className="form-field">
-              <label className="form-label" htmlFor="password" style={{ color: 'rgba(255,255,255,0.7)' }}>
+              <label className="form-label" htmlFor="password" style={{ color: 'color-mix(in srgb, var(--neg-white) 70%, transparent)' }}>
                 Password
               </label>
               <div style={{ position: 'relative' }}>
                 <Lock size={16} style={{
                   position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
-                  color: 'rgba(255,255,255,0.3)',
+                  color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)',
                 }} />
                 <input
                   id="password"
@@ -118,9 +122,9 @@ export default function AdminLoginPage() {
                   placeholder="••••••••"
                   className="form-input"
                   style={{
-                    background: 'rgba(255,255,255,0.07)',
-                    border: '1.5px solid rgba(255,255,255,0.12)',
-                    color: '#fff',
+                    background: 'color-mix(in srgb, var(--neg-white) 7%, transparent)',
+                    border: '1.5px solid color-mix(in srgb, var(--neg-white) 12%, transparent)',
+                    color: 'var(--neg-white)',
                     paddingLeft: 38,
                   }}
                 />
@@ -134,11 +138,11 @@ export default function AdminLoginPage() {
                 alignItems: 'center',
                 gap: 8,
                 padding: '10px 14px',
-                background: 'rgba(236,0,140,0.12)',
-                border: '1px solid rgba(236,0,140,0.3)',
+                background: 'color-mix(in srgb, var(--neg-pink) 12%, transparent)',
+                border: '1px solid color-mix(in srgb, var(--neg-pink) 30%, transparent)',
                 borderRadius: 'var(--radius-sm)',
                 fontSize: '0.85rem',
-                color: '#ff80c8',
+                color: 'var(--neg-white)',
               }}>
                 <AlertCircle size={14} />
                 {error}
@@ -161,8 +165,8 @@ export default function AdminLoginPage() {
         <p style={{
           textAlign: 'center',
           marginTop: 20,
-          fontSize: '0.78rem',
-          color: 'rgba(255,255,255,0.25)',
+          fontSize: '0.8125rem',
+          color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)',
         }}>
           Restricted access — ESN Italy organisers only
         </p>

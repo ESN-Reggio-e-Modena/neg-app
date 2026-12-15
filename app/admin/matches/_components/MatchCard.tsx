@@ -42,14 +42,14 @@ export default function MatchCard({
   const isSets = (sport?.statType ?? 'goals') === 'sets';
 
   return (
-    <div className="admin-mobile-card" style={{ background: match.status === 'live' ? 'rgba(236,0,140,0.03)' : undefined }}>
+    <div className="admin-mobile-card" style={{ background: match.status === 'live' ? 'color-mix(in srgb, var(--neg-pink) 3%, transparent)' : undefined }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
         <div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-            {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--neg-magenta)' }}>(sport removed)</span>}
+            {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--danger)' }}>(sport removed)</span>}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--neg-grey)' }}>{match.stage || '—'} · {match.venue || '—'}</div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>{formatDatetime(match.datetime)}</div>
+          <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>{match.stage || '—'} · {match.venue || '—'}</div>
+          <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>{formatDatetime(match.datetime)}</div>
         </div>
         <span className={`badge-${match.status}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 'fit-content' }}>
           {STATUS_ICON[match.status]}
@@ -57,7 +57,7 @@ export default function MatchCard({
         </span>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: isEditingScore ? '1fr 1fr' : '1fr auto 1fr', gap: 8, alignItems: 'center', marginBottom: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <span>{a?.flagEmoji ?? '🏳️'}</span>
           <span style={{ fontWeight: 600, fontSize: '0.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a?.name ?? '—'}</span>
@@ -65,7 +65,8 @@ export default function MatchCard({
 
         {match.status !== 'upcoming' ? (
           isEditingScore ? (
-            isSets ? (
+            <div style={{ gridColumn: '1 / -1', gridRow: 2, justifySelf: 'center' }}>
+            {isSets ? (
               <SetEditor
                 sets={tempSets}
                 onChange={onTempSetsChange}
@@ -74,7 +75,7 @@ export default function MatchCard({
                 compact
               />
             ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <input
                 type="number"
                 min={0}
@@ -82,7 +83,7 @@ export default function MatchCard({
                 onChange={(e) => onTempScoreAChange(Number(e.target.value))}
                 className="score-input"
                 autoFocus
-                style={{ width: 40, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
+                style={{ width: 56, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSaveEditScore(match.id);
                   if (e.key === 'Escape') onCancelEditScore();
@@ -95,22 +96,23 @@ export default function MatchCard({
                 value={tempScoreB}
                 onChange={(e) => onTempScoreBChange(Number(e.target.value))}
                 className="score-input"
-                style={{ width: 40, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
+                style={{ width: 56, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSaveEditScore(match.id);
                   if (e.key === 'Escape') onCancelEditScore();
                 }}
               />
-              <div style={{ display: 'flex', gap: 2 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
                 <button
+                  aria-label="Save score"
                   onClick={() => onSaveEditScore(match.id)}
                   style={{
-                    background: 'var(--neg-green)',
-                    color: '#fff',
+                    background: 'var(--ok)',
+                    color: 'var(--neg-white)',
                     border: 'none',
-                    borderRadius: 4,
-                    width: 22,
-                    height: 22,
+                    borderRadius: 'var(--radius-sm)',
+                    width: 'var(--tap)',
+                    height: 'var(--tap)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -119,14 +121,15 @@ export default function MatchCard({
                   <Check size={12} />
                 </button>
                 <button
+                  aria-label="Cancel editing"
                   onClick={onCancelEditScore}
                   style={{
-                    background: 'var(--neg-pink)',
-                    color: '#fff',
+                    background: 'var(--danger)',
+                    color: 'var(--neg-white)',
                     border: 'none',
-                    borderRadius: 4,
-                    width: 22,
-                    height: 22,
+                    borderRadius: 'var(--radius-sm)',
+                    width: 'var(--tap)',
+                    height: 'var(--tap)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -136,40 +139,50 @@ export default function MatchCard({
                 </button>
               </div>
             </div>
-            )
+            )}
+            </div>
           ) : (
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              background: 'var(--neg-soft)',
-              padding: '4px 8px',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--neg-line)',
-              color: 'var(--neg-ink)',
-              cursor: 'pointer',
-            }} onClick={() => onStartEditScore(match.id, match.scoreA, match.scoreB)}>
+            <button
+              type="button"
+              aria-label="Edit score"
+              onClick={() => onStartEditScore(match.id, match.scoreA, match.scoreB)}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: 'var(--tap)',
+                minHeight: 'var(--tap)',
+                background: 'var(--neg-soft)',
+                padding: '4px 8px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--neg-line)',
+                color: 'var(--neg-ink)',
+                font: 'inherit',
+                cursor: 'pointer',
+              }}
+            >
               {isSets && match.sets && match.sets.length > 0 ? (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', gap: 4, alignItems: 'center' }}>
+                  <span style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', gap: 4, alignItems: 'center' }}>
                     <span>{setsWon(match.sets).a}</span>
-                    <span style={{ opacity: 0.4 }}>:</span>
+                    <span style={{ color: 'var(--ink-3)' }}>:</span>
                     <span>{setsWon(match.sets).b}</span>
                     <Edit2 size={10} style={{ opacity: 0.6, marginLeft: 2 }} />
-                  </div>
-                  <div style={{ fontSize: '0.68rem', color: 'var(--neg-grey)' }}>
+                  </span>
+                  <span style={{ display: 'block', fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>
                     {match.sets.map((s) => `${s.scoreA}–${s.scoreB}`).join(' ')}
-                  </div>
+                  </span>
                 </>
               ) : (
-                <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', gap: 6, alignItems: 'center' }}>
+                <span style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', gap: 6, alignItems: 'center' }}>
                   <span>{match.scoreA}</span>
-                  <span style={{ opacity: 0.4 }}>:</span>
+                  <span style={{ color: 'var(--ink-3)' }}>:</span>
                   <span>{match.scoreB}</span>
                   <Edit2 size={10} style={{ opacity: 0.6, marginLeft: 2 }} />
-                </div>
+                </span>
               )}
-            </div>
+            </button>
           )
         ) : (
           <span style={{ color: 'var(--neg-grey)', fontWeight: 700 }}>vs</span>
@@ -183,24 +196,24 @@ export default function MatchCard({
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {match.status === 'upcoming' && (
-          <button className="btn-primary" style={{ padding: '8px 12px', fontSize: '0.7rem' }} onClick={() => onStatusChange(match.id, 'live')}>
+          <button className="btn-primary" style={{ padding: '8px 12px', fontSize: '0.8125rem' }} onClick={() => onStatusChange(match.id, 'live')}>
             <Radio size={12} /> Go Live
           </button>
         )}
         {match.status === 'live' && (
-          <button className="btn-primary" style={{ padding: '8px 12px', fontSize: '0.7rem', background: 'var(--neg-green)' }} onClick={() => onStatusChange(match.id, 'finished')}>
+          <button className="btn-primary" style={{ padding: '8px 12px', fontSize: '0.8125rem', background: 'var(--neg-green)' }} onClick={() => onStatusChange(match.id, 'finished')}>
             <CheckCircle size={12} /> Finish
           </button>
         )}
         {match.status === 'finished' && (
-          <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.7rem' }} onClick={() => onStatusChange(match.id, 'live')}>
+          <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.8125rem' }} onClick={() => onStatusChange(match.id, 'live')}>
             Reopen
           </button>
         )}
-        <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.7rem' }} onClick={() => onEdit(match)}>
+        <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.8125rem' }} onClick={() => onEdit(match)}>
           <Edit2 size={12} /> Edit
         </button>
-        <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.7rem' }} onClick={() => onDelete(match)}>
+        <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.8125rem' }} onClick={() => onDelete(match)}>
           <X size={12} /> Delete
         </button>
       </div>
