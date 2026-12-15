@@ -1,4 +1,166 @@
-# National Erasmus Games — Tournament App
+<img src="docs/assets/esn-logo.svg" alt="ESN" width="120">
+
+# National Erasmus Games: app dei tornei
+
+Sito web e console di gestione dei **National Erasmus Games (NEG)**, il torneo multi-sport tra le sezioni ESN. Il **sito pubblico** mostra a partecipanti e pubblico il calendario, i risultati in diretta, una pagina per ogni sport, la classifica generale e lo staff. La **console** (`/admin`, con email e password) serve allo staff per inserire edizione, sport, squadre, sorteggio, partite e risultati. Le classifiche si calcolano da sole.
+La usa lo **staff dei Giochi** (chi organizza e chi inserisce i risultati durante l'evento) e chi mantiene il sito. Quello che cambia da un'edizione all'altra (città, date, squadre, calendario) sta nel database e si cambia dalla console, senza toccare il codice.
+
+- Sito: <https://neg-app-test.web.app>
+- Console: <https://neg-app-test.web.app/admin/login> (serve un account organizzatore)
+- Progetto Firebase: `neg-app-test`. Firebase è il servizio Google che ospita il sito (Hosting), tiene i dati (Cloud Firestore) e gli accessi degli organizzatori (Authentication).
+- Repo: <https://github.com/ESN-Reggio-e-Modena/neg-app> (privata: serve un account GitHub con accesso)
+
+> Sei un bot o un agente? Leggi prima [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md). Il riferimento tecnico completo, in inglese, è in fondo a questo file.
+
+## Cosa serve
+- **Node.js 20 o più recente** (con `npm`): `node -v` dice quale hai.
+- **Git** e un account GitHub con accesso alla repo.
+- I **sei valori di configurazione Firebase** del progetto, da chi lo gestisce (sono pubblici, vedi «Configurazione»). Senza si può aprire il sito con valori finti, ma resta vuoto.
+- Per entrare nella console: un **account organizzatore** (email e password creati in Firebase console → Authentication → Users).
+- Per pubblicare: la **Firebase CLI** (`npm install -g firebase-tools`) e un account Google con permesso sul progetto. Per provare e modificare non serve.
+
+## Primo avvio
+```bash
+git clone https://github.com/ESN-Reggio-e-Modena/neg-app.git
+cd neg-app
+npm install
+cp .env.example .env.local     # poi apri .env.local e incolla i valori Firebase (vedi «Configurazione»)
+npm run dev                    # apri http://localhost:3000
+```
+- Il sito è su <http://localhost:3000> e la console su <http://localhost:3000/admin/login>. Per fermare `npm run dev` premi `Ctrl+C`.
+- Se la porta 3000 è occupata: `npm run dev -- -p 3001`.
+- Anche in locale il sito legge e scrive i **dati veri** del progetto scritto in `.env.local`. Se entri nella console e salvi qualcosa, lo vedono tutti.
+
+## Dove si cambia cosa
+| Voglio cambiare… | Dove |
+|---|---|
+| Anno, città, date, cerimonia di apertura (conto alla rovescia), descrizione, slogan, sedi, organizzatori, partner, link al regolamento | Console → **Edition** (`/admin/edition`); i dati stanno in Firestore, `editions/{id}`. Il PDF del regolamento si mette in `public/rules/` |
+| Quale edizione vede il pubblico | Console → Edition → pulsante «Set as current» (documento `settings/current`) |
+| Sport: nome, gironi, quante squadre passano, punti per vittoria e pareggio | Console → **Sports** (`/admin/sports`) |
+| Punti per piazzamento (9, 6, 4, 3, 2, 1) | Console → Sports → tabella dei punti. Valori di partenza: `DEFAULT_POINTS_TABLE` in `lib/scoring/types.ts` |
+| Squadre (sezioni ESN): nome, paese, bandiera, sport a cui partecipano | Console → **Sections** (`/admin/sections`) |
+| Sorteggio dei gironi | Console → **Draw** (`/admin/draw`) |
+| Partite, orari, campi, risultati | Console → **Matches** (`/admin/matches`). Le classifiche si ricalcolano da sole |
+| Regole di calcolo (3 punti per vittoria, spareggi, tabellone, piazzamenti) | `lib/scoring/`, spiegate in `RULES.md`. Solo con i test (vedi «Modificarlo con Claude») |
+| Testi fissi del sito (titoli, pulsanti, piè di pagina), in inglese | `components/public/*.tsx`, `components/Navbar.tsx`, `components/Footer.tsx`, `app/(public)/**/page.tsx`. Titolo della scheda del browser: `app/layout.tsx` |
+| Colori e font | `app/globals.css` (variabili `--neg-*`), font in `public/fonts/`. Colori degli sport: `lib/sportTheme.ts` |
+| Logo ESN | `public/logo/` (file ufficiali, non si modificano) e `components/EsnLogo.tsx`; è usato in `components/Navbar.tsx` |
+| Logo NEG e icona della scheda | `public/logo.png`, `public/Favicon.png` |
+| Partner e loro loghi | Console → Edition → Partners. Quelli di riserva (se l'edizione non ne ha) sono in `components/public/PartnersSection.tsx` e `public/partners/` |
+| Pagine degli sport | `app/(public)/sports/[sportId]/` (gli id ammessi sono in `page.tsx`, vedi «Nuova edizione») |
+| Progetto Firebase | `.firebaserc` (progetto di partenza `neg-app-test`) e `.env.local` |
+| Regole di sicurezza del database | `firestore.rules` (non toccare) |
+| Ricalcolo delle classifiche sul server | `functions/src/index.ts` (non toccare) |
+
+Quello che sta nella console si cambia dal sito, senza ripubblicare. Tutto il resto è codice: dopo la modifica va ripubblicato.
+
+## Modificarlo con Claude
+Apri la cartella in Claude Code e incolla una richiesta, per esempio:
+- «Nel piè di pagina cambia la frase "Organised by ESN Italy…" con questo testo: …, poi dimmi come controllarlo.»
+- «Controlla che i colori del sito siano quelli ufficiali ESN e dimmi cosa non lo è, senza cambiare niente.»
+- «Spiegami in parole semplici cosa fa la Cloud Function in `functions/src/index.ts`, senza modificarla.»
+- «Lancia test, lint e controllo dei tipi e dimmi in italiano semplice se è tutto a posto.»
+- «Fammi l'elenco delle cose scritte nel codice (non nella console) da controllare per la nuova edizione, senza modificarle.»
+
+Claude legge `CLAUDE.md` e `AGENTS.md`. **Non fargli toccare:**
+- `firestore.rules` (chi può leggere e scrivere i dati) e `functions/` (la Cloud Function; `functions/src/_shared/` è una copia generata);
+- `lib/scoring/` (il motore di punteggio, che è la fonte di verità) senza test: ogni modifica va con i test, poi `node functions/scripts/sync-shared.mjs`, e se cambia il comportamento si aggiorna `RULES.md`;
+- `app/admin/seed/` e la pagina `/admin/seed`: sostituiscono i dati dell'edizione `2026` con dati di prova;
+- `public/logo/` e `docs/assets/` (loghi ufficiali: si sostituiscono solo con i file ufficiali);
+- `.env.local` e qualunque file con chiavi o password.
+
+Chiedigli sempre di spiegare cosa ha cambiato e come controllarlo, e di non fare `git push` né `firebase deploy` senza il tuo ok.
+
+## Configurazione
+Le impostazioni stanno in **`.env.local`**, solo sul tuo computer e mai in git (il modello è `.env.example`). Sono i valori del **client web** di Firebase e sono pubblici per natura, perché finiscono dentro il sito: la sicurezza sta nelle regole di `firestore.rules` e nell'accesso con password, non nel nascondere questi valori.
+
+| Variabile | Cosa è |
+|---|---|
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Chiave del client web |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Dominio dell'accesso con password (di solito `<progetto>.firebaseapp.com`) |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Nome del progetto Firebase (qui `neg-app-test`) |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Spazio file del progetto |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Numero del progetto |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | Identificativo dell'app web |
+
+I valori veri si leggono in Firebase console → Impostazioni progetto → «Le tue app» → configurazione SDK. **Mai** metterci chiavi di servizio (i file `…-firebase-adminsdk-….json`): a questo progetto non servono e non vanno nella repo.
+
+Per provare l'interfaccia o la build **senza** un progetto vero ci sono valori finti: il sito si apre ma resta vuoto e non legge né scrive dati veri.
+```bash
+NEXT_PUBLIC_FIREBASE_API_KEY=fake-api-key \
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost \
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-neg \
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=demo-neg.appspot.com \
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=000000000000 \
+NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:0000000000000000 \
+npm run build
+```
+Gli emulatori Firebase sono descritti in `firebase.json`, ma il sito non si collega a loro: per provare il sito non servono.
+
+## Pubblicare
+Qui non c'è la pubblicazione automatica: si pubblica a mano, da chi ha accesso al progetto Firebase, con `firebase login`, `npm run build` e `firebase deploy --only hosting` (passi completi in «Deployment (Firebase)» nel riferimento tecnico). Per cambiare risultati o partite **non serve ripubblicare**: basta la console. Si ripubblica solo quando cambia il codice. Chiedi sempre conferma prima di lanciare `firebase deploy`: aggiorna il sito vero.
+
+## Script
+| Comando | Cosa fa |
+|---|---|
+| `npm run dev` | Sito in locale su <http://localhost:3000> (serve `.env.local`) |
+| `npm run build` | Costruisce il sito statico nella cartella `out/` (serve `.env.local` o i valori finti) |
+| `npm test` | Test automatici (Vitest) |
+| `npm run test:watch` | Come `npm test`, ma si rilancia da solo a ogni modifica |
+| `npm run lint` | Controllo dello stile e delle regole del codice (ESLint) |
+| `npm run typecheck` | Controllo dei tipi (TypeScript) |
+| `npm run start` | Non funziona (il sito è un export statico). Per vedere la versione costruita: `npm run build`, poi `npx serve@latest out` |
+| `node functions/scripts/sync-shared.mjs` | Copia il motore di punteggio da `lib/scoring/` in `functions/src/_shared/`. `--help` spiega scopo, uso ed esempio |
+| `cd functions && npm run build` | Lancia la copia di sopra e controlla i tipi delle Functions |
+| `cd functions && npm run serve` | Prova le Functions con l'emulatore (serve la Firebase CLI) |
+| `cd functions && npm run logs` | Legge i log delle Functions pubblicate (serve `firebase login`) |
+| `cd functions && npm run deploy` | **Pubblica** le Functions: solo con la conferma di chi gestisce il progetto |
+
+Ogni script in `functions/scripts/` risponde a `--help` senza fare altro.
+
+## Nuova edizione
+Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new edition (yearly playbook)](#running-a-new-edition-yearly-playbook) nel riferimento tecnico. Alcune cose però sono scritte **nel codice** e vanno controllate prima di aprire l'edizione:
+- **Pagine degli sport.** Esistono solo per gli id elencati in `generateStaticParams()` di `app/(public)/sports/[sportId]/page.tsx` (oggi `sp-futsal`, `sp-volleyball`, `sp-basket`, `sp-beach`). La console dà ai nuovi sport un id casuale: finché quell'id non è aggiunto lì e il sito non è ricostruito e ripubblicato, la pagina dello sport dà errore 404.
+- **Intestazione.** «NEG ITALY 20/26» è scritto a mano in `components/Navbar.tsx`, anno compreso.
+- **Valori di riserva del 2026**, usati solo se nell'edizione manca il dato: città «Cesenatico» e anno 2026 (`components/Footer.tsx`, `components/public/ScheduleSection.tsx`, `components/public/hero/HeroCityImage.tsx`, `app/(public)/organizers/_components/OrganizerHero.tsx`), regolamento «NEG 2026 Rulebook.pdf» (`app/(public)/overall/page.tsx`, `app/(public)/sports/[sportId]/sport.helpers.ts`) e partner di riserva (`components/public/PartnersSection.tsx`).
+- **Dati di prova.** La pagina `/admin/seed` (non compare nel menu) sostituisce i dati dell'edizione con id `2026` con dati di prova e la imposta come corrente: non usarla sul progetto con i dati veri.
+
+## Test
+| Comando | Cosa controlla |
+|---|---|
+| `npm test` | Motore di punteggio, funzioni di supporto delle pagine, colori ESN (`lib/brand.test.ts`) e loghi (`components/EsnLogo.test.ts`). Non usa Firebase né la rete |
+| `npm run lint` | Stile e regole del codice, comprese quelle di React Compiler |
+| `npm run typecheck` | Controllo dei tipi |
+| `npm run build` | Costruzione del sito in `out/` (serve `.env.local` o i valori finti) |
+| `cd functions && npm run build` | Copia del motore e controllo dei tipi delle Functions |
+
+`npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
+
+## Design
+Il sito segue in parte il design system ESN (cartella `design-system`, skill `esn-design-system`): colori ESN (Dark Blue `#2E3192`, Cyan `#00AEEF`, Magenta `#EC008C`, Green `#7AC143`, Orange `#F47B20`, controllati da `lib/brand.test.ts`), font Lato e Kelson Sans (`public/fonts/`) e logo ESN nell'intestazione. Il logo del design system porta la dicitura «Modena e Reggio Emilia»: se per i NEG serve un logo ESN senza la sezione, si sostituiscono i due file in `public/logo/` e in `docs/assets/` e si adattano le proporzioni in `components/EsnLogo.tsx` (`npm test` dice se non tornano).
+Restano da allineare, con un lavoro di grafica a parte: il tema scuro (il sito è solo chiaro), i titoli e le etichette tutto maiuscolo con lettere spaziate, i testi sotto i 13 px, le aree toccabili sotto i 44 px (menu dell'intestazione, link del piè di pagina), le emoji decorative (medaglie, spillo della mappa, console) e la striscia ESN (la classe `esn-bar` usata nella console non ha uno stile).
+
+## Problemi comuni
+| Problema | Cosa fare |
+|---|---|
+| `Firebase: Error (auth/invalid-api-key)` all'avvio o durante `npm run build` | Manca `.env.local` o ha i valori vuoti: `cp .env.example .env.local` e incolla i valori, oppure usa quelli finti di «Configurazione» |
+| Il sito si apre ma è vuoto (nessuno sport, nessuna partita) | I valori Firebase sono finti, oppure il progetto non ha un'edizione corrente: in Firestore deve esistere `settings/current` con `editionId` (si imposta da Console → Edition → «Set as current») |
+| `⨯ Another next dev server is already running.` | C'è già un `npm run dev` acceso in un altro terminale: usa quello (l'indirizzo è scritto nel messaggio) oppure chiudilo con `Ctrl+C` |
+| Porta 3000 occupata da un altro programma | `npm run dev -- -p 3001` |
+| `Page "/(public)/sports/[sportId]/page" is missing param … in "generateStaticParams()"` in locale, oppure la pagina di uno sport dà 404 sul sito | L'id di quello sport non è tra quelli di `app/(public)/sports/[sportId]/page.tsx`: vedi «Nuova edizione» |
+| `"next start" does not work with "output: export"` | È normale: per vedere la versione costruita usa `npm run build` e poi `npx serve@latest out` |
+| `src/index.ts(…): error TS2307: Cannot find module './_shared'` (nelle Functions) | Manca la copia del motore di punteggio: `node functions/scripts/sync-shared.mjs` oppure `cd functions && npm run build` |
+| Nella console esce «Invalid email or password.» | L'account deve esistere in Firebase console → Authentication → Users: crealo lì e riprova |
+| `command not found: next` o `Cannot find module` | Lancia `npm install` nella cartella del progetto (e in `functions/` per le Functions) |
+| `npm install` segnala «vulnerabilities» | Sono avvisi sulle dipendenze. Non lanciare `npm audit fix --force`: può rompere il sito. Chiedi a chi mantiene il progetto |
+
+---
+
+# Riferimento tecnico
+
+Da qui in poi il testo è in inglese e descrive come è fatto il progetto: stack, struttura, modello dei dati, regole di sicurezza e pubblicazione.
+
+## National Erasmus Games — Tournament App
 
 A web app for the **National Erasmus Games (NEG)** — a multi‑sport tournament
 for Erasmus Student Network (ESN) sections. It serves two audiences from one
