@@ -1,0 +1,51 @@
+/* Token del design system ESN, TEMA CHIARO (copia di ESN/design-system/esn.css: stessi valori, già risolti).
+   È l'UNICO file del progetto dove sono ammessi colori scritti come esadecimale o rgb(): il resto del codice usa solo
+   questi token (var(--accent), var(--ink-2), var(--neg-ink)…). Non cambiare i valori a mano: lib/design.test.ts li
+   confronta con esn.css quando la cartella ~/ESN/design-system è accanto a questa. Per aggiornarli copia di nuovo
+   i valori del tema chiaro da esn.css.
+   Il sito è solo a tema chiaro; il tema scuro (di default nel design system) non è ancora previsto. */
+:root {
+  --cyan: #00aeef;
+  --magenta: #ec008c;
+  --green: #7ac143;
+  --orange: #f47b20;
+  --blue: #2e3192;
+  --bg-deep: #f2f3fb;
+  --bg: #f8f8fd;
+  --card: #ffffff;
+  --raised: #eeeffa;
+  --ink: #14163c;
+  --ink-2: #444a6e;
+  --ink-3: #5c6288;
+  --line: rgba(20,22,60,.10);
+  --line-strong: rgba(20,22,60,.22);
+  --accent: var(--cyan);
+  --accent-ink: #05638d;
+  --on-accent: #03202d;
+  --accent-soft: rgba(0,174,239,.12);
+  --info: #05638d;
+  --info-bg: #eaf7fd;
+  --warn: #9a4a07;
+  --warn-bg: #fff4e8;
+  --ok: #2f6f12;
+  --ok-bg: #f0f8e8;
+  --danger: #b4232a;
+  --danger-bg: #fdeeee;
+  --t-cyan: #00aeef;
+  --t-cyan-ink: #05638d;
+  --t-magenta: #ec008c;
+  --t-magenta-ink: #b0006a;
+  --t-green: #7ac143;
+  --t-green-ink: #3b6d18;
+  --t-orange: #f47b20;
+  --t-orange-ink: #a14a06;
+  --t-blue: #2e3192;
+  --t-blue-ink: #2e3192;
+  --focus: #c2570c;
+  --shadow-float: 0 24px 60px rgba(20,22,60,.2);
+  --tap: 44px;
+  /* testo sopra i colori pieni del marchio, e magenta con testo bianco ≥ 4,5:1 (valori di [data-c] e .on-magenta in esn.css) */
+  --on-green: #0f2206;
+  --on-orange: #2a1300;
+  --magenta-solid: #c4007a;
+}

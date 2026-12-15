@@ -3,27 +3,30 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getSportTheme } from './sportTheme';
 
-// Official ESN palette (design system ESN, DESIGN.md §5)
-const ESN = { cyan: '#00AEEF', magenta: '#EC008C', green: '#7AC143', orange: '#F47B20', darkBlue: '#2E3192' };
+// Palette ESN ufficiale (design system ESN, DESIGN.md §5). I valori stanno solo in app/esn-tokens.css.
+const ESN = { '--cyan': '#00AEEF', '--magenta': '#EC008C', '--green': '#7AC143', '--orange': '#F47B20', '--blue': '#2E3192' };
 
-const css = readFileSync(fileURLToPath(new URL('../app/globals.css', import.meta.url)), 'utf8');
-const token = (name: string) => new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6})`).exec(css)?.[1].toUpperCase();
+const leggi = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
+const tokens = leggi('../app/esn-tokens.css');
+const globals = leggi('../app/globals.css');
+const valore = (nome: string) => new RegExp(`${nome}:\\s*(#[0-9A-Fa-f]{6})`).exec(tokens)?.[1].toUpperCase();
 
-describe('ESN brand colours', () => {
-  it('globals.css brand tokens are the official ESN colours', () => {
-    expect(token('--neg-ink')).toBe(ESN.darkBlue);
-    expect(token('--neg-blue')).toBe(ESN.cyan);
-    expect(token('--neg-pink')).toBe(ESN.magenta);
-    expect(token('--neg-green')).toBe(ESN.green);
-    expect(token('--neg-orange')).toBe(ESN.orange);
+describe('colori di marchio ESN', () => {
+  it('i token di esn-tokens.css sono i colori ufficiali', () => {
+    for (const [nome, hex] of Object.entries(ESN)) expect(valore(nome), nome).toBe(hex);
   });
 
-  it('sport colours are ESN colours and match the CSS tokens they point to', () => {
-    const palette = Object.values(ESN);
-    for (const sport of ['Futsal', 'Basket 3x3', 'Beach Volleyball', 'Volleyball', 'Athletics']) {
+  it('gli alias --neg-* di globals.css puntano ai token ESN (nessun colore scritto qui)', () => {
+    const alias = { '--neg-ink': 'var(--blue)', '--neg-blue': 'var(--cyan)', '--neg-pink': 'var(--magenta)', '--neg-green': 'var(--green)', '--neg-orange': 'var(--orange)' };
+    for (const [nome, rif] of Object.entries(alias)) expect(new RegExp(`${nome}:\\s*${rif.replace(/[()]/g, '\\$&')}`).test(globals), nome).toBe(true);
+  });
+
+  it('i colori degli sport sono riferimenti ai token ESN', () => {
+    const ammessi = ['var(--neg-green)', 'var(--neg-orange)', 'var(--neg-pink)', 'var(--neg-blue)', 'var(--neg-mute)'];
+    for (const sport of ['Futsal', 'Basket 3x3', 'Beach Volleyball', 'Volleyball', 'Athletics', 'Altro']) {
       const { color, cssVar } = getSportTheme(sport);
-      expect(palette).toContain(color.toUpperCase());
-      expect(token(cssVar.replace(/^var\((.*)\)$/, '$1'))).toBe(color.toUpperCase());
+      expect(ammessi).toContain(color);
+      expect(color).toBe(cssVar);
     }
   });
 });
