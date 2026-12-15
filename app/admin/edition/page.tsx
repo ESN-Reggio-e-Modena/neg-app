@@ -67,7 +67,7 @@ export default function EditionPage() {
         borderRadius: 'var(--radius-md)',
         marginBottom: 24,
       }}>
-        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--neg-grey)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--neg-grey)' }}>
           Editing
         </div>
         {editions.length > 0 && (
@@ -80,7 +80,7 @@ export default function EditionPage() {
             {isNew && <option value="__new__">+ New edition (unsaved)</option>}
             {editions.map((e) => (
               <option key={e.id} value={e.id}>
-                NEG {e.year} — {e.city || 'Untitled'}{e.id === currentId ? ' ★ current' : ''}
+                NEG {e.year} — {e.city || 'Untitled'}{e.id === currentId ? ' (current)' : ''}
               </option>
             ))}
           </select>
@@ -97,10 +97,10 @@ export default function EditionPage() {
           isCurrent ? (
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: 6,
-              background: 'rgba(122,193,67,0.12)', color: 'var(--neg-green)',
-              border: '1px solid rgba(122,193,67,0.35)',
+              background: 'var(--ok-bg)', color: 'var(--ok)',
+              border: '1px solid color-mix(in srgb, var(--ok) 35%, transparent)',
               padding: '6px 14px', borderRadius: 999,
-              fontSize: '0.78rem', fontWeight: 700,
+              fontSize: '0.8125rem', fontWeight: 700,
             }}>
               <Check size={14} /> Live on public site
             </span>
@@ -111,11 +111,7 @@ export default function EditionPage() {
           )
         )}
         {!isNew && (
-          <button
-            title="Delete edition"
-            onClick={handleDelete}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 6 }}
-          >
+          <button className="icon-btn" title="Delete edition" aria-label="Delete edition" onClick={handleDelete}>
             <Trash2 size={16} />
           </button>
         )}
@@ -124,10 +120,10 @@ export default function EditionPage() {
       {error && (
         <div style={{
           padding: '10px 14px',
-          background: 'rgba(236,0,140,0.08)',
-          border: '1px solid rgba(236,0,140,0.3)',
+          background: 'color-mix(in srgb, var(--neg-pink) 8%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--neg-pink) 30%, transparent)',
           borderRadius: 'var(--radius-sm)',
-          color: 'var(--neg-magenta)',
+          color: 'var(--danger)',
           fontSize: '0.85rem',
           marginBottom: 16,
         }}>
@@ -188,7 +184,7 @@ export default function EditionPage() {
             placeholder="https://firebasestorage..."
             value={form.coverImageUrl}
             onChange={(e) => handleChange('coverImageUrl', e.target.value)} />
-          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Upload to Firebase Storage and paste the URL here.
           </p>
         </div>
@@ -207,7 +203,7 @@ export default function EditionPage() {
             placeholder="/rules/NEG 2026 Rulebook.pdf"
             value={rulesUrl}
             onChange={(e) => handleRulesUrlChange(e.target.value)} />
-          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Path to the PDF in /public/rules/ (e.g. /rules/NEG 2027 Rulebook.pdf).
           </p>
         </div>
@@ -218,7 +214,7 @@ export default function EditionPage() {
             placeholder="NEG 2026 Rulebook"
             value={rulesLabel}
             onChange={(e) => handleRulesLabelChange(e.target.value)} />
-          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Display name for the rules PDF link.
           </p>
         </div>
@@ -226,10 +222,10 @@ export default function EditionPage() {
         {jsonError && (
           <div style={{
             padding: '10px 14px',
-            background: 'rgba(236,0,140,0.08)',
-            border: '1px solid rgba(236,0,140,0.3)',
+            background: 'color-mix(in srgb, var(--neg-pink) 8%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--neg-pink) 30%, transparent)',
             borderRadius: 'var(--radius-sm)',
-            color: 'var(--neg-magenta)',
+            color: 'var(--danger)',
             fontSize: '0.85rem',
           }}>
             {jsonError}
@@ -244,7 +240,7 @@ export default function EditionPage() {
             value={venuesJson}
             onChange={(e) => handleVenuesJsonChange(e.target.value)}
           />
-          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Shape: {`[{ "name": "...", "address": "...", "mapUrl": "..." }]`}
           </p>
         </div>
@@ -257,7 +253,7 @@ export default function EditionPage() {
             value={organizersJson}
             onChange={(e) => handleOrganizersJsonChange(e.target.value)}
           />
-          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Shape: {`[{ "name": "...", "role": "...", "photoUrl": "...", "email": "..." }]`}
           </p>
         </div>
@@ -270,7 +266,7 @@ export default function EditionPage() {
             value={partnersJson}
             onChange={(e) => handlePartnersJsonChange(e.target.value)}
           />
-          <p style={{ fontSize: '0.78rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
             Shape: {`[{ "name": "...", "logoUrl": "...", "url": "..." }]`}
           </p>
         </div>

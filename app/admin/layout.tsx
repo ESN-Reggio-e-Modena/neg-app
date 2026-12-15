@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import EsnLogo from '@/components/EsnLogo';
 import {
   LayoutDashboard, Globe, Dumbbell, Users, Shuffle, CalendarDays, LogOut, ChevronRight, Trophy, Menu, X,
   ScrollText,
@@ -75,18 +76,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <>
         <div style={{
           padding: '24px 20px',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          borderBottom: '1px solid color-mix(in srgb, var(--neg-white) 8%, transparent)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'flex-start',
           gap: 10,
         }}>
           <div>
+            <div style={{ marginBottom: 12 }}><EsnLogo height={32} variant="dark" /></div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-              <Image src="/logo.png" alt="NEG" width={28} height={28} style={{ objectFit: 'contain' }} />
-              <span style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem' }}>NEG Admin</span>
+              <span style={{ display: 'inline-flex', background: 'var(--neg-white)', borderRadius: 'var(--radius-sm)', padding: 3 }}>
+                <Image src="/logo.png" alt="NEG" width={32} height={32} style={{ objectFit: 'contain' }} />
+              </span>
+              <span style={{ fontWeight: 800, color: 'var(--neg-white)', fontSize: '0.9rem' }}>NEG Admin</span>
             </div>
-            <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', marginTop: 4 }}>
+            <div style={{ fontSize: '0.8125rem', color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)', marginTop: 4 }}>
               {user?.email}
             </div>
           </div>
@@ -95,9 +99,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             aria-label="Close navigation"
             onClick={() => setDrawerOpen(false)}
             style={{
-              borderColor: 'rgba(255,255,255,0.25)',
-              background: 'rgba(255,255,255,0.08)',
-              color: '#fff',
+              borderColor: 'color-mix(in srgb, var(--neg-white) 25%, transparent)',
+              background: 'color-mix(in srgb, var(--neg-white) 8%, transparent)',
+              color: 'var(--neg-white)',
             }}
           >
             <X size={16} />
@@ -119,13 +123,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
+                  minHeight: 'var(--tap)',
                   padding: '10px 12px',
                   borderRadius: 'var(--radius-sm)',
-                  marginBottom: 4,
+                  marginBottom: 8,
                   fontWeight: active ? 600 : 400,
                   fontSize: '0.9rem',
-                  color: active ? '#fff' : 'rgba(255,255,255,0.55)',
-                  background: active ? 'rgba(255,255,255,0.1)' : 'transparent',
+                  color: active ? 'var(--neg-white)' : 'color-mix(in srgb, var(--neg-white) 80%, transparent)',
+                  background: active ? 'color-mix(in srgb, var(--neg-white) 10%, transparent)' : 'transparent',
                   textDecoration: 'none',
                   transition: 'background 0.15s, color 0.15s',
                 }}
@@ -137,26 +142,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           })}
         </nav>
 
-        <div style={{ padding: '16px 12px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <div style={{ padding: '16px 12px', borderTop: '1px solid color-mix(in srgb, var(--neg-white) 8%, transparent)' }}>
           <button
             onClick={handleSignOut}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 10,
+              minHeight: 'var(--tap)',
               padding: '10px 12px',
               borderRadius: 'var(--radius-sm)',
               fontWeight: 400,
               fontSize: '0.9rem',
-              color: 'rgba(255,255,255,0.4)',
+              color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)',
               background: 'none',
               border: 'none',
               cursor: 'pointer',
               width: '100%',
               transition: 'color 0.15s',
             }}
-            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#fff')}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.4)')}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'var(--neg-white)')}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'color-mix(in srgb, var(--neg-white) 75%, transparent)')}
           >
             <LogOut size={16} />
             Sign out
@@ -180,7 +186,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button className="admin-mobile-menu-btn" aria-label="Open navigation" onClick={() => setDrawerOpen(true)}>
             <Menu size={16} />
           </button>
-          <Link href="/admin" style={{ color: 'var(--neg-grey)', textDecoration: 'none' }}>Admin</Link>
+          <Link href="/admin" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 'var(--tap)', minHeight: 'var(--tap)', color: 'var(--neg-grey)', textDecoration: 'none' }}>Admin</Link>
           {pathname !== '/admin' && (
             <>
               <ChevronRight size={14} />

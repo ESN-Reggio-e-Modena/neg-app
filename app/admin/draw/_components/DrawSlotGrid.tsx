@@ -32,7 +32,7 @@ export function DrawSlotGrid({
         <div key={groupName} className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{
             padding: '14px 20px',
-            borderBottom: '1px solid rgba(0,0,0,0.06)',
+            borderBottom: '1px solid color-mix(in srgb, var(--ink) 6%, transparent)',
             fontWeight: 700,
             fontSize: '0.95rem',
             display: 'flex',
@@ -53,7 +53,7 @@ export function DrawSlotGrid({
                   gridTemplateColumns: '54px 1fr',
                   alignItems: 'center',
                   padding: '6px 20px',
-                  borderBottom: idx < slots.length - 1 ? '1px solid rgba(0,0,0,0.03)' : undefined,
+                  borderBottom: idx < slots.length - 1 ? '1px solid color-mix(in srgb, var(--ink) 3%, transparent)' : undefined,
                 }}>
                   <div style={{
                     display: 'flex',
@@ -68,13 +68,13 @@ export function DrawSlotGrid({
                       height: 28,
                       borderRadius: '50%',
                       background: assignedId
-                        ? (isDuplicate ? 'rgba(236,0,140,0.12)' : 'rgba(122,193,67,0.12)')
+                        ? (isDuplicate ? 'color-mix(in srgb, var(--neg-pink) 12%, transparent)' : 'color-mix(in srgb, var(--neg-green) 12%, transparent)')
                         : 'var(--neg-off)',
                       color: assignedId
                         ? (isDuplicate ? 'var(--neg-magenta)' : 'var(--neg-green)')
                         : 'var(--neg-grey)',
                       fontWeight: 700,
-                      fontSize: '0.78rem',
+                      fontSize: '0.8125rem',
                     }}>
                       {slotNum}
                     </span>

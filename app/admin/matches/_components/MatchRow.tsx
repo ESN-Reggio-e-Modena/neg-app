@@ -42,13 +42,13 @@ export default function MatchRow({
   const isSets = (sport?.statType ?? 'goals') === 'sets';
 
   return (
-    <tr style={{ background: match.status === 'live' ? 'rgba(236,0,140,0.03)' : undefined }}>
+    <tr style={{ background: match.status === 'live' ? 'color-mix(in srgb, var(--neg-pink) 3%, transparent)' : undefined }}>
       <td>
         <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
-          {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--neg-magenta)' }}>(sport removed)</span>}
+          {sport ? `${sport.icon} ${sport.name}` : <span style={{ color: 'var(--danger)' }}>(sport removed)</span>}
         </div>
-        <div style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>{match.stage} · {match.venue}</div>
-        <div style={{ fontSize: '0.75rem', color: 'var(--neg-grey)' }}>{formatDatetime(match.datetime)}</div>
+        <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>{match.stage} · {match.venue}</div>
+        <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>{formatDatetime(match.datetime)}</div>
       </td>
       <td>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -94,17 +94,17 @@ export default function MatchRow({
                   if (e.key === 'Escape') onCancelEditScore();
                 }}
               />
-              <div style={{ display: 'flex', gap: 4, marginLeft: 6 }}>
+              <div style={{ display: 'flex', gap: 8, marginLeft: 6 }}>
                 <button
                   onClick={() => onSaveEditScore(match.id)}
                   title="Save score"
                   style={{
-                    background: 'var(--neg-green)',
-                    color: '#fff',
+                    background: 'var(--ok)',
+                    color: 'var(--neg-white)',
                     border: 'none',
-                    borderRadius: 4,
-                    width: 24,
-                    height: 24,
+                    borderRadius: 'var(--radius-sm)',
+                    width: 'var(--tap)',
+                    height: 'var(--tap)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -117,12 +117,12 @@ export default function MatchRow({
                   onClick={onCancelEditScore}
                   title="Cancel editing"
                   style={{
-                    background: 'var(--neg-pink)',
-                    color: '#fff',
+                    background: 'var(--danger)',
+                    color: 'var(--neg-white)',
                     border: 'none',
-                    borderRadius: 4,
-                    width: 24,
-                    height: 24,
+                    borderRadius: 'var(--radius-sm)',
+                    width: 'var(--tap)',
+                    height: 'var(--tap)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -151,37 +151,26 @@ export default function MatchRow({
                   <>
                     <div style={{ fontWeight: 700, fontSize: '0.95rem', display: 'flex', gap: 6, alignItems: 'center' }}>
                       <span>{setsWon(match.sets).a}</span>
-                      <span style={{ opacity: 0.4 }}>:</span>
+                      <span style={{ color: 'var(--ink-3)' }}>:</span>
                       <span>{setsWon(match.sets).b}</span>
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--neg-grey)', letterSpacing: '0.04em' }}>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>
                       {match.sets.map((s) => `${s.scoreA}–${s.scoreB}`).join(' ')}
                     </div>
                   </>
                 ) : (
                   <div style={{ fontWeight: 700, fontSize: '0.95rem', display: 'flex', gap: 8, alignItems: 'center' }}>
                     <span>{match.scoreA}</span>
-                    <span style={{ opacity: 0.4 }}>:</span>
+                    <span style={{ color: 'var(--ink-3)' }}>:</span>
                     <span>{match.scoreB}</span>
                   </div>
                 )}
               </div>
               <button
+                className="icon-btn"
                 onClick={() => onStartEditScore(match.id, match.scoreA, match.scoreB)}
                 title="Edit score"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--neg-grey)',
-                  padding: 4,
-                  display: 'flex',
-                  alignItems: 'center',
-                  borderRadius: 4,
-                  transition: 'background 0.15s',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(46,49,146,0.06)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
+                aria-label="Edit score"
               >
                 <Edit2 size={13} />
               </button>
@@ -204,35 +193,29 @@ export default function MatchRow({
         </span>
       </td>
       <td>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {match.status === 'upcoming' && (
-            <button className="btn-primary" style={{ padding: '7px 10px', fontSize: '0.7rem' }}
+            <button className="btn-primary" style={{ padding: '7px 10px', fontSize: '0.8125rem' }}
               onClick={() => onStatusChange(match.id, 'live')}>
               <Radio size={12} /> Go Live
             </button>
           )}
           {match.status === 'live' && (
-            <button className="btn-primary" style={{ padding: '7px 10px', fontSize: '0.7rem', background: 'var(--neg-green)' }}
+            <button className="btn-primary" style={{ padding: '7px 10px', fontSize: '0.8125rem', background: 'var(--neg-green)' }}
               onClick={() => onStatusChange(match.id, 'finished')}>
               <CheckCircle size={12} /> Finish
             </button>
           )}
           {match.status === 'finished' && (
-            <button className="btn-ghost" style={{ padding: '7px 10px', fontSize: '0.7rem' }}
+            <button className="btn-ghost" style={{ padding: '7px 10px', fontSize: '0.8125rem' }}
               onClick={() => onStatusChange(match.id, 'live')}>
               Reopen
             </button>
           )}
-          <button
-            title="Edit match"
-            onClick={() => onEdit(match)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 4 }}>
+          <button className="icon-btn" title="Edit match" aria-label="Edit match" onClick={() => onEdit(match)}>
             <Edit2 size={14} />
           </button>
-          <button
-            title="Delete match"
-            onClick={() => onDelete(match)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 4 }}>
+          <button className="icon-btn" title="Delete match" aria-label="Delete match" onClick={() => onDelete(match)}>
             <X size={15} />
           </button>
         </div>

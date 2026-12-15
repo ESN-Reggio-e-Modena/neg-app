@@ -36,7 +36,7 @@ export default function MatchFormModal({
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
           <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Match' : 'Add Match'}</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)' }}>
+          <button className="icon-btn" aria-label="Close" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -73,7 +73,7 @@ export default function MatchFormModal({
             </div>
           </div>
           {form.sportId && teamOptions.length < 2 && (
-            <div style={{ fontSize: '0.82rem', color: 'var(--neg-orange)' }}>
+            <div style={{ fontSize: '0.82rem', color: 'var(--warn)' }}>
               Only {teamOptions.length} section(s) are assigned to this sport. Assign more on the Sections page.
             </div>
           )}
@@ -116,7 +116,7 @@ export default function MatchFormModal({
               onChange={(e) => setForm((p) => ({ ...p, venue: e.target.value }))} />
           </div>
 
-          {error && <div style={{ color: 'var(--neg-magenta)', fontSize: '0.85rem' }}>{error}</div>}
+          {error && <div style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</div>}
 
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
             <button className="btn-ghost" onClick={onClose}>Cancel</button>

@@ -15,7 +15,7 @@ import { recomputeAndSaveStandings } from '@/lib/standings';
 import { formatPlacement } from './standings.helpers';
 import type { Standings, Section, Sport, Match } from '@/types';
 
-const RANK_MEDALS = ['🥇', '🥈', '🥉'];
+const RANK_MEDALS = ['1st', '2nd', '3rd'];
 
 export default function AdminStandingsPage() {
   const { editionId, loading: editionLoading } = useCurrentEdition();
@@ -80,8 +80,8 @@ export default function AdminStandingsPage() {
 
       <div style={{
         padding: '14px 20px',
-        background: 'rgba(0,174,239,0.06)',
-        border: '1px solid rgba(0,174,239,0.2)',
+        background: 'color-mix(in srgb, var(--neg-blue) 6%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--neg-blue) 20%, transparent)',
         borderRadius: 'var(--radius-md)',
         fontSize: '0.85rem',
         color: 'var(--neg-grey)',
@@ -94,7 +94,7 @@ export default function AdminStandingsPage() {
       {recomputeMsg && (
         <div style={{
           padding: '10px 16px', marginBottom: 20,
-          background: 'rgba(122,193,67,0.1)', border: '1px solid rgba(122,193,67,0.3)',
+          background: 'color-mix(in srgb, var(--neg-green) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--neg-green) 30%, transparent)',
           borderRadius: 'var(--radius-sm)', fontSize: '0.88rem', color: 'var(--neg-dark)',
         }}>
           {recomputeMsg}
@@ -104,7 +104,7 @@ export default function AdminStandingsPage() {
       {/* Tabs */}
       {activeSports.length > 0 && (
         <div style={{
-          display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24,
+          display: 'flex', gap: '12px 8px', flexWrap: 'wrap', marginBottom: 24,
           borderBottom: '1px solid var(--neg-border)',
         }}>
           {[{ id: 'overall', name: '🏆 Overall' }, ...activeSports.map((s) => ({ id: s.id, name: `${s.icon} ${s.name}` }))].map((t) => (
@@ -115,7 +115,7 @@ export default function AdminStandingsPage() {
                 padding: '10px 18px', border: 'none', background: 'none', cursor: 'pointer',
                 fontWeight: tab === t.id ? 700 : 500,
                 fontSize: '0.88rem',
-                color: tab === t.id ? 'var(--neg-cyan)' : 'var(--neg-grey)',
+                color: tab === t.id ? 'var(--accent-ink)' : 'var(--neg-grey)',
                 borderBottom: `3px solid ${tab === t.id ? 'var(--neg-cyan)' : 'transparent'}`,
                 marginBottom: -1,
                 whiteSpace: 'nowrap',
@@ -165,7 +165,7 @@ export default function AdminStandingsPage() {
                           <div>
                             <div style={{ fontWeight: 600 }}>{section?.name ?? 'Unknown section'}</div>
                             {section?.country && (
-                              <div style={{ fontSize: '0.75rem', color: 'var(--neg-grey)' }}>{section.country}</div>
+                              <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>{section.country}</div>
                             )}
                           </div>
                         </div>
@@ -178,7 +178,7 @@ export default function AdminStandingsPage() {
                       <td style={{ textAlign: 'center' }}>
                         <span style={{
                           fontSize: '1.3rem', fontWeight: 900,
-                          color: i === 0 ? 'var(--neg-cyan)' : 'var(--neg-dark)',
+                          color: i === 0 ? 'var(--accent-ink)' : 'var(--neg-dark)',
                         }}>
                           {row.points}
                         </span>
@@ -207,13 +207,13 @@ export default function AdminStandingsPage() {
                           {section?.name ?? 'Unknown section'}
                         </div>
                         {section?.country && (
-                          <div style={{ fontSize: '0.78rem', color: 'var(--neg-grey)' }}>{section.country}</div>
+                          <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>{section.country}</div>
                         )}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--neg-grey)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Points</div>
-                      <div style={{ fontWeight: 900, fontSize: '1.25rem', color: i === 0 ? 'var(--neg-cyan)' : 'var(--neg-dark)' }}>
+                      <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>Points</div>
+                      <div style={{ fontWeight: 900, fontSize: '1.25rem', color: i === 0 ? 'var(--accent-ink)' : 'var(--neg-dark)' }}>
                         {row.points}
                       </div>
                     </div>
@@ -221,7 +221,7 @@ export default function AdminStandingsPage() {
 
                   {tab === 'overall' && (
                     <details style={{ marginTop: 10 }}>
-                      <summary style={{ cursor: 'pointer', fontSize: '0.8rem', color: 'var(--neg-grey)' }}>Sport breakdown</summary>
+                      <summary style={{ cursor: 'pointer', fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>Sport breakdown</summary>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
                         {activeSports.map((s) => (
                           <span key={s.id} style={{
@@ -229,7 +229,7 @@ export default function AdminStandingsPage() {
                             border: '1px solid var(--neg-border)',
                             borderRadius: 999,
                             padding: '3px 8px',
-                            fontSize: '0.75rem',
+                            fontSize: '0.8125rem',
                             color: 'var(--neg-grey)',
                           }}>
                             {s.icon} {row.breakdown?.[s.id] ?? 0}

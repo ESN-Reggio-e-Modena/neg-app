@@ -75,16 +75,16 @@ export default function MatchesPage() {
         <div style={{
           display: 'flex', alignItems: 'flex-start', gap: 10,
           padding: '14px 18px', marginBottom: 24,
-          background: 'rgba(244,121,32,0.06)',
-          border: '1px solid rgba(244,121,32,0.3)',
+          background: 'color-mix(in srgb, var(--neg-orange) 6%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--neg-orange) 30%, transparent)',
           borderRadius: 'var(--radius-md)',
           fontSize: '0.88rem', color: 'var(--neg-dark)',
         }}>
           <AlertCircle size={18} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             You need at least one sport and two sections before creating matches.{' '}
-            <Link href="/admin/sports" style={{ color: 'var(--neg-cyan)' }}>Add sports</Link> ·{' '}
-            <Link href="/admin/sections" style={{ color: 'var(--neg-cyan)' }}>Add sections</Link>
+            <Link href="/admin/sports" style={{ color: 'var(--accent-ink)' }}>Add sports</Link> ·{' '}
+            <Link href="/admin/sections" style={{ color: 'var(--accent-ink)' }}>Add sections</Link>
           </div>
         </div>
       )}
@@ -106,7 +106,7 @@ export default function MatchesPage() {
               borderRadius: 'var(--radius-md)',
               border: `1.5px solid ${selectedDay === 'all' ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
               background: selectedDay === 'all' ? 'var(--neg-ink)' : 'var(--neg-paper)',
-              color: selectedDay === 'all' ? '#fff' : 'var(--neg-ink)',
+              color: selectedDay === 'all' ? 'var(--neg-white)' : 'var(--neg-ink)',
               cursor: 'pointer',
               textAlign: 'center',
               minWidth: 100,
@@ -114,7 +114,7 @@ export default function MatchesPage() {
               transition: 'all 0.15s',
             }}
           >
-            <div style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.12em', opacity: selectedDay === 'all' ? 0.75 : 0.5, textTransform: 'uppercase', marginBottom: 2 }}>
+            <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: selectedDay === 'all' ? 'color-mix(in srgb, currentColor 80%, transparent)' : 'var(--neg-mute)', marginBottom: 2 }}>
               All
             </div>
             <div style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
@@ -133,7 +133,7 @@ export default function MatchesPage() {
                   borderRadius: 'var(--radius-md)',
                   border: `1.5px solid ${isActive ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
                   background: isActive ? 'var(--neg-ink)' : 'var(--neg-paper)',
-                  color: isActive ? '#fff' : 'var(--neg-ink)',
+                  color: isActive ? 'var(--neg-white)' : 'var(--neg-ink)',
                   cursor: 'pointer',
                   textAlign: 'center',
                   minWidth: 120,
@@ -141,7 +141,7 @@ export default function MatchesPage() {
                   transition: 'all 0.15s',
                 }}
               >
-                <div style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.12em', opacity: isActive ? 0.75 : 0.5, textTransform: 'uppercase', marginBottom: 2 }}>
+                <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: isActive ? 'color-mix(in srgb, currentColor 80%, transparent)' : 'var(--neg-mute)', marginBottom: 2 }}>
                   {WEEKDAYS_LONG[wdIdx] || ''}
                 </div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
@@ -192,23 +192,24 @@ export default function MatchesPage() {
           </div>
 
           {/* Status Filters */}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {(['all', 'live', 'upcoming', 'finished'] as const).map((f) => (
               <button key={f} onClick={() => changeFilter(f)}
                 style={{
+                  minHeight: 'var(--tap)',
                   padding: '6px 14px',
                   borderRadius: 'var(--radius-xl)',
                   border: `1.5px solid ${filter === f ? 'var(--neg-blue)' : 'var(--neg-line)'}`,
                   cursor: 'pointer',
-                  fontSize: '0.8rem',
+                  fontSize: '0.8125rem',
                   background: filter === f ? 'var(--neg-blue)' : 'transparent',
-                  color: filter === f ? '#fff' : 'var(--neg-grey)',
+                  color: filter === f ? 'var(--on-accent)' : 'var(--neg-grey)',
                   fontWeight: filter === f ? 700 : 500,
                   transition: 'all 0.15s',
                 }}>
                 {f === 'all' ? 'All Statuses' : f.charAt(0).toUpperCase() + f.slice(1)}
                 {f !== 'all' && (
-                  <span style={{ marginLeft: 6, opacity: 0.7 }}>
+                  <span style={{ marginLeft: 6, fontWeight: 400 }}>
                     {matches.filter((m) => m.status === f).length}
                   </span>
                 )}
@@ -226,16 +227,17 @@ export default function MatchesPage() {
           borderTop: '1px solid var(--neg-line)',
           paddingTop: 16,
         }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--neg-grey)', marginRight: 4 }}>Sport:</span>
+          <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--neg-grey)', marginRight: 4 }}>Sport:</span>
           <button
             onClick={() => changeSport('all')}
             style={{
+              minHeight: 'var(--tap)',
               padding: '5px 12px',
               borderRadius: 'var(--radius-xl)',
               border: `1.5px solid ${selectedSport === 'all' ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
               background: selectedSport === 'all' ? 'var(--neg-ink)' : 'transparent',
-              color: selectedSport === 'all' ? '#fff' : 'var(--neg-grey)',
-              fontSize: '0.8rem',
+              color: selectedSport === 'all' ? 'var(--neg-white)' : 'var(--neg-grey)',
+              fontSize: '0.8125rem',
               fontWeight: 700,
               cursor: 'pointer',
               transition: 'all 0.15s',
@@ -250,12 +252,13 @@ export default function MatchesPage() {
                 key={sport.id}
                 onClick={() => changeSport(sport.id)}
                 style={{
+                  minHeight: 'var(--tap)',
                   padding: '5px 12px',
                   borderRadius: 'var(--radius-xl)',
                   border: `1.5px solid ${isActive ? 'var(--neg-ink)' : 'var(--neg-line)'}`,
                   background: isActive ? 'var(--neg-ink)' : 'transparent',
-                  color: isActive ? '#fff' : 'var(--neg-grey)',
-                  fontSize: '0.8rem',
+                  color: isActive ? 'var(--neg-white)' : 'var(--neg-grey)',
+                  fontSize: '0.8125rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   transition: 'all 0.15s',
@@ -306,7 +309,7 @@ export default function MatchesPage() {
               <tr>
                 <td colSpan={6} style={{ textAlign: 'center', color: 'var(--neg-grey)', padding: '40px 0' }}>
                   <div style={{ marginBottom: 12 }}>No matches found.</div>
-                  <button className="btn-ghost" style={{ padding: '6px 12px', fontSize: '0.75rem' }} onClick={clearFilters}>
+                  <button className="btn-ghost" style={{ padding: '6px 12px', fontSize: '0.8125rem' }} onClick={clearFilters}>
                     Clear Filters
                   </button>
                 </td>
@@ -337,7 +340,7 @@ export default function MatchesPage() {
         {filtered.length === 0 && (
           <div className="card" style={{ textAlign: 'center', color: 'var(--neg-grey)', padding: '30px 16px' }}>
             <div style={{ marginBottom: 12 }}>No matches found.</div>
-            <button className="btn-ghost" style={{ padding: '6px 12px', fontSize: '0.75rem' }} onClick={clearFilters}>
+            <button className="btn-ghost" style={{ padding: '6px 12px', fontSize: '0.8125rem' }} onClick={clearFilters}>
               Clear Filters
             </button>
           </div>

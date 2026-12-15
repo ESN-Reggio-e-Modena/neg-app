@@ -54,15 +54,15 @@ export default function SeedPage() {
       <div style={{
         display: 'flex', alignItems: 'flex-start', gap: 12,
         padding: '14px 18px', marginBottom: 24,
-        background: 'rgba(244,121,32,0.06)',
-        border: '1px solid rgba(244,121,32,0.3)',
+        background: 'color-mix(in srgb, var(--neg-orange) 6%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--neg-orange) 30%, transparent)',
         borderRadius: 'var(--radius-md)',
         fontSize: '0.88rem', color: 'var(--neg-dark)',
       }}>
         <AlertTriangle size={18} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
           All demo data is scoped to the edition ID{' '}
-          <code style={{ background: 'var(--neg-off)', padding: '1px 6px', borderRadius: 4 }}>{DEMO_EDITION_ID}</code>{' '}
+          <code style={{ background: 'var(--neg-off)', padding: '1px 6px', borderRadius: 'var(--radius-sm)' }}>{DEMO_EDITION_ID}</code>{' '}
           — seeding and wiping do not touch any other edition you may have created.
         </div>
       </div>
@@ -91,21 +91,21 @@ export default function SeedPage() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
           padding: '14px 18px',
-          background: 'rgba(122,193,67,0.1)',
-          border: '1px solid rgba(122,193,67,0.3)',
+          background: 'color-mix(in srgb, var(--neg-green) 10%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--neg-green) 30%, transparent)',
           borderRadius: 'var(--radius-md)',
           fontSize: '0.9rem', color: 'var(--neg-dark)',
         }}>
           <CheckCircle2 size={18} color="var(--neg-green)" />
-          Seeded <strong>{status.summary.sports}</strong> sports, <strong>{status.summary.sections}</strong> sections and <strong>{status.summary.matches}</strong> matches. Visit <a href="/" target="_blank" style={{ color: 'var(--neg-cyan)' }}>the public site</a> to see the result.
+          Seeded <strong>{status.summary.sports}</strong> sports, <strong>{status.summary.sections}</strong> sections and <strong>{status.summary.matches}</strong> matches. Visit <a href="/" target="_blank" style={{ color: 'var(--accent-ink)' }}>the public site</a> to see the result.
         </div>
       )}
 
       {status.kind === 'done' && status.action === 'wipe' && (
         <div style={{
           padding: '14px 18px',
-          background: 'rgba(0,174,239,0.06)',
-          border: '1px solid rgba(0,174,239,0.2)',
+          background: 'color-mix(in srgb, var(--neg-blue) 6%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--neg-blue) 20%, transparent)',
           borderRadius: 'var(--radius-md)',
           fontSize: '0.9rem', color: 'var(--neg-dark)',
         }}>
@@ -116,10 +116,10 @@ export default function SeedPage() {
       {status.kind === 'error' && (
         <div style={{
           padding: '14px 18px',
-          background: 'rgba(236,0,140,0.06)',
-          border: '1px solid rgba(236,0,140,0.3)',
+          background: 'color-mix(in srgb, var(--neg-pink) 6%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--neg-pink) 30%, transparent)',
           borderRadius: 'var(--radius-md)',
-          fontSize: '0.9rem', color: 'var(--neg-magenta)',
+          fontSize: '0.9rem', color: 'var(--danger)',
         }}>
           {status.message}
         </div>

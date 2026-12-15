@@ -69,9 +69,9 @@ export default function DrawPage() {
         {sports.map((s) => (
           <button key={s.id} onClick={() => setSelectedSport(s.id)}
             style={{
-              padding: '7px 16px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: '0.85rem',
+              minHeight: 'var(--tap)', padding: '7px 16px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: '0.85rem',
               background: activeSport === s.id ? 'var(--neg-cyan)' : 'var(--neg-off)',
-              color: activeSport === s.id ? '#fff' : 'var(--neg-grey)',
+              color: activeSport === s.id ? 'var(--on-accent)' : 'var(--neg-grey)',
               fontWeight: activeSport === s.id ? 700 : 500,
               transition: 'all 0.15s',
             }}>
@@ -95,8 +95,8 @@ export default function DrawPage() {
           <span style={{ fontSize: '0.82rem', color: 'var(--neg-grey)' }}>
             {filled}/{total} assigned
             {duplicates.size > 0 && (
-              <span style={{ color: 'var(--neg-magenta)', marginLeft: 8 }}>
-                ⚠ Duplicates
+              <span style={{ color: 'var(--danger)', marginLeft: 8 }}>
+                Duplicates
               </span>
             )}
           </span>
@@ -116,8 +116,8 @@ export default function DrawPage() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
           padding: '12px 18px', marginBottom: 20,
-          background: feedback.kind === 'success' ? 'rgba(122,193,67,0.1)' : 'rgba(236,0,140,0.06)',
-          border: `1px solid ${feedback.kind === 'success' ? 'rgba(122,193,67,0.3)' : 'rgba(236,0,140,0.3)'}`,
+          background: feedback.kind === 'success' ? 'color-mix(in srgb, var(--neg-green) 10%, transparent)' : 'color-mix(in srgb, var(--neg-pink) 6%, transparent)',
+          border: `1px solid ${feedback.kind === 'success' ? 'color-mix(in srgb, var(--neg-green) 30%, transparent)' : 'color-mix(in srgb, var(--neg-pink) 30%, transparent)'}`,
           borderRadius: 'var(--radius-md)',
           fontSize: '0.88rem', color: 'var(--neg-dark)',
         }}>
@@ -144,8 +144,8 @@ export default function DrawPage() {
         <div className="card" style={{ textAlign: 'center', color: 'var(--neg-grey)', padding: '40px 20px' }}>
           <AlertCircle size={22} color="var(--neg-orange)" style={{ marginBottom: 8 }} />
           <div style={{ fontSize: '0.9rem' }}>
-            No sports found. <Link href="/admin/seed" style={{ color: 'var(--neg-cyan)' }}>Seed demo data</Link> or{' '}
-            <Link href="/admin/sports" style={{ color: 'var(--neg-cyan)' }}>add sports</Link> first.
+            No sports found. <Link href="/admin/seed" style={{ color: 'var(--accent-ink)' }}>Seed demo data</Link> or{' '}
+            <Link href="/admin/sports" style={{ color: 'var(--accent-ink)' }}>add sports</Link> first.
           </div>
         </div>
       )}

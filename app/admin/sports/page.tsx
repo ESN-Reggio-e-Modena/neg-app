@@ -54,13 +54,20 @@ export default function SportsPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {sports.map((s) => (
-            <div key={s.id} className="card" style={{ opacity: s.active ? 1 : 0.55 }}>
+            <div key={s.id} className="card">
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                   <span style={{ fontSize: '2rem' }}>{s.icon}</span>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '1rem' }}>{s.name}</div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--neg-grey)' }}>
+                    <div style={{ fontWeight: 700, fontSize: '1rem' }}>
+                      {s.name}
+                      {!s.active && (
+                        <span style={{ marginLeft: 10, padding: '2px 8px', borderRadius: 'var(--radius-sm)', fontSize: '0.8125rem', color: 'var(--warn)', background: 'var(--warn-bg)', border: '1px solid color-mix(in srgb, var(--warn) 35%, transparent)' }}>
+                          Inactive
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)' }}>
                       Group stage → Semi-finals → Final + 3rd-place
                     </div>
                   </div>
@@ -70,17 +77,15 @@ export default function SportsPage() {
                     Edit
                   </button>
                   <button
+                    className="icon-btn"
                     title={s.active ? 'Deactivate' : 'Activate'}
+                    aria-label={s.active ? 'Deactivate sport' : 'Activate sport'}
                     onClick={() => toggleActive(s)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: s.active ? 'var(--neg-green)' : 'var(--neg-grey)', padding: 4 }}
+                    style={{ color: s.active ? 'var(--ok)' : 'var(--neg-grey)' }}
                   >
                     {s.active ? <ToggleRight size={22} /> : <ToggleLeft size={22} />}
                   </button>
-                  <button
-                    title="Delete"
-                    onClick={() => handleDelete(s)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)', padding: 4 }}
-                  >
+                  <button className="icon-btn" title="Delete" aria-label="Delete sport" onClick={() => handleDelete(s)}>
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -95,7 +100,7 @@ export default function SportsPage() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
               <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Sport' : 'Add Sport'}</h2>
-              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--neg-grey)' }}>
+              <button className="icon-btn" aria-label="Close" onClick={closeModal}>
                 <X size={20} />
               </button>
             </div>
@@ -153,7 +158,7 @@ export default function SportsPage() {
               </div>
 
               <div className="form-field">
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}>
+                <label className="check-row" style={{ fontWeight: 600 }}>
                   <input
                     type="checkbox"
                     checked={form.drawsAllowed}
@@ -194,7 +199,7 @@ export default function SportsPage() {
               </p>
 
               {error && (
-                <div style={{ color: 'var(--neg-magenta)', fontSize: '0.85rem' }}>{error}</div>
+                <div style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</div>
               )}
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
