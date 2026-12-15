@@ -1,0 +1,47 @@
+@AGENTS.md
+
+# Per chi non è esperto (leggi anche questo)
+
+National Erasmus Games (NEG): sito pubblico e console `/admin` per i tornei dei Giochi Nazionali Erasmus di ESN Italia (Next.js + Firebase, nessun LLM). Chi ti scrive di solito **non è uno sviluppatore**: spiega in italiano semplice, senza gergo, e chiarisci ogni sigla la prima volta. `AGENTS.md` (in inglese) ha le regole di architettura: rispettale.
+
+## Cos'è
+- Il **sito pubblico** (calendario, risultati in diretta, pagine degli sport, classifica generale, staff) e la **console** `/admin` (edizione, sport, squadre, sorteggio, partite, risultati).
+- Quello che cambia da un'edizione all'altra è **dato in Firestore**, non codice: si cambia dalla console.
+- Il sito è un export statico (`output: 'export'`): niente server, i dati si leggono dal browser.
+
+## Mappa dei file
+- `app/(public)/`, `components/public/`, `components/Navbar.tsx`, `components/Footer.tsx`: sito pubblico (testi in inglese).
+- `app/admin/`: console. Ogni pagina ha `page.tsx`, `_hooks/` e `<pagina>.helpers.ts`. `app/admin/seed/` sono dati di prova del 2026.
+- `lib/scoring/`: motore di punteggio, puro e con test: **fonte di verità**. `functions/src/_shared/` ne è una copia generata (non si modifica).
+- `lib/firestore/`: tutto l'accesso ai dati. `lib/time.ts` formatta le date. `lib/sportTheme.ts` ha i colori degli sport.
+- `functions/`: Cloud Function che ricalcola le classifiche (`src/index.ts`) e `scripts/sync-shared.mjs` (risponde a `--help`).
+- `firestore.rules`: regole di sicurezza. `firebase.json` e `.firebaserc`: progetto e pubblicazione.
+- `app/globals.css`: colori (`--neg-*`) e font. `public/logo/` e `components/EsnLogo.tsx`: logo ESN.
+- `RULES.md` (regole di punteggio), `docs/ARCHITECTURE.md` e `docs/FEATURES.md` (da leggere prima di cambiare qualcosa).
+
+## Comandi
+- `npm install`, `npm run dev` (locale, <http://localhost:3000>, serve `.env.local`).
+- `npm test` (Vitest), `npm run lint`, `npm run typecheck`: **tutti e tre devono passare** dopo ogni modifica.
+- `npm run build` (sito in `out/`): senza un progetto vero usa i valori finti scritti nel README, sezione «Configurazione».
+- `node functions/scripts/sync-shared.mjs` dopo ogni modifica a `lib/scoring/`; `cd functions && npm run build` controlla anche le Functions.
+
+## Regole
+- **Mai segreti in git**: `.env.local`, chiavi di servizio (`…-firebase-adminsdk-….json`), password degli organizzatori.
+- **Mai dati personali** di giocatori, squadre o organizzatori (nomi di persone, email, telefoni) nei test, nel codice o nei commit: nei test usa nomi finti.
+- **Non allentare `firestore.rules`** (per esempio aprire le scritture a tutti o togliere l'immutabilità del log di audit).
+- **Il motore di punteggio è la fonte di verità** (`RULES.md`, `lib/scoring/`): ogni modifica va con i test, poi `node functions/scripts/sync-shared.mjs`, e `RULES.md` si aggiorna se cambia il comportamento. Non toccare `functions/src/_shared/`.
+- Design ESN (skill `esn-design-system`): palette ufficiale (`lib/brand.test.ts` la controlla), font Lato e Kelson Sans, logo ESN (`components/EsnLogo.tsx`; i file in `public/logo/` e `docs/assets/` non si modificano), contrasto AA, aree toccabili ≥ 44 px. Il sito è oggi solo a tema chiaro: la grafica non si rifà senza una richiesta esplicita.
+- Gli id degli sport con pagina pubblica sono elencati in `app/(public)/sports/[sportId]/page.tsx`: uno sport nuovo non ha pagina finché non si aggiunge lì il suo id.
+- `/admin/seed` sostituisce i dati dell'edizione `2026` con dati di prova: non lanciarlo e non proporlo sul progetto vero.
+- Nessun LLM in questo progetto: non aggiungerne.
+- Documenti per i soci in italiano; codice, commenti e testi del sito in inglese, come ora; messaggi di commit in italiano.
+
+## Come spiegare le modifiche
+Dì **cosa è cambiato** (in una o due frasi), **in quali file** e **come verificarlo** (per esempio «avvia `npm run dev` e guarda il piè di pagina»). Prima di dire «fatto» lancia i controlli e riporta l'esito vero, copiando le ultime righe dell'output.
+
+## Quando chiedere conferma
+Chiedi prima di:
+- `git push`, riscrivere la storia di git, cancellare file;
+- qualunque `firebase deploy` (sito, regole o Functions): pubblica il sito vero;
+- tutto ciò che scrive su Firestore o su Authentication del progetto vero (salvataggi dalla console, `/admin/seed`, script con credenziali);
+- cambiare `firestore.rules`, `functions/`, `firebase.json`, `.firebaserc`, i colori ESN o i loghi.
