@@ -5,8 +5,7 @@
 Sito web e console di gestione dei **National Erasmus Games (NEG)**, il torneo multi-sport tra le sezioni ESN. Il **sito pubblico** mostra a partecipanti e pubblico il calendario, i risultati in diretta, una pagina per ogni sport, la classifica generale e lo staff. La **console** (`/admin`, con email e password) serve allo staff per inserire edizione, sport, squadre, sorteggio, partite e risultati. Le classifiche si calcolano da sole.
 La usa lo **staff dei Giochi** (chi organizza e chi inserisce i risultati durante l'evento) e chi mantiene il sito. Quello che cambia da un'edizione all'altra (città, date, squadre, calendario) sta nel database e si cambia dalla console, senza toccare il codice.
 
-- Sito: <https://neg-app-test.web.app>
-- Console: <https://neg-app-test.web.app/admin/login> (serve un account organizzatore)
+- Indirizzo previsto del sito: <https://neg-app-test.web.app>; la console è su `/admin/login` e serve un account organizzatore. **Il 15/12/2026 l'indirizzo risponde «Site Not Found»**: il sito non è pubblicato o il progetto Firebase non esiste più. Chiedi a chi lo gestisce prima di contarci.
 - Progetto Firebase: `neg-app-test`. Firebase è il servizio Google che ospita il sito (Hosting), tiene i dati (Cloud Firestore) e gli accessi degli organizzatori (Authentication).
 - Repo: <https://github.com/ESN-Reggio-e-Modena/neg-app> (privata: serve un account GitHub con accesso)
 
@@ -34,7 +33,7 @@ npm run dev                    # apri http://localhost:3000
 ## Dove si cambia cosa
 | Voglio cambiare… | Dove |
 |---|---|
-| Anno, città, date, cerimonia di apertura (conto alla rovescia), descrizione, slogan, sedi, organizzatori, partner, link al regolamento | Console → **Edition** (`/admin/edition`); i dati stanno in Firestore, `editions/{id}`. Il PDF del regolamento si mette in `public/rules/` |
+| Anno, città, date, cerimonia di apertura (conto alla rovescia), descrizione, slogan, sedi, organizzatori, partner, link al regolamento | Console → **Edition** (`/admin/edition`); i dati stanno in Firestore, `editions/{id}`. Il PDF del regolamento si mette in `public/rules/` (poi il sito va ripubblicato) e il suo indirizzo si scrive nell'edizione |
 | Quale edizione vede il pubblico | Console → Edition → pulsante «Set as current» (documento `settings/current`) |
 | Sport: nome, gironi, quante squadre passano, punti per vittoria e pareggio | Console → **Sports** (`/admin/sports`) |
 | Punti per piazzamento (9, 6, 4, 3, 2, 1) | Console → Sports → tabella dei punti. Valori di partenza: `DEFAULT_POINTS_TABLE` in `lib/scoring/types.ts` |
@@ -46,7 +45,7 @@ npm run dev                    # apri http://localhost:3000
 | Colori e font | `app/globals.css` (variabili `--neg-*`), font in `public/fonts/`. Colori degli sport: `lib/sportTheme.ts` |
 | Logo ESN | `public/logo/` (file ufficiali, non si modificano) e `components/EsnLogo.tsx`; è usato in `components/Navbar.tsx` |
 | Logo NEG e icona della scheda | `public/logo.png`, `public/Favicon.png` |
-| Partner e loro loghi | Console → Edition → Partners. Quelli di riserva (se l'edizione non ne ha) sono in `components/public/PartnersSection.tsx` e `public/partners/` |
+| Partner e loro loghi | Console → Edition → Partners (campo `logoUrl`: l'indirizzo dell'immagine). Quelli di riserva (se l'edizione non ne ha) sono in `components/public/PartnersSection.tsx` e `public/partners/` |
 | Pagine degli sport | `app/(public)/sports/[sportId]/` (gli id ammessi sono in `page.tsx`, vedi «Nuova edizione») |
 | Progetto Firebase | `.firebaserc` (progetto di partenza `neg-app-test`) e `.env.local` |
 | Regole di sicurezza del database | `firestore.rules` (non toccare) |
@@ -143,7 +142,8 @@ Restano da allineare, con un lavoro di grafica a parte: il tema scuro (il sito �
 ## Problemi comuni
 | Problema | Cosa fare |
 |---|---|
-| `Firebase: Error (auth/invalid-api-key)` all'avvio o durante `npm run build` | Manca `.env.local` o ha i valori vuoti: `cp .env.example .env.local` e incolla i valori, oppure usa quelli finti di «Configurazione» |
+| Aprendo l'indirizzo del sito Firebase risponde «Site Not Found» | Quel sito non è pubblicato (o il progetto non c'è più). Serve pubblicarlo da chi ha accesso al progetto (vedi «Pubblicare»), oppure creare un progetto Firebase nuovo e cambiare `.firebaserc` e `.env.local` |
+| `Firebase: Error (auth/invalid-api-key)` aprendo il sito con `npm run dev` (errore 500) o durante `npm run build` | Manca `.env.local` o ha i valori vuoti: `cp .env.example .env.local` e incolla i valori, oppure usa quelli finti di «Configurazione» |
 | Il sito si apre ma è vuoto (nessuno sport, nessuna partita) | I valori Firebase sono finti, oppure il progetto non ha un'edizione corrente: in Firestore deve esistere `settings/current` con `editionId` (si imposta da Console → Edition → «Set as current») |
 | `⨯ Another next dev server is already running.` | C'è già un `npm run dev` acceso in un altro terminale: usa quello (l'indirizzo è scritto nel messaggio) oppure chiudilo con `Ctrl+C` |
 | Porta 3000 occupata da un altro programma | `npm run dev -- -p 3001` |
