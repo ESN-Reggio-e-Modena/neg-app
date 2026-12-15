@@ -134,7 +134,7 @@ export default function PartnersSection() {
                     style={{ objectFit: 'contain' }}
                   />
                 ) : (
-                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--neg-mute)', textAlign: 'center', padding: '0 6px' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--neg-mute)', textAlign: 'center', padding: '0 6px' }}>
                     {p.name}
                   </span>
                 )}
@@ -175,7 +175,7 @@ export default function PartnersSection() {
         }
         .partner-card:hover {
           box-shadow: var(--shadow-md);
-          border-color: rgba(46,49,146,0.30);
+          border-color: color-mix(in srgb, var(--neg-ink) 30%, transparent);
           transform: translateY(-3px);
         }
 

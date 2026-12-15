@@ -53,14 +53,14 @@ export function OverviewTab({ sport, sectionMap, sportMatches }: {
               const section = leader ? sectionMap.get(leader.sectionId) : undefined;
               return (
                 <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 160 }}>
-                  <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>{label}</span>
+                  <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>{label}</span>
                   {section ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <Flag section={section} />
                       <div>
                         <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--neg-ink)' }}>{section.name}</div>
                         {leader && (
-                          <div className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.1em' }}>
+                          <div className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>
                             {leader.points} pts · {leader.played} played
                           </div>
                         )}
@@ -87,7 +87,7 @@ export function OverviewTab({ sport, sectionMap, sportMatches }: {
             { label: 'Live',           value: live.length },
           ].map(({ label, value }) => (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="mono" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>{label}</span>
+              <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>{label}</span>
               <span className="mono" style={{ fontSize: '1.5rem', fontWeight: 500, color: 'var(--neg-ink)', letterSpacing: '-0.02em' }}>{value}</span>
             </div>
           ))}
@@ -108,8 +108,8 @@ export function OverviewTab({ sport, sectionMap, sportMatches }: {
             ].filter(({ list }) => list.length > 0).map(({ label, list }) => (
               <section key={label}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px solid var(--neg-line)', paddingBottom: 10, marginBottom: 0 }}>
-                  <h2 className="eyebrow" style={{ fontSize: 12 }}>{label}</h2>
-                  <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--neg-mute)', fontVariantNumeric: 'tabular-nums' }}>
+                  <h2 className="eyebrow" style={{ fontSize: 13 }}>{label}</h2>
+                  <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)', fontVariantNumeric: 'tabular-nums' }}>
                     {String(list.length).padStart(2, '0')} {list.length === 1 ? 'match' : 'matches'}
                   </span>
                 </div>

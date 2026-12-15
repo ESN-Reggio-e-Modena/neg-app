@@ -27,7 +27,7 @@ export function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-        <span className="mono" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>
+        <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>
           Top {sport.advancing} advance to the playoffs
         </span>
       </div>
@@ -36,7 +36,7 @@ export function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }
           const rows = computeGroupStandings(sportMatches, label, config);
           return (
             <div key={label} style={{ border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--neg-line)', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--neg-ink)' }}>
+              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--neg-line)', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 13, color: 'var(--neg-ink)' }}>
                 {label}
               </div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.87rem' }}>
@@ -65,15 +65,20 @@ export function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }
                         <tr
                           className="standings-row"
                           onClick={() => toggle(row.sectionId)}
-                          style={{ borderTop: '1px solid var(--neg-line)', background: isAdvancing ? 'rgba(0,174,239,0.05)' : undefined }}
+                          style={{ borderTop: '1px solid var(--neg-line)', background: isAdvancing ? 'color-mix(in srgb, var(--neg-blue) 5%, transparent)' : undefined }}
                         >
                           <td className="mono" style={{ padding: '10px 12px', color: isAdvancing ? 'var(--neg-indigo)' : 'var(--neg-mute)', fontWeight: isAdvancing ? 600 : 500, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</td>
-                          <td style={{ padding: '10px 12px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <td style={{ padding: '0 12px' }}>
+                            <button
+                              type="button"
+                              className="standings-toggle"
+                              aria-expanded={isOpen}
+                              onClick={(e) => { e.stopPropagation(); toggle(row.sectionId); }}
+                            >
                               <Flag section={section} />
                               <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{section?.name ?? '—'}</span>
                               {isOpen && <FormSquares form={form} />}
-                            </div>
+                            </button>
                           </td>
                           <td className="form-col" style={{ padding: '10px 8px', textAlign: 'center' }}>
                             <FormSquares form={form} />
@@ -95,8 +100,7 @@ export function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }
 
       <div className="mono" style={{
         marginTop: 16,
-        fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase',
-        color: 'var(--neg-mute)', lineHeight: 1.8,
+        fontSize: 13, color: 'var(--neg-mute)', lineHeight: 1.8,
       }}>
         {cols.footer}
       </div>

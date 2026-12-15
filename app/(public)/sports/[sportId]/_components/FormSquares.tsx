@@ -1,8 +1,8 @@
 'use client';
 
 export function FormSquares({ form }: { form: ('W' | 'D' | 'L')[] }) {
-  if (form.length === 0) return <span style={{ color: 'var(--neg-mute)', fontSize: '0.75rem' }}>—</span>;
-  const colors = { W: '#22c55e', D: '#9ca3af', L: '#ef4444' };
+  if (form.length === 0) return <span style={{ color: 'var(--neg-mute)', fontSize: '0.8125rem' }}>—</span>;
+  const colors = { W: 'var(--neg-green)', D: 'var(--ink-3)', L: 'var(--danger)' };
   const labels = { W: 'Win', D: 'Draw', L: 'Loss' };
   return (
     <div style={{ display: 'flex', gap: 3, alignItems: 'center', justifyContent: 'center' }}>

@@ -17,7 +17,7 @@ export function MatchCard({ ev, index, teamA, teamB }: MatchCardProps) {
   const isBye = ev.teamBId === 'BYE';
   const isLive = ev.status === 'live';
   const hasScore = ev.status === 'finished' || isLive;
-  const sportColor = getSportTheme(ev.sportName).color;
+  const sportColor = getSportTheme(ev.sportName).ink;
 
   return (
     <div
@@ -37,27 +37,22 @@ export function MatchCard({ ev, index, teamA, teamB }: MatchCardProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{
             fontFamily: 'var(--font-heading)',
-            fontSize: 10,
+            fontSize: 13,
             fontWeight: 700,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
             color: sportColor,
           }}>
             {ev.sportName}
           </span>
-          {ev.sportIcon && (
-            <span style={{ fontSize: 11, opacity: 0.45 }}>{ev.sportIcon}</span>
-          )}
           {isLive && (
-            <span className="badge-live" style={{ fontSize: 9, padding: '2px 6px' }}>Live</span>
+            <span className="badge-live" style={{ fontSize: 13, padding: '2px 6px' }}>Live</span>
           )}
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+          <div className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>
             {ev.stage || '—'}
           </div>
           {ev.venue && (
-            <div style={{ fontSize: 10, color: 'var(--neg-mute)', marginTop: 1 }}>{ev.venue}</div>
+            <div style={{ fontSize: 13, color: 'var(--neg-mute)', marginTop: 1 }}>{ev.venue}</div>
           )}
         </div>
       </div>
@@ -69,7 +64,7 @@ export function MatchCard({ ev, index, teamA, teamB }: MatchCardProps) {
           <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--neg-ink)' }}>
             {teamA?.name ?? 'TBD'}
           </span>
-          <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.12em' }}>— BYE</span>
+          <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>— BYE</span>
         </div>
       ) : (
         <div style={{
@@ -103,13 +98,13 @@ export function MatchCard({ ev, index, teamA, teamB }: MatchCardProps) {
                 {(() => {
                   if (ev.statType === 'sets' && ev.sets?.length) {
                     const sw = setsWon(ev.sets);
-                    return <>{sw.a}<span style={{ opacity: 0.3, margin: '0 4px' }}>–</span>{sw.b}</>;
+                    return <>{sw.a}<span style={{ color: 'var(--ink-3)', margin: '0 4px' }}>–</span>{sw.b}</>;
                   }
-                  return <>{ev.scoreA}<span style={{ opacity: 0.3, margin: '0 4px' }}>–</span>{ev.scoreB}</>;
+                  return <>{ev.scoreA}<span style={{ color: 'var(--ink-3)', margin: '0 4px' }}>–</span>{ev.scoreB}</>;
                 })()}
               </span>
             ) : (
-              <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.16em' }}>vs</span>
+              <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>vs</span>
             )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, justifyContent: 'flex-end' }}>

@@ -63,7 +63,7 @@ export default function LiveMatchesSection() {
             </h2>
           </div>
 
-          <Link href="/schedule" className="btn-ghost" style={{ fontSize: 12, padding: '10px 18px' }}>
+          <Link href="/schedule" className="btn-ghost" style={{ fontSize: 13, padding: '10px 18px' }}>
             View Full Schedule →
           </Link>
         </div>
@@ -72,7 +72,7 @@ export default function LiveMatchesSection() {
         <div className="live-matches-grid">
           {displayMatches.map((match) => {
             const sport = sportMap.get(match.sportId);
-            const theme = sport ? getSportTheme(sport.name) : { color: '#545454', cssVar: 'var(--neg-mute)', vector: '' };
+            const theme = sport ? getSportTheme(sport.name) : { color: 'var(--neg-mute)', cssVar: 'var(--neg-mute)', vector: '' };
             const teamA = sectionMap.get(match.teamAId);
             const teamB = match.teamBId === 'BYE' ? undefined : sectionMap.get(match.teamBId);
             const isBye = match.teamBId === 'BYE';
@@ -110,18 +110,16 @@ export default function LiveMatchesSection() {
                     }} />
                     <span style={{
                       fontFamily: 'var(--font-heading)',
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: 700,
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
                       color: 'var(--neg-ink)',
                     }}>
                       {sport?.name ?? 'Sport'}
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {isLive && <span className="badge-live" style={{ fontSize: 9, padding: '2px 7px' }}>Live</span>}
-                    <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--neg-mute)' }}>
+                    {isLive && <span className="badge-live" style={{ fontSize: 13, padding: '2px 7px' }}>Live</span>}
+                    <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>
                       {match.stage}
                     </span>
                   </div>
@@ -132,7 +130,7 @@ export default function LiveMatchesSection() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <Flag section={teamA} />
                     <span style={{ fontWeight: 600, color: 'var(--neg-ink)' }}>{teamA?.name ?? 'TBD'}</span>
-                    <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.1em' }}>— BYE</span>
+                    <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>— BYE</span>
                   </div>
                 ) : (
                   <div style={{
@@ -163,10 +161,10 @@ export default function LiveMatchesSection() {
                           fontVariantNumeric: 'tabular-nums',
                           letterSpacing: '-0.02em',
                         }}>
-                          {match.scoreA}<span style={{ opacity: 0.3, margin: '0 4px' }}>–</span>{match.scoreB}
+                          {match.scoreA}<span style={{ color: 'var(--ink-3)', margin: '0 4px' }}>–</span>{match.scoreB}
                         </span>
                       ) : (
-                        <span className="mono" style={{ fontSize: 10, color: 'var(--neg-mute)', letterSpacing: '0.16em' }}>vs</span>
+                        <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>vs</span>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, justifyContent: 'flex-end' }}>
@@ -188,9 +186,7 @@ export default function LiveMatchesSection() {
 
                 {/* Footer meta */}
                 <div className="mono" style={{
-                  fontSize: 10,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
+                  fontSize: 13,
                   color: 'var(--neg-mute)',
                   borderTop: '1px solid var(--neg-line)',
                   paddingTop: 12,

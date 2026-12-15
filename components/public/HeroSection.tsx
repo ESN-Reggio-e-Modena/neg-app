@@ -28,21 +28,21 @@ export default function HeroSection() {
         <div className="hero-left">
           {/* Eyebrow & Meta info row */}
           <div className="hero-eyebrow-row">
-            <span className="eyebrow" style={{ color: 'var(--neg-ink)', letterSpacing: '0.14em', fontWeight: 700 }}>
+            <span className="eyebrow" style={{ color: 'var(--neg-ink)', fontWeight: 700 }}>
               National Erasmus Games
             </span>
             {dateRange && (
               <>
-                <span className="hero-dot" style={{ color: 'rgba(0,0,0,0.2)' }}>·</span>
-                <span className="mono" style={{ fontSize: 11, letterSpacing: '0.1em', color: 'var(--neg-mute)' }}>
+                <span className="hero-dot" style={{ color: 'var(--ink-3)' }}>·</span>
+                <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>
                   {dateRange}
                 </span>
               </>
             )}
             {activeSports.length > 0 && (
               <>
-                <span className="hero-dot" style={{ color: 'rgba(0,0,0,0.2)' }}>·</span>
-                <span className="mono" style={{ fontSize: 11, letterSpacing: '0.1em', color: 'var(--neg-mute)' }}>
+                <span className="hero-dot" style={{ color: 'var(--ink-3)' }}>·</span>
+                <span className="mono" style={{ fontSize: 13, color: 'var(--neg-mute)' }}>
                   {String(activeSports.length).padStart(2, '0')} Sports
                 </span>
               </>
@@ -56,7 +56,6 @@ export default function HeroSection() {
               fontWeight: 700,
               lineHeight: 1.05,
               color: 'var(--neg-ink)',
-              textTransform: 'uppercase',
               margin: '16px 0 28px',
               textAlign: 'left'
             }}>
@@ -68,13 +67,12 @@ export default function HeroSection() {
               fontWeight: 700,
               lineHeight: 1.05,
               color: 'var(--neg-ink)',
-              textTransform: 'uppercase',
               margin: '16px 0 28px',
               textAlign: 'left'
             }}>
               Where passion
               <br />
-              meets <span style={{ color: 'var(--neg-blue)' }}>unity</span>
+              meets <span style={{ color: 'var(--accent-ink)' }}>unity</span>
             </h1>
           )}
 
@@ -93,7 +91,7 @@ export default function HeroSection() {
       <style>{`
         .hero-banner {
           position: relative;
-          background: linear-gradient(135deg, #ffffff 0%, rgba(46, 49, 146, 0.04) 100%);
+            background: var(--neg-soft);
           display: flex;
           align-items: center;
           overflow: hidden;
@@ -128,7 +126,7 @@ export default function HeroSection() {
         .hero-widget-card {
           width: 100%;
           max-width: 480px;
-          background: #ffffff;
+          background: var(--neg-white);
           border: 1.5px solid var(--neg-line);
           box-shadow: var(--shadow-md);
           border-radius: var(--radius-lg);
@@ -181,7 +179,6 @@ export default function HeroSection() {
           width: 100%;
           height: 100%;
           object-fit: contain;
-          filter: drop-shadow(0 12px 24px rgba(46, 49, 146, 0.1));
           transition: transform 0.3s ease;
         }
         .hero-vector-image:hover {
@@ -196,24 +193,22 @@ export default function HeroSection() {
           gap: 2px;
           width: 100%;
           height: 100%;
-          border-radius: 16px;
-          background: linear-gradient(135deg, rgba(46, 49, 146, 0.06) 0%, rgba(46, 49, 146, 0.02) 100%);
+          border-radius: var(--radius-lg);
+            background: color-mix(in srgb, var(--neg-ink) 4%, transparent);
           border: 1px solid var(--neg-line);
         }
         .hero-wordmark span {
           font-family: var(--font-heading);
           font-weight: 700;
-          text-transform: uppercase;
           letter-spacing: -0.01em;
           line-height: 1;
           font-size: clamp(2.5rem, 6vw, 4rem);
         }
         .hero-wordmark-neg { color: var(--neg-ink); }
-        .hero-wordmark-italy { color: var(--neg-blue); }
+        .hero-wordmark-italy { color: var(--accent-ink); }
         .hero-wordmark-year {
           color: var(--neg-mute);
           font-size: clamp(1rem, 2.5vw, 1.5rem) !important;
-          letter-spacing: 0.15em !important;
           margin-top: 8px;
         }
 

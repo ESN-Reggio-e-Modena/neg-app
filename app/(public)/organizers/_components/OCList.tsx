@@ -100,7 +100,7 @@ function MemberCard({
         {role && (
           <div
             className="eyebrow"
-            style={{ color: 'var(--neg-mute)', marginBottom: 5, fontSize: 10 }}
+            style={{ color: 'var(--neg-mute)', marginBottom: 5, fontSize: 13 }}
           >
             {role}
           </div>
@@ -111,7 +111,6 @@ function MemberCard({
             fontWeight: 700,
             fontSize: '1rem',
             color: 'var(--neg-ink)',
-            textTransform: 'uppercase',
             letterSpacing: '-0.01em',
             lineHeight: 1.1,
           }}
