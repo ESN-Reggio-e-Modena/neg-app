@@ -1,8 +1,9 @@
 'use client';
 
-import { Plus, Trash2, ToggleLeft, ToggleRight, X } from 'lucide-react';
+import { Plus, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
 import { useCurrentEdition } from '@/lib/edition';
 import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
+import Modal from '@/app/admin/_components/Modal';
 import RulebookReference from './_components/RulebookReference';
 import { useSportsForm } from './_hooks/useSportsForm';
 
@@ -96,121 +97,113 @@ export default function SportsPage() {
       )}
 
       {showModal && (
-        <div className="modal-overlay" onClick={closeModal}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
-              <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Sport' : 'Add Sport'}</h2>
-              <button className="icon-btn" aria-label="Close" onClick={closeModal}>
-                <X size={20} />
+        <Modal open title={editId ? 'Edit Sport' : 'Add Sport'} onClose={closeModal}>
+          <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div className="admin-icon-grid">
+              <div className="form-field">
+                <label className="form-label">Icon</label>
+                <input className="form-input" value={form.icon}
+                  onChange={(e) => setForm((p) => ({ ...p, icon: e.target.value }))}
+                  style={{ fontSize: '1.4rem', textAlign: 'center' }} />
+              </div>
+              <div className="form-field">
+                <label className="form-label">Sport Name</label>
+                <input className="form-input" value={form.name}
+                  onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                  placeholder="e.g. Futsal" />
+              </div>
+            </div>
+
+            <div className="form-field">
+              <label className="form-label">Groups (one per line)</label>
+              <textarea
+                className="form-input"
+                rows={4}
+                value={form.groups}
+                onChange={(e) => setForm((p) => ({ ...p, groups: e.target.value }))}
+                placeholder="Group 1&#10;Group 2&#10;Group 3"
+                style={{ resize: 'vertical', fontFamily: 'inherit' }}
+              />
+            </div>
+
+            <div className="form-field">
+              <label className="form-label">Stat type</label>
+              <select
+                className="form-input"
+                value={form.statType}
+                onChange={(e) => setForm((p) => ({ ...p, statType: e.target.value as 'goals' | 'points' | 'sets' }))}
+              >
+                <option value="goals">Goals</option>
+                <option value="points">Points</option>
+                <option value="sets">Sets</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label className="form-label">Win points</label>
+              <input
+                type="number"
+                className="form-input"
+                min={1}
+                value={form.win}
+                onChange={(e) => setForm((p) => ({ ...p, win: Number(e.target.value) }))}
+                style={{ width: 96 }}
+              />
+            </div>
+
+            <div className="form-field">
+              <label className="check-row" style={{ fontWeight: 600 }}>
+                <input
+                  type="checkbox"
+                  checked={form.drawsAllowed}
+                  onChange={(e) => setForm((p) => ({ ...p, drawsAllowed: e.target.checked }))}
+                />
+                Draws allowed
+              </label>
+              {form.drawsAllowed && (
+                <div style={{ marginTop: 8 }}>
+                  <label className="form-label">Draw points</label>
+                  <input
+                    type="number"
+                    className="form-input"
+                    min={0}
+                    value={form.draw}
+                    onChange={(e) => setForm((p) => ({ ...p, draw: Number(e.target.value) }))}
+                    style={{ width: 96 }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="form-field">
+              <label className="form-label">Teams advancing (per group)</label>
+              <input
+                type="number"
+                className="form-input"
+                min={1}
+                value={form.advancing}
+                onChange={(e) => setForm((p) => ({ ...p, advancing: Number(e.target.value) }))}
+                style={{ width: 96 }}
+              />
+            </div>
+
+            <p style={{ fontSize: '0.82rem', color: 'var(--neg-grey)', margin: 0, lineHeight: 1.5 }}>
+              Scoring follows the edition rulebook — overall points per placement are set in the editable points table below.
+              Group-stage match points are set above (win / draw / loss).
+            </p>
+
+            {error && (
+              <div style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</div>
+            )}
+
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
+              <button className="btn-ghost" onClick={closeModal}>Cancel</button>
+              <button className="btn-primary" onClick={handleSave} disabled={saving}>
+                {saving ? 'Saving…' : 'Save Sport'}
               </button>
             </div>
-            <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div className="admin-icon-grid">
-                <div className="form-field">
-                  <label className="form-label">Icon</label>
-                  <input className="form-input" value={form.icon}
-                    onChange={(e) => setForm((p) => ({ ...p, icon: e.target.value }))}
-                    style={{ fontSize: '1.4rem', textAlign: 'center' }} />
-                </div>
-                <div className="form-field">
-                  <label className="form-label">Sport Name</label>
-                  <input className="form-input" value={form.name}
-                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    placeholder="e.g. Futsal" />
-                </div>
-              </div>
-
-              <div className="form-field">
-                <label className="form-label">Groups (one per line)</label>
-                <textarea
-                  className="form-input"
-                  rows={4}
-                  value={form.groups}
-                  onChange={(e) => setForm((p) => ({ ...p, groups: e.target.value }))}
-                  placeholder="Group 1&#10;Group 2&#10;Group 3"
-                  style={{ resize: 'vertical', fontFamily: 'inherit' }}
-                />
-              </div>
-
-              <div className="form-field">
-                <label className="form-label">Stat type</label>
-                <select
-                  className="form-input"
-                  value={form.statType}
-                  onChange={(e) => setForm((p) => ({ ...p, statType: e.target.value as 'goals' | 'points' | 'sets' }))}
-                >
-                  <option value="goals">Goals</option>
-                  <option value="points">Points</option>
-                  <option value="sets">Sets</option>
-                </select>
-              </div>
-
-              <div className="form-field">
-                <label className="form-label">Win points</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  min={1}
-                  value={form.win}
-                  onChange={(e) => setForm((p) => ({ ...p, win: Number(e.target.value) }))}
-                  style={{ width: 96 }}
-                />
-              </div>
-
-              <div className="form-field">
-                <label className="check-row" style={{ fontWeight: 600 }}>
-                  <input
-                    type="checkbox"
-                    checked={form.drawsAllowed}
-                    onChange={(e) => setForm((p) => ({ ...p, drawsAllowed: e.target.checked }))}
-                  />
-                  Draws allowed
-                </label>
-                {form.drawsAllowed && (
-                  <div style={{ marginTop: 8 }}>
-                    <label className="form-label">Draw points</label>
-                    <input
-                      type="number"
-                      className="form-input"
-                      min={0}
-                      value={form.draw}
-                      onChange={(e) => setForm((p) => ({ ...p, draw: Number(e.target.value) }))}
-                      style={{ width: 96 }}
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="form-field">
-                <label className="form-label">Teams advancing (per group)</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  min={1}
-                  value={form.advancing}
-                  onChange={(e) => setForm((p) => ({ ...p, advancing: Number(e.target.value) }))}
-                  style={{ width: 96 }}
-                />
-              </div>
-
-              <p style={{ fontSize: '0.82rem', color: 'var(--neg-grey)', margin: 0, lineHeight: 1.5 }}>
-                Scoring follows the edition rulebook — overall points per placement are set in the editable points table below.
-                Group-stage match points are set above (win / draw / loss).
-              </p>
-
-              {error && (
-                <div style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</div>
-              )}
-
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
-                <button className="btn-ghost" onClick={closeModal}>Cancel</button>
-                <button className="btn-primary" onClick={handleSave} disabled={saving}>
-                  {saving ? 'Saving…' : 'Save Sport'}
-                </button>
-              </div>
-            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

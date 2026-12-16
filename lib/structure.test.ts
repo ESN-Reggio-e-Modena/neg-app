@@ -46,4 +46,10 @@ describe('console accessibile', () => {
     // Si usano useConfirm() e useNotify() (app/admin/_components/FeedbackProvider.tsx).
     expect(conRegola(['app'], /(?<![\w.])(confirm|alert)\(/)).toEqual([]);
   });
+
+  it('le finestre usano il componente Modal (modal-overlay compare solo lì)', () => {
+    const fuori = conRegola(['app', 'components'], /modal-overlay/)
+      .filter((p) => p !== 'app/admin/_components/Modal.tsx' && !p.endsWith('.css'));
+    expect(fuori).toEqual([]);
+  });
 });
