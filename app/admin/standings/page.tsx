@@ -107,7 +107,7 @@ export default function AdminStandingsPage() {
           display: 'flex', gap: '12px 8px', flexWrap: 'wrap', marginBottom: 24,
           borderBottom: '1px solid var(--neg-border)',
         }}>
-          {[{ id: 'overall', name: '🏆 Overall' }, ...activeSports.map((s) => ({ id: s.id, name: `${s.icon} ${s.name}` }))].map((t) => (
+          {[{ id: 'overall', name: 'Overall' }, ...activeSports.map((s) => ({ id: s.id, name: `${s.icon} ${s.name}` }))].map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}

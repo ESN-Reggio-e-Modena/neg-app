@@ -104,8 +104,8 @@ export default function DrawPage() {
             style={{ fontSize: '0.82rem', padding: '7px 14px' }}>
             <Save size={14} /> {saving ? 'Saving…' : 'Save Draw'}
           </button>
-          <button className="btn-primary" onClick={handleApply} disabled={applying}
-            style={{ fontSize: '0.82rem', padding: '7px 14px', background: 'var(--neg-green)' }}>
+          <button className="btn-ok" onClick={handleApply} disabled={applying}
+            style={{ fontSize: '0.82rem', padding: '7px 14px' }}>
             <Zap size={14} /> {applying ? 'Applying…' : 'Apply to Matches'}
           </button>
         </div>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Regole di design ESN misurabili nel codice (ESN/design-system/DESIGN.md): colori solo dai token, niente gradienti,
@@ -19,7 +19,7 @@ function file(dir: string, out: string[] = []): string[] {
   }
   return out;
 }
-const SORGENTI = CARTELLE.flatMap((c) => file(join(ROOT, c))).map((p) => relative(ROOT, p)).filter((p) => p !== TOKENS);
+const SORGENTI = CARTELLE.flatMap((c) => file(join(ROOT, c))).map((p) => relative(ROOT, p).split(sep).join('/')).filter((p) => p !== TOKENS);
 const righe = (p: string) => readFileSync(join(ROOT, p), 'utf8').split('\n');
 
 /** Righe (file:riga) che soddisfano `cond`. Le righe di commento puro sono ignorate. */
@@ -56,8 +56,18 @@ describe('design ESN: regole misurabili', () => {
 
   it('il TESTO non usa i colori pieni del marchio (su bianco Cyan, Magenta, Green e Orange non arrivano a 4,5:1): si usano --accent-ink, --t-*-ink, --danger, --ok, --warn', () => {
     const pieno = /var\(--(neg-(cyan|blue|pink|magenta|green|orange)|cyan|magenta|green|orange|t-(cyan|magenta|green|orange))\)/;
-    // lib/sportTheme.ts elenca i colori degli sport (puntini, bordi, riempimenti): lì la proprietà `color` non è un testo
-    expect(trova((r, p) => p !== 'lib/sportTheme.ts' && coloreTesto(r).some((v) => pieno.test(v)))).toEqual([]);
+    const fuori: string[] = [];
+    for (const p of SORGENTI) {
+      if (p === 'lib/sportTheme.ts') continue;
+      const ls = righe(p);
+      ls.forEach((r, i) => {
+        if (/^\s*(\/\/|\/\*|\*)/.test(r)) return;
+        if (!/(?<![-\w])(?:color|fg)\s*:/.test(r)) return;
+        const finestra = ls.slice(i, i + 4).join(' ');
+        if (coloreTesto(finestra).some((v) => pieno.test(v))) fuori.push(`${p}:${i + 1}: ${r.trim().slice(0, 90)}`);
+      });
+    }
+    expect(fuori).toEqual([]);
   });
 
   it('nessun suffisso esadecimale attaccato a un colore (`${x}12`): con i token var() il CSS non è valido, il fondo sparisce in silenzio; si usa color-mix()', () => {
@@ -99,13 +109,15 @@ describe('design ESN: regole misurabili', () => {
   });
 
   it('nessuna emoji decorativa (le bandiere e le icone degli sport scelte dagli organizzatori sono dati e vanno bene)', () => {
+    // prima si tolgono le interpolazioni `${...}` (dati, es. `${s.icon}` o `${s.flagEmoji}`), poi si cercano emoji scritte nel sorgente
+    const senzaInterpolazioni = (r: string) => r.replace(/\$\{[^}]*\}/g, '').replace(/['"]🏳️['"]/g, '');
     const dati = /flagEmoji|icon\b|icon:|flag emoji/;
-    expect(trova((r, p) => /\p{Extended_Pictographic}/u.test(r.replace(/[©®™]/g, '')) && !dati.test(r) && p !== 'lib/flags.ts' && p !== 'app/admin/seed/seed.ts')).toEqual([]);
+    expect(trova((r, p) => /\p{Extended_Pictographic}/u.test(senzaInterpolazioni(r).replace(/[©®™]/g, '')) && !dati.test(r) && p !== 'lib/flags.ts' && p !== 'app/admin/seed/seed.ts')).toEqual([]);
   });
 
   it('globals.css: pulsanti, pulsanti con sola icona e campi hanno area toccabile da 44 px (campi 48)', () => {
     const css = readFileSync(join(ROOT, 'app/globals.css'), 'utf8');
-    for (const sel of ['.btn-primary', '.btn-danger', '.btn-ghost']) {
+    for (const sel of ['.btn-primary', '.btn-ok', '.btn-danger', '.btn-ghost']) {
       const blocco = new RegExp(`${sel.replace('.', '\\.')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
       expect(blocco, sel).toMatch(/min-height:\s*var\(--tap\)/);
     }
