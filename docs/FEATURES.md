@@ -47,7 +47,7 @@ append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
 | SF/F/3rd seeding | `lib/scoring/seedings.ts` | derives knockout pairings; `isRealTeam()` placeholder filter | `seedings.test.ts` |
 | Final placements + NEG points | `lib/scoring/placements.ts`, `points.ts`, `noId.ts` | rulebook cascade/tie rules | `placements*.test.ts`, `points.test.ts`, `noId.test.ts` |
 | Standings assembly | `lib/scoring/standings.ts`, `overall.ts` | per-sport + overall rows | `standings.test.ts`, `overall.test.ts` |
-| Client recompute | `lib/standings.ts` | thin save wrapper over the engine | covered by engine tests |
+| Client recompute | `lib/recomputeStandings.ts` | thin save wrapper over the engine | covered by engine tests |
 | Server safety net | `functions/src/index.ts` (`onMatchWrite`) | recompute + auto-assign knockout IDs on any match write | — |
 
 ## Cross-cutting

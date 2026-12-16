@@ -11,7 +11,7 @@ import {
 import { useEditionData } from '@/lib/hooks';
 import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
 import EmptyState from '@/app/admin/_components/EmptyState';
-import { recomputeAndSaveStandings } from '@/lib/standings';
+import { recomputeAndSaveStandings } from '@/lib/recomputeStandings';
 import { formatPlacement } from './standings.helpers';
 import type { Standings, Section, Sport, Match } from '@/types';
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { saveMatch, deleteMatch, autoAssignKnockoutTeams, logAdminAction } from '@/lib/firestore';
-import { recomputeAndSaveStandings } from '@/lib/standings';
+import { recomputeAndSaveStandings } from '@/lib/recomputeStandings';
 import { setsToTotals } from '@/lib/scoring';
 import type { Match, MatchStatus, ScoreSet, Section, Sport } from '@/types';
 import { type FormState, BLANK_FORM } from '../matches.helpers';

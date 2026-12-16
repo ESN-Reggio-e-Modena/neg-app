@@ -63,7 +63,7 @@ server at request time; results appear live without redeploying.
 2. On success they call `logAdminAction(...)` (`lib/firestore/audit.ts`) — a
    best-effort append to `auditLog/{id}` that records who did what.
 3. For match writes, the same hook calls `recomputeAndSaveStandings(...)`
-   (`lib/standings.ts`): engine computes new standings client-side and saves
+   (`lib/recomputeStandings.ts`): engine computes new standings client-side and saves
    them to `standings/{editionId}` so every connected viewer updates instantly.
 4. Independently, the `onMatchWrite` Cloud Function recomputes server-side as a
    safety net, and auto-assigns knockout team IDs once inputs are decided

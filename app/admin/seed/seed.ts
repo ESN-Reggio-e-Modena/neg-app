@@ -3,7 +3,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { setCurrentEditionId } from '@/lib/firestore';
-import { recomputeAndSaveStandings } from '@/lib/standings';
+import { recomputeAndSaveStandings } from '@/lib/recomputeStandings';
 import { makeNoId } from '@/lib/scoring';
 import type { Edition, Sport, Section, Match, MatchStatus } from '@/types';
 
