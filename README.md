@@ -12,7 +12,7 @@ La usa lo **staff dei Giochi** (chi organizza e chi inserisce i risultati durant
 > Sei un bot o un agente? Leggi prima [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md). Il riferimento tecnico completo, in inglese, è in fondo a questo file.
 
 ## Cosa serve
-- **Node.js 20 o più recente** (con `npm`): `node -v` dice quale hai.
+- **Node.js 22 o più recente** (con `npm`): `node -v` dice quale hai.
 - **Git** e un account GitHub con accesso alla repo.
 - I **sei valori di configurazione Firebase** del progetto, da chi lo gestisce (sono pubblici, vedi «Configurazione»). Senza si può aprire il sito con valori finti, ma resta vuoto.
 - Per entrare nella console: un **account organizzatore** (email e password creati in Firebase console → Authentication → Users).
@@ -224,7 +224,7 @@ static HTML never needs to be rebuilt when results change.
 
 ### Prerequisites
 
-- **Node.js 20+** and npm
+- **Node.js 22+** and npm
 - A **Firebase project** (Firestore + Auth + Hosting). You can reuse the
   existing `neg-app-test` project or create your own.
 - The [Firebase CLI](https://firebase.google.com/docs/cli): `npm i -g firebase-tools`
