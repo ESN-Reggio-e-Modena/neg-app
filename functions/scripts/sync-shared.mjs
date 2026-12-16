@@ -1,14 +1,16 @@
 // Copies the canonical pure engine from ../lib/scoring into src/_shared so the
 // Firebase deploy bundle is self-contained. Run before tsc. Do not edit _shared.
-import { cp, rm, mkdir } from 'node:fs/promises';
+import { cp, rm, mkdir, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-const HELP = `sync-shared.mjs: copia il motore di punteggio nelle Cloud Functions
+const HELP = `sync-shared.mjs: copia il motore di punteggio e i tipi nelle Cloud Functions
 
 Scopo
   Copia lib/scoring/ (senza i file *.test.ts) in functions/src/_shared/, così le
   Cloud Functions calcolano le classifiche con lo stesso motore del sito.
+  Copia anche types/index.ts come functions/src/_shared/domain.ts, così i tipi
+  (Match, Sport, Section, Edition) hanno una sola fonte.
   _shared/ è una copia generata: non si modifica a mano e non è in git.
 
 Uso
@@ -39,7 +41,9 @@ if (args.length > 0) {
 const here = dirname(fileURLToPath(import.meta.url));
 const src = resolve(here, '../../lib/scoring');
 const dest = resolve(here, '../src/_shared');
+const types = resolve(here, '../../types/index.ts');
 await rm(dest, { recursive: true, force: true });
 await mkdir(dest, { recursive: true });
 await cp(src, dest, { recursive: true, filter: (p) => !p.endsWith('.test.ts') });
-console.log('synced lib/scoring -> functions/src/_shared');
+await copyFile(types, resolve(dest, 'domain.ts'));
+console.log('synced lib/scoring + types -> functions/src/_shared');
