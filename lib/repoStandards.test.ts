@@ -31,3 +31,18 @@ describe('controlli automatici (GitHub Actions)', () => {
     expect(f).not.toMatch(/firebase deploy|firebase-tools@\S+ deploy|secrets\./);
   });
 });
+
+describe('file standard del repository', () => {
+  it('esistono SECURITY.md, CONTRIBUTING.md e .editorconfig', () => {
+    for (const f of ['SECURITY.md', 'CONTRIBUTING.md', '.editorconfig']) expect(existsSync(RADICE + f), f).toBe(true);
+  });
+  it('i documenti nuovi non contengono indirizzi email', () => {
+    for (const f of ['SECURITY.md', 'CONTRIBUTING.md']) {
+      expect(existsSync(RADICE + f), `${f} manca`).toBe(true);
+      expect(leggi(f), f).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    }
+  });
+  it('.impeccable/ (strumento personale) è ignorato da git', () => {
+    expect(leggi('.gitignore')).toMatch(/^\.impeccable\/$/m);
+  });
+});
