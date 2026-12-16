@@ -35,6 +35,13 @@ function problemi(regole: string): string[] {
   const audit = blocco(regole, 'auditLog');
   if (!/allow\s+update\s*:\s*if\s+false\s*;/.test(audit)) out.push('auditLog: gli aggiornamenti non sono vietati');
   if (!/allow\s+delete\s*:\s*if\s+false\s*;/.test(audit)) out.push('auditLog: le cancellazioni non sono vietate');
+  // Le regole si sommano (OR): una sola `allow` in più che conceda write/update/delete rende il log modificabile.
+  for (const m of audit.matchAll(/allow\s+([^:;]+):\s*if\s+([^;]+);/g)) {
+    const metodi = m[1].split(',').map((x) => x.trim());
+    if (metodi.some((x) => ['write', 'update', 'delete'].includes(x)) && m[2].trim() !== 'false') {
+      out.push(`auditLog: ${metodi.join(', ')} concesso con una condizione diversa da false`);
+    }
+  }
   if (!/allow\s+read\s*:\s*if\s+isAdmin\(\)\s*;/.test(audit)) out.push('auditLog: la lettura non è riservata a isAdmin()');
   if (!/function\s+isAdmin\(\)\s*\{\s*return\s+request\.auth\s*!=\s*null\s*;/.test(regole)) out.push('isAdmin() non richiede più l\'accesso');
   return out;
@@ -60,6 +67,13 @@ describe('firestore.rules', () => {
   it('il log di audit è immutabile', () => {
     expect(problemi(manomessa('allow update: if false;', 'allow update: if isAdmin();'))).toContain('auditLog: gli aggiornamenti non sono vietati');
     expect(problemi(manomessa('allow delete: if false;', 'allow delete: if isAdmin();'))).toContain('auditLog: le cancellazioni non sono vietate');
+  });
+
+  it('il log di audit non diventa modificabile con una regola in più', () => {
+    for (const extra of ['allow write: if isAdmin();', 'allow update: if isAdmin();', 'allow delete, update: if true;']) {
+      const p = problemi(manomessa('allow update: if false;', `allow update: if false;\n      ${extra}`));
+      expect(p.some((x) => x.startsWith('auditLog:')), extra).toBe(true);
+    }
   });
 
   it('il log di audit lo legge solo chi è autenticato', () => {

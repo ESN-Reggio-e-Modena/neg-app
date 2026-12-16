@@ -51,6 +51,13 @@ describe('console accessibile', () => {
     for (const f of ['app/admin/layout.tsx', 'components/Navbar.tsx']) expect(testo(f), f).toContain('useEscapeKey(');
   });
 
+  it('le conferme ancora aperte si annullano quando si cambia pagina nella console', () => {
+    // Il layout della console resta montato tra una pagina e l'altra: serve annullare al cambio di percorso.
+    const f = testo('app/admin/_components/FeedbackProvider.tsx');
+    expect(f).toMatch(/usePathname\(\)/);
+    expect(f).toMatch(/useEffect\(\(\) => \(\) => queue\.cancelAll\(\), \[[^\]]*pathname[^\]]*\]\)/);
+  });
+
   it('le finestre usano il componente Modal (modal-overlay compare solo lì)', () => {
     const fuori = conRegola(['app', 'components'], /modal-overlay/)
       .filter((p) => p !== 'app/admin/_components/Modal.tsx' && !p.endsWith('.css'));
