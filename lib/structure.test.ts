@@ -110,3 +110,16 @@ describe('errori', () => {
     expect(silenziosi).toEqual([]);
   });
 });
+
+describe('motore di punteggio', () => {
+  it('ogni funzione di calcolo è scritta una volta sola in lib/scoring (nessuna copia da tenere allineata)', () => {
+    const definizioni = new Map<string, string[]>();
+    for (const p of sorgenti(['lib/scoring']).filter((f) => f.endsWith('.ts'))) {
+      for (const [, nome] of senzaCommenti(p).matchAll(/^(?:export )?function (\w+)/gm)) {
+        definizioni.set(nome, [...(definizioni.get(nome) ?? []), p]);
+      }
+    }
+    const doppie = [...definizioni].filter(([, file]) => file.length > 1).map(([nome, file]) => `${nome}: ${file.join(', ')}`);
+    expect(doppie).toEqual([]);
+  });
+});
