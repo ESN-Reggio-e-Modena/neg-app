@@ -447,6 +447,39 @@ tbody tr:hover { background: var(--neg-soft); }
   animation: slide-up 0.2s ease;
 }
 
+/* ─── Avvisi della console (al posto di alert()) ───────────────────────── */
+.admin-notices {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  margin-left: auto;
+  max-width: 420px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.admin-notice {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-md);
+}
+.admin-notice--info {
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
