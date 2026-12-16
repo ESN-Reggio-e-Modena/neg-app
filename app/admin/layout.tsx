@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import EsnLogo from '@/components/EsnLogo';
+import { useEscapeKey } from '@/lib/useEscapeKey';
 import { FeedbackProvider } from './_components/FeedbackProvider';
 import {
   LayoutDashboard, Globe, Dumbbell, Users, Shuffle, CalendarDays, LogOut, ChevronRight, Trophy, Menu, X,
@@ -59,6 +60,8 @@ function AdminShell({ children }: { children: React.ReactNode }) {
       document.body.style.overflow = prev;
     };
   }, [drawerOpen]);
+
+  useEscapeKey(drawerOpen, () => setDrawerOpen(false));
 
   if (loading) {
     return (

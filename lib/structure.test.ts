@@ -47,6 +47,10 @@ describe('console accessibile', () => {
     expect(conRegola(['app'], /(?<![\w.])(confirm|alert)\(/)).toEqual([]);
   });
 
+  it('i due menu mobili si chiudono con Esc', () => {
+    for (const f of ['app/admin/layout.tsx', 'components/Navbar.tsx']) expect(testo(f), f).toContain('useEscapeKey(');
+  });
+
   it('le finestre usano il componente Modal (modal-overlay compare solo lì)', () => {
     const fuori = conRegola(['app', 'components'], /modal-overlay/)
       .filter((p) => p !== 'app/admin/_components/Modal.tsx' && !p.endsWith('.css'));
