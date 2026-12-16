@@ -131,7 +131,7 @@ Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new 
 - **Pagine degli sport.** Esistono solo per gli id elencati in `SITE.sportPageIds` di `lib/siteConfig.ts` (oggi `sp-futsal`, `sp-volleyball`, `sp-basket`, `sp-beach`). La console dà ai nuovi sport un id casuale: finché quell'id non è aggiunto lì e il sito non è ricostruito e ripubblicato, la pagina dello sport dà errore 404.
 - **Anno nell'intestazione.** «NEG ITALY 20 27» segue l'anno dell'edizione corrente: se l'edizione non c'è, usa `SITE.fallbackYear` in `lib/siteConfig.ts` (oggi 2027). Anche la seconda parola del marchio («ITALY») sta lì.
 - **Niente valori del 2026 nel codice.** Città, sedi, partner e regolamento vengono sempre dall'edizione. Se un campo è vuoto il sito non inventa nulla: la città non si scrive, i partner sono solo chi organizza e il link al regolamento non compare (così il PDF dell'anno scorso non finisce sotto l'edizione nuova). Ricordati quindi di compilare **Rules PDF URL** in `/admin/edition`.
-- **Immagini del 2026.** `public/partners/` e `public/rules/NEG 2026 Rulebook.pdf` sono dell'edizione scorsa: nessun file del codice li richiama più, si possono togliere o sostituire con quelli nuovi.
+- **Immagini del 2026.** `public/partners/` e `public/rules/NEG 2026 Rulebook.pdf` sono dell'edizione scorsa: solo i dati di prova (`app/admin/seed/seed.ts`) richiamano ancora il regolamento: si possono togliere o sostituire con quelli nuovi, ricordando che il seed non si usa sul progetto vero.
 - **Dati di prova.** La pagina `/admin/seed` (non compare nel menu) sostituisce i dati dell'edizione con id `2026` con dati di prova e la imposta come corrente: non usarla sul progetto con i dati veri.
 
 ## Test
@@ -149,7 +149,7 @@ A ogni modifica caricata su GitHub gli stessi controlli (lint, tipi, test, build
 ## Limiti noti
 Cose che chi rivede il progetto deve sapere, dette senza giri di parole:
 - **Chiunque abbia un account Firebase può scrivere i dati.** Le regole (`firestore.rules`) fanno scrivere a ogni utente collegato, non solo agli organizzatori: va bene finché le credenziali le hanno solo persone fidate e la registrazione libera è spenta. Prima di aprirla va stretta (guida nel commento in cima al file).
-- **Le prove delle regole sull'emulatore e i controlli automatici su GitHub sono scritti ma non sono ancora mai partiti** nel luogo dove il progetto è stato preparato (mancava Java): la prima esecuzione vera sarà su GitHub. `npm test`, `npm run lint`, `npm run typecheck` e le due build sono invece stati lanciati e passano.
+- **Le prove delle regole sull'emulatore non girano sul computer dove il progetto è stato preparato** (manca Java): girano su GitHub a ogni modifica (scheda *Actions*, lavoro «Regole di sicurezza»), e il primo giro, del 16 dicembre 2026, è passato. Per lanciarle a mano serve Java e `npm run test:rules`.
 - **Le pagine della console (`/admin`) non hanno prove automatiche** e stanno dietro il login: dopo una modifica vanno provate a mano.
 - **Le pagine pubbliche degli sport esistono solo per gli id elencati in `lib/siteConfig.ts`.** Uno sport nuovo non ha pagina finché non si aggiunge il suo id (vedi «Nuova edizione»).
 - **Pagine degli sport, CSS sbagliato da sempre** (`app/(public)/sports/[sportId]/SportPageClient.css`, commento «KNOWN ISSUE»): una parentesi fuori posto fa valere a ogni larghezza regole pensate per il telefono. Non è stato corretto perché cambia l'aspetto su computer: va deciso guardando una pagina sport con dati veri.
@@ -187,7 +187,7 @@ Il sito segue il design system ESN (cartella `design-system`, regole in `DESIGN.
 | Il sito si apre ma è vuoto (nessuno sport, nessuna partita) | I valori Firebase sono finti, oppure il progetto non ha un'edizione corrente: in Firestore deve esistere `settings/current` con `editionId` (si imposta da Console → Edition → «Set as current») |
 | `⨯ Another next dev server is already running.` | C'è già un `npm run dev` acceso in un altro terminale: usa quello (l'indirizzo è scritto nel messaggio) oppure chiudilo con `Ctrl+C` |
 | Porta 3000 occupata da un altro programma | `npm run dev -- -p 3001` |
-| `Page "/(public)/sports/[sportId]/page" is missing param … in "generateStaticParams()"` in locale, oppure la pagina di uno sport dà 404 sul sito | L'id di quello sport non è tra quelli di `app/(public)/sports/[sportId]/page.tsx`: vedi «Nuova edizione» |
+| `Page "/(public)/sports/[sportId]/page" is missing param … in "generateStaticParams()"` in locale, oppure la pagina di uno sport dà 404 sul sito | L'id di quello sport non è tra quelli di `SITE.sportPageIds` in `lib/siteConfig.ts`: vedi «Nuova edizione» |
 | `"next start" does not work with "output: export"` | È normale: per vedere la versione costruita usa `npm run build` e poi `npx serve@latest out` |
 | `src/index.ts(…): error TS2307: Cannot find module './_shared'` (nelle Functions) | Manca la copia del motore di punteggio: `node functions/scripts/sync-shared.mjs` oppure `cd functions && npm run build` |
 | Nella console esce «Invalid email or password.» | L'account deve esistere in Firebase console → Authentication → Users: crealo lì e riprova |

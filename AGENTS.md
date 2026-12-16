@@ -85,7 +85,7 @@ Route-local code lives beside its route: `page.tsx` plus `_components/` and
 | New Firestore collection or query | new module in `lib/firestore/`, export via its barrel |
 | Public page / section | `app/(public)/...` route or `components/public/` |
 | Admin page / form | `app/admin/<route>/` (page + `_hooks/` + `<route>.helpers.ts`) |
-| Domain type change | `types/index.ts`; mirror minimal shape in `functions/src/index.ts` |
+| Domain type change | `types/index.ts`; then `node functions/scripts/sync-shared.mjs` (copies it to `functions/src/_shared/domain.ts`) |
 | Date display | `lib/time.ts` |
 | Cloud Function behavior | `functions/src/index.ts` |
 
