@@ -45,10 +45,11 @@ append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
 | Match points, group standings, ties | `lib/scoring/groups.ts`, `sets.ts`, `display.ts` | pure; consumed by UI + functions | `groups.test.ts`, `sets.test.ts`, `display.test.ts` |
 | Advancement to knockout | `lib/scoring/advance.ts` | distributes `advancing` across groups | `advance.test.ts` |
 | SF/F/3rd seeding | `lib/scoring/seedings.ts` | derives knockout pairings; `isRealTeam()` placeholder filter | `seedings.test.ts` |
+| Which knockout slots to fill | `lib/scoring/knockouts.ts` (`planKnockoutAssignments`) | pure plan of team-id updates; the Function only writes them | `knockouts.test.ts` |
 | Final placements + NEG points | `lib/scoring/placements.ts`, `points.ts`, `noId.ts` | rulebook cascade/tie rules | `placements*.test.ts`, `points.test.ts`, `noId.test.ts` |
 | Standings assembly | `lib/scoring/standings.ts`, `overall.ts` | per-sport + overall rows | `standings.test.ts`, `overall.test.ts` |
 | Client recompute | `lib/recomputeStandings.ts` | thin save wrapper over the engine | covered by engine tests |
-| Server safety net | `functions/src/index.ts` (`onMatchWrite`) | recompute + auto-assign knockout IDs on any match write | — |
+| Server safety net | `functions/src/index.ts` (`onMatchWrite`) | recompute + write the knockout plan on any match write | — |
 
 ## Cross-cutting
 
@@ -60,5 +61,10 @@ append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
   `logAdminAction(...)` (`lib/firestore/audit.ts`) after success — actions:
   create/update/delete/set-current/apply-draw/seed/wipe. Read side:
   `/admin/audit` (one-shot query, no live listener).
-- **Domain types**: `types/index.ts`; `functions/src/index.ts` mirrors the
-  minimal subset.
+- **Domain types**: `types/index.ts`; copied to `functions/src/_shared/domain.ts` by
+  `sync-shared.mjs` and imported by `functions/src/index.ts`.
+- **Console dialogs and notices**: `app/admin/_components/Modal.tsx`,
+  `FeedbackProvider.tsx` (`useConfirm`, `useNotify`); tested in `confirmQueue.test.ts`,
+  `modal.helpers.test.ts`; rules enforced by `lib/structure.test.ts`.
+- **Checks on every change**: `.github/workflows/ci.yml` (lint, typecheck, test, build,
+  Functions build, rules on the emulator: `npm run test:rules`).
