@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import StaffList from './_components/StaffList';
 import OCList from './_components/OCList';
 import OrganizerHero from './_components/OrganizerHero';
+import './page.css';
 
 export const metadata: Metadata = {
   title: 'Organizers — National Erasmus Games',
@@ -101,29 +102,6 @@ export default function OrganizersPage() {
       </section>
 
       {/* ── Scoped styles ──────────────────────────────────────────────── */}
-      <style>{`
-        .oc-grid {
-          display: grid;
-          grid-template-columns: repeat(5, 1fr);
-          gap: 16px;
-        }
-        .oc-card:hover {
-          box-shadow: var(--shadow-lg);
-          transform: translateY(-3px);
-        }
-
-        /* Responsive */
-        @media (max-width: 1100px) {
-          .oc-grid { grid-template-columns: repeat(4, 1fr); }
-        }
-        @media (max-width: 760px) {
-          .organizers-shell { padding: 40px 16px 88px !important; }
-          .oc-grid { grid-template-columns: repeat(3, 1fr); }
-        }
-        @media (max-width: 480px) {
-          .oc-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-      `}</style>
     </div>
   );
 }

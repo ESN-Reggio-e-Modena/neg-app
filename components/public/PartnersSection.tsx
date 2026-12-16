@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useCurrentEdition } from '@/lib/edition';
 import { SITE } from '@/lib/siteConfig';
+import './PartnersSection.css';
 
 /* ─── Fallback partner data ───────────────────────────────────────────────
    Usati solo se l'edizione non ha partner (/admin/edition → Partners).
@@ -143,91 +144,6 @@ export default function PartnersSection() {
 
       </div>
 
-      <style>{`
-        /* ── Grid rows ──────────────────────────────────────────────────── */
-        .partners-tier1 {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 20px;
-        }
-        .partners-tier2 {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 16px;
-        }
-
-        /* ── Shared card ────────────────────────────────────────────────── */
-        .partner-card {
-          background: var(--neg-paper);
-          border: 1.5px solid var(--neg-line);
-          border-radius: var(--radius-lg);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
-          cursor: pointer;
-          flex-shrink: 0;
-          text-decoration: none;
-        }
-        .partner-card:hover {
-          box-shadow: var(--shadow-md);
-          border-color: color-mix(in srgb, var(--neg-ink) 30%, transparent);
-          transform: translateY(-3px);
-        }
-
-        /* ── Tier 1 — prominent ─────────────────────────────────────────── */
-        .partner-card--t1 {
-          width: 190px;
-          height: 110px;
-          padding: 20px 24px;
-          box-shadow: var(--shadow-sm);
-        }
-        .partner-card--t1:hover {
-          box-shadow: var(--shadow-lg);
-        }
-
-        /* ── Tier 2 — medium, slightly muted ───────────────────────────── */
-        .partner-card--t2 {
-          width: 150px;
-          height: 88px;
-          padding: 16px 20px;
-          opacity: 0.82;
-          transition: box-shadow 0.22s ease, border-color 0.22s ease,
-                      transform 0.22s ease, opacity 0.22s ease;
-        }
-        .partner-card--t2:hover {
-          opacity: 1;
-        }
-
-        /* ── Logo image wrapper ─────────────────────────────────────────── */
-        .partner-logo-wrap {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        /* ── Divider ────────────────────────────────────────────────────── */
-        .partners-divider {
-          width: 60px;
-          height: 2px;
-          background: var(--neg-line);
-          border-radius: 1px;
-          margin: 36px auto;
-        }
-
-        /* ── Responsive ─────────────────────────────────────────────────── */
-        @media (max-width: 600px) {
-          .partner-card--t1 { width: 140px; height: 84px; padding: 14px 18px; }
-          .partner-card--t2 { width: 114px; height: 68px; padding: 12px 16px; }
-          .partners-tier1 { gap: 12px; }
-          .partners-tier2 { gap: 10px; }
-        }
-      `}</style>
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { useCurrentEdition } from '@/lib/edition';
 import { subscribeMatches } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import type { Match } from '@/types';
+import './VenuesSection.css';
 
 /* ─── Venue shape (mirrors Edition.venues) ───────────────────────────────── */
 interface VenueItem {
@@ -181,31 +182,6 @@ export default function VenuesSection() {
         </div>
       </div>
 
-      <style>{`
-        .venues-grid-layout {
-          display: grid;
-          grid-template-columns: 1fr 1.2fr;
-          gap: 48px;
-          align-items: stretch;
-        }
-        .venue-row-btn:hover {
-          background: color-mix(in srgb, var(--neg-ink) 2%, transparent) !important;
-        }
-        .venue-row-btn[data-active="true"] {
-          background: color-mix(in srgb, var(--neg-ink) 4%, transparent) !important;
-          padding-left: 8px !important;
-          padding-right: 8px !important;
-        }
-        .venue-row-btn[data-active="true"] .venue-name {
-          color: var(--accent-ink) !important;
-        }
-        @media (max-width: 820px) {
-          .venues-grid-layout {
-            grid-template-columns: 1fr;
-            gap: 32px;
-          }
-        }
-      `}</style>
     </section>
   );
 }

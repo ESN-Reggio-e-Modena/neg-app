@@ -14,6 +14,7 @@ import EmptyState from '@/app/admin/_components/EmptyState';
 import { recomputeAndSaveStandings } from '@/lib/recomputeStandings';
 import { formatPlacement } from './standings.helpers';
 import type { Standings, Section, Sport, Match } from '@/types';
+import './page.css';
 
 const RANK_MEDALS = ['1st', '2nd', '3rd'];
 
@@ -245,10 +246,6 @@ export default function AdminStandingsPage() {
         </>
       )}
 
-      <style>{`
-        .spin { animation: spin 1s linear infinite; }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-      `}</style>
     </div>
   );
 }

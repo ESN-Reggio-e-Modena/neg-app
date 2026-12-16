@@ -5,6 +5,7 @@ import { subscribeSections } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import type { Section } from '@/types';
 import { emojiToIso } from '@/lib/flags';
+import './SectionsGrid.css';
 
 export default function SectionsGrid() {
   const { editionId } = useCurrentEdition();
@@ -120,34 +121,6 @@ export default function SectionsGrid() {
         )}
       </div>
 
-      <style>{`
-        .sections-grid {
-          grid-template-columns: repeat(4, 1fr);
-        }
-        @media (max-width: 1024px) {
-          .sections-grid {
-            grid-template-columns: repeat(3, 1fr);
-          }
-        }
-        @media (max-width: 768px) {
-          .sections-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
-        }
-        @media (max-width: 480px) {
-          .sections-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-        .section-cell:hover { background: var(--neg-soft) !important; }
-        @media (max-width: 900px) {
-          .section-header {
-            grid-template-columns: 1fr !important;
-            gap: 24px !important;
-            margin-bottom: 48px !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }
