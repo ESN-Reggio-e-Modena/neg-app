@@ -2,10 +2,11 @@
 // (installed on demand with `npm install --no-save`, they are not in package.json).
 // The functions passed to tab.evaluate() run in the browser, where these globals exist.
 /* global document, window, getComputedStyle, axe */
-import { access, readdir, readFile } from 'node:fs/promises';
+import { access, readdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const HELP = `a11y-check.mjs: controlla accessibilità e layout delle pagine pubbliche del sito
 
@@ -53,9 +54,27 @@ async function exists(path) {
   return access(path).then(() => true, () => false);
 }
 
+// Newest source file that ends up in the site (tests do not): a build older than it is out of date.
+async function newestSource() {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  let newest = { time: 0, file: '' };
+  for (const dir of ['app', 'components', 'lib']) {
+    for (const rel of await readdir(join(root, dir), { recursive: true }).catch(() => [])) {
+      if (!/\.(tsx?|css)$/.test(rel) || /\.test\.tsx?$/.test(rel)) continue;
+      const time = (await stat(join(root, dir, rel))).mtimeMs;
+      if (time > newest.time) newest = { time, file: join(dir, rel) };
+    }
+  }
+  return newest;
+}
+
 async function pagesFromOut() {
   if (!(await exists(join(outDir, 'index.html')))) {
     fail(`Non trovo ${outDir}/index.html: fai prima la build (npm run build, con i valori Firebase finti del README).`);
+  }
+  const source = await newestSource();
+  if ((await stat(join(outDir, 'index.html'))).mtimeMs < source.time) {
+    fail(`La build in ${outDir} è più vecchia di ${source.file}: rifai la build (npm run build) prima del controllo.`);
   }
   const pages = ['/', '/schedule', '/overall', '/organizers', '/admin/login'];
   for (const page of pages.slice(1)) {
@@ -75,11 +94,12 @@ function startServer() {
     for (const candidate of candidates) {
       if (!candidate.startsWith(root)) break;
       try {
+        const data = await readFile(candidate);
         res.writeHead(200, { 'content-type': TYPES[extname(candidate)] ?? 'application/octet-stream' });
-        res.end(await readFile(candidate));
+        res.end(data);
         return;
       } catch {
-        // try the next candidate
+        // not a file: try the next candidate, then answer 404
       }
     }
     res.writeHead(404).end('not found');
@@ -113,23 +133,26 @@ for (const page of pages) {
       (tags) => axe.run(document, { runOnly: { type: 'tag', values: tags } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }))),
       TAGS,
     );
-    // html and body have overflow-x: hidden (app/globals.css), so scrollWidth never shows a broken layout:
-    // look for visible elements that stick out of the window and are not clipped on purpose by a scroll container.
+    // html and body have overflow-x: hidden (app/globals.css), so scrollWidth never shows a broken layout.
+    // Flag visible content that sticks out of the window, or out of an ancestor that cuts it (overflow hidden/clip).
+    // Scroll containers (overflow auto/scroll) are fine by design; empty decorative boxes are not content.
     const wide = await tab.evaluate(() => {
-      const clippedByDesign = (el) => {
+      const shows = (el) => ['IMG', 'BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      const limit = (el) => {
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-          if (getComputedStyle(p).overflowX !== 'visible') return true;
+          const overflowX = getComputedStyle(p).overflowX;
+          if (overflowX === 'auto' || overflowX === 'scroll') return Infinity;
+          if (overflowX !== 'visible') return Math.min(window.innerWidth, p.getBoundingClientRect().right);
         }
-        return false;
+        return window.innerWidth;
       };
       return [...document.querySelectorAll('body *')]
         .filter((el) => {
           const box = el.getBoundingClientRect();
-          const style = getComputedStyle(el);
-          return box.width > 0 && box.right > window.innerWidth + 1 && box.left < window.innerWidth && style.visibility !== 'hidden' && !clippedByDesign(el);
+          return box.width > 0 && box.left < window.innerWidth && getComputedStyle(el).visibility !== 'hidden' && shows(el) && box.right > limit(el) + 1;
         })
         .slice(0, 3)
-        .map((el) => el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : ''));
+        .map((el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''));
     });
     const overflow = wide.length > 0;
     console.log(`${page} @${width}: ${violations.length} violazioni serious/critical, overflow ${overflow ? 'sì' : 'no'}`);
