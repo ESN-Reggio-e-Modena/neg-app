@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AlertTriangle, Database, Trash2, CheckCircle2 } from 'lucide-react';
 import { seedDemoData, wipeDemoData, DEMO_EDITION_ID, type SeedSummary } from './seed';
 import { logAdminAction } from '@/lib/firestore';
+import { useConfirm } from '@/app/admin/_components/FeedbackProvider';
 
 type Status =
   | { kind: 'idle' }
@@ -12,10 +13,11 @@ type Status =
   | { kind: 'error'; message: string };
 
 export default function SeedPage() {
+  const ask = useConfirm();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
   async function handleSeed() {
-    if (!confirm(`This will replace any data under edition "${DEMO_EDITION_ID}" with fresh demo data, and set it as the current edition. Continue?`)) return;
+    if (!(await ask({ title: 'Seed demo data?', message: `This will replace any data under edition "${DEMO_EDITION_ID}" with fresh demo data, and set it as the current edition. Continue?`, confirmLabel: 'Seed demo data', danger: true }))) return;
     setStatus({ kind: 'running', action: 'seed' });
     try {
       const summary = await seedDemoData({ setAsCurrent: true });
@@ -29,7 +31,7 @@ export default function SeedPage() {
   }
 
   async function handleWipe() {
-    if (!confirm(`This will delete the demo edition "${DEMO_EDITION_ID}" and all of its sports, sections, matches and standings. Continue?`)) return;
+    if (!(await ask({ title: 'Wipe demo data?', message: `This will delete the demo edition "${DEMO_EDITION_ID}" and all of its sports, sections, matches and standings. Continue?`, confirmLabel: 'Wipe demo data', danger: true }))) return;
     setStatus({ kind: 'running', action: 'wipe' });
     try {
       await wipeDemoData();

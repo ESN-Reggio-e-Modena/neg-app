@@ -6,6 +6,7 @@ import { recomputeAndSaveStandings } from '@/lib/recomputeStandings';
 import { setsToTotals } from '@/lib/scoring';
 import type { Match, MatchStatus, ScoreSet, Section, Sport } from '@/types';
 import { type FormState, BLANK_FORM } from '../matches.helpers';
+import { useConfirm, useNotify } from '@/app/admin/_components/FeedbackProvider';
 
 export function useMatchForm({
   editionId,
@@ -18,6 +19,8 @@ export function useMatchForm({
   sports: Sport[];
   sections: Section[];
 }) {
+  const ask = useConfirm();
+  const notify = useNotify();
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(BLANK_FORM);
@@ -120,7 +123,7 @@ export function useMatchForm({
       const next = matches.map((x) => (x.id === id ? { ...x, status } : x));
       await triggerRecompute(next);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not update status.');
+      notify(e instanceof Error ? e.message : 'Could not update status.');
     }
   }
 
@@ -136,7 +139,7 @@ export function useMatchForm({
       const next = matches.map((x) => (x.id === id ? { ...x, scoreA, scoreB } : x));
       await triggerRecompute(next);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not save score.');
+      notify(e instanceof Error ? e.message : 'Could not save score.');
     }
   }
 
@@ -155,19 +158,19 @@ export function useMatchForm({
       );
       await triggerRecompute(next);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not save score.');
+      notify(e instanceof Error ? e.message : 'Could not save score.');
     }
   }
 
   async function handleDelete(m: Match) {
-    if (!confirm('Delete this match?')) return;
+    if (!(await ask({ title: 'Delete match?', message: 'Delete this match?', confirmLabel: 'Delete', danger: true }))) return;
     try {
       await deleteMatch(m.id);
       await logAdminAction('delete', 'match', m.id, { before: { ...m } });
       const next = matches.filter((x) => x.id !== m.id);
       await triggerRecompute(next);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not delete.');
+      notify(e instanceof Error ? e.message : 'Could not delete.');
     }
   }
 
