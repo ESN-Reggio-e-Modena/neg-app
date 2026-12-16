@@ -6,54 +6,10 @@ import {
   computeStandings,
   planKnockoutAssignments,
 } from './_shared';
+// Domain types: generated copy of /types/index.ts (see scripts/sync-shared.mjs).
+import type { Match, Sport, Section, Edition } from './_shared/domain';
 
 initializeApp();
-
-// ─── Types (mirror /types/index.ts — duplicated so functions builds standalone) ───
-type MatchStatus = 'upcoming' | 'live' | 'finished';
-type StatType = 'goals' | 'points' | 'sets';
-type MatchStage = string;
-
-interface Sport {
-  id: string;
-  name: string;
-  icon: string;
-  active: boolean;
-  editionId: string;
-  groups: string[];
-  scoring: { win: number; draw: number | null };
-  statType: StatType;
-  advancing: number;
-}
-
-interface Section {
-  id: string;
-  noId: string;
-  name: string;
-  country: string;
-  flagEmoji: string;
-  sportIds: string[];
-  editionId: string;
-}
-
-interface Match {
-  id: string;
-  editionId: string;
-  sportId: string;
-  teamAId: string;
-  teamBId: string;
-  status: MatchStatus;
-  scoreA: number;
-  scoreB: number;
-  venue: string;
-  datetime: string;
-  stage: MatchStage;
-}
-
-interface Edition {
-  id: string;
-  pointsTable?: Record<number, number>;
-}
 
 // ─── Auto-assign knockout team IDs for one edition ───────────────────────────
 // What to change is decided by the pure engine (planKnockoutAssignments); this only writes it.

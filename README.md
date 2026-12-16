@@ -118,7 +118,7 @@ Qui non c'è la pubblicazione automatica: si pubblica a mano, da chi ha accesso 
 | `npm run lint` | Controllo dello stile e delle regole del codice (ESLint) |
 | `npm run typecheck` | Controllo dei tipi (TypeScript) |
 | `npm run start` | Non funziona (il sito è un export statico). Per vedere la versione costruita: `npm run build`, poi `npx serve@latest out` |
-| `node functions/scripts/sync-shared.mjs` | Copia il motore di punteggio da `lib/scoring/` in `functions/src/_shared/`. `--help` spiega scopo, uso ed esempio |
+| `node functions/scripts/sync-shared.mjs` | Copia il motore di punteggio da `lib/scoring/` e i tipi da `types/` in `functions/src/_shared/`. `--help` spiega scopo, uso ed esempio |
 | `cd functions && npm run build` | Lancia la copia di sopra e controlla i tipi delle Functions |
 | `cd functions && npm run serve` | Prova le Functions con l'emulatore (serve la Firebase CLI) |
 | `cd functions && npm run logs` | Legge i log delle Functions pubblicate (serve `firebase login`) |
@@ -314,7 +314,7 @@ lib/
                      group advancement, placements, tie-breaks…)
 functions/
   src/index.ts       Cloud Function: recompute standings on any match write
-  src/_shared/       COPY of lib/scoring, used server-side (see note below)
+  src/_shared/       COPY of lib/scoring + types/index.ts (domain.ts), used server-side (see note below)
 firestore.rules      Security rules
 firebase.json        Hosting / Functions / Firestore / emulators config (npm run emulators)
 types/index.ts       Shared TypeScript types (Edition, Sport, Section, Match…)
