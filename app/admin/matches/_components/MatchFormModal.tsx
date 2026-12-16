@@ -35,8 +35,8 @@ export default function MatchFormModal({
     <Modal open title={editId ? 'Edit Match' : 'Add Match'} onClose={onClose}>
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div className="form-field">
-          <label className="form-label">Sport</label>
-          <select className="form-select" value={form.sportId}
+          <label className="form-label" htmlFor="matches-sport">Sport</label>
+          <select id="matches-sport" className="form-select" value={form.sportId}
             onChange={(e) => setForm((p) => ({ ...p, sportId: e.target.value, teamAId: '', teamBId: '' }))}>
             <option value="">— Select a sport —</option>
             {sports.map((s) => <option key={s.id} value={s.id}>{s.icon} {s.name}</option>)}
@@ -45,8 +45,8 @@ export default function MatchFormModal({
 
         <div className="admin-two-col">
           <div className="form-field">
-            <label className="form-label">Team A</label>
-            <select className="form-select" value={form.teamAId}
+            <label className="form-label" htmlFor="matches-team-a">Team A</label>
+            <select id="matches-team-a" className="form-select" value={form.teamAId}
               onChange={(e) => setForm((p) => ({ ...p, teamAId: e.target.value }))}>
               <option value="">— Select —</option>
               {teamOptions.map((s) => (
@@ -55,8 +55,8 @@ export default function MatchFormModal({
             </select>
           </div>
           <div className="form-field">
-            <label className="form-label">Team B</label>
-            <select className="form-select" value={form.teamBId}
+            <label className="form-label" htmlFor="matches-team-b">Team B</label>
+            <select id="matches-team-b" className="form-select" value={form.teamBId}
               onChange={(e) => setForm((p) => ({ ...p, teamBId: e.target.value }))}>
               <option value="">— Select —</option>
               {teamOptions.filter((s) => s.id !== form.teamAId).map((s) => (
@@ -73,13 +73,13 @@ export default function MatchFormModal({
 
         <div className="admin-two-col">
           <div className="form-field">
-            <label className="form-label">Date & Time</label>
-            <input className="form-input" type="datetime-local" value={form.datetime}
+            <label className="form-label" htmlFor="matches-date-time">Date & Time</label>
+            <input id="matches-date-time" className="form-input" type="datetime-local" value={form.datetime}
               onChange={(e) => setForm((p) => ({ ...p, datetime: e.target.value }))} />
           </div>
           <div className="form-field">
-            <label className="form-label">Stage</label>
-            <select className="form-select" value={form.stage}
+            <label className="form-label" htmlFor="matches-stage">Stage</label>
+            <select id="matches-stage" className="form-select" value={form.stage}
               onChange={(e) => setForm((p) => ({ ...p, stage: e.target.value }))}>
               <option value="">— Select —</option>
               <optgroup label="Group stage">
@@ -104,8 +104,8 @@ export default function MatchFormModal({
         </div>
 
         <div className="form-field">
-          <label className="form-label">Venue</label>
-          <input className="form-input" type="text" value={form.venue} placeholder="Sports Hall 1"
+          <label className="form-label" htmlFor="matches-venue">Venue</label>
+          <input id="matches-venue" className="form-input" type="text" value={form.venue} placeholder="Sports Hall 1"
             onChange={(e) => setForm((p) => ({ ...p, venue: e.target.value }))} />
         </div>
 
