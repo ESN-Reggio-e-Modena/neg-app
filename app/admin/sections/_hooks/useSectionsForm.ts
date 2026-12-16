@@ -10,10 +10,13 @@ import {
 import { makeNoId } from '@/lib/scoring';
 import type { Section, Sport } from '@/types';
 import { type FormState, BLANK_FORM } from '../sections.helpers';
+import { useConfirm, useNotify } from '@/app/admin/_components/FeedbackProvider';
 
 export type { FormState };
 
 export function useSectionsForm() {
+  const ask = useConfirm();
+  const notify = useNotify();
   const { editionId, loading: editionLoading } = useCurrentEdition();
   const [sections, setSections] = useState<Section[]>([]);
   const [sports, setSports] = useState<Sport[]>([]);
@@ -81,12 +84,12 @@ export function useSectionsForm() {
   }
 
   async function handleDelete(s: Section) {
-    if (!confirm(`Remove "${s.name}"? Matches involving this section will remain but show unknown team.`)) return;
+    if (!(await ask({ title: 'Remove section?', message: `Remove "${s.name}"? Matches involving this section will remain but show unknown team.`, confirmLabel: 'Remove', danger: true }))) return;
     try {
       await deleteSection(s.id);
       await logAdminAction('delete', 'section', s.id);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not delete.');
+      notify(e instanceof Error ? e.message : 'Could not delete.');
     }
   }
 

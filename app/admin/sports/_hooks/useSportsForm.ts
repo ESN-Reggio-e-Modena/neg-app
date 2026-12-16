@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react';
 import { subscribeSports, saveSport, deleteSport, logAdminAction } from '@/lib/firestore';
 import type { Sport } from '@/types';
 import { type FormState, BLANK_FORM } from '../sports.helpers';
+import { useConfirm, useNotify } from '@/app/admin/_components/FeedbackProvider';
 
 export function useSportsForm(editionId: string | null) {
+  const ask = useConfirm();
+  const notify = useNotify();
   const [sports, setSports] = useState<Sport[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -100,17 +103,17 @@ export function useSportsForm(editionId: string | null) {
       await saveSport({ ...s, active: !s.active }, s.id);
       await logAdminAction('update', 'sport', s.id, { before: { active: s.active }, after: { active: !s.active } });
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not toggle.');
+      notify(e instanceof Error ? e.message : 'Could not toggle.');
     }
   }
 
   async function handleDelete(s: Sport) {
-    if (!confirm(`Delete "${s.name}"? Matches already created for this sport will remain but be orphaned.`)) return;
+    if (!(await ask({ title: 'Delete sport?', message: `Delete "${s.name}"? Matches already created for this sport will remain but be orphaned.`, confirmLabel: 'Delete', danger: true }))) return;
     try {
       await deleteSport(s.id);
       await logAdminAction('delete', 'sport', s.id);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not delete.');
+      notify(e instanceof Error ? e.message : 'Could not delete.');
     }
   }
 

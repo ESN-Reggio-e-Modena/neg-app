@@ -25,7 +25,9 @@ function sorgenti(cartelle: string[], conTest = false): string[] {
     .filter((p) => /\.(tsx?|css)$/.test(p) && (conTest || !/\.test\.tsx?$/.test(p)));
 }
 const testo = (p: string) => readFileSync(join(RADICE, p), 'utf8');
-const conRegola = (cartelle: string[], regola: RegExp) => sorgenti(cartelle).filter((p) => regola.test(testo(p)));
+// Le righe di solo commento non contano (possono nominare le cose che si vietano).
+const senzaCommenti = (p: string) => testo(p).split('\n').filter((r) => !/^\s*(\/\/|\/\*|\*)/.test(r)).join('\n');
+const conRegola = (cartelle: string[], regola: RegExp) => sorgenti(cartelle).filter((p) => regola.test(senzaCommenti(p)));
 
 describe('privacy', () => {
   it('nessun componente pubblico mostra l\'email degli organizzatori', () => {
@@ -36,5 +38,12 @@ describe('privacy', () => {
     const senzaNota = conRegola(['app', 'components'], /google\.com\/maps/)
       .filter((p) => !/shares your IP address with Google/.test(testo(p)));
     expect(senzaNota).toEqual([]);
+  });
+});
+
+describe('console accessibile', () => {
+  it('nessun confirm() o alert() del browser in app/', () => {
+    // Si usano useConfirm() e useNotify() (app/admin/_components/FeedbackProvider.tsx).
+    expect(conRegola(['app'], /(?<![\w.])(confirm|alert)\(/)).toEqual([]);
   });
 });

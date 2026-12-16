@@ -10,6 +10,7 @@ import {
   logAdminAction,
 } from '@/lib/firestore';
 import type { Edition } from '@/types';
+import { useConfirm } from '@/app/admin/_components/FeedbackProvider';
 import {
   type FormState,
   BLANK_FORM,
@@ -22,6 +23,7 @@ import {
 export type { FormState };
 
 export function useEditionForm() {
+  const ask = useConfirm();
   const [editions, setEditions] = useState<Edition[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -82,8 +84,8 @@ export function useEditionForm() {
     setError(null);
   }
 
-  function handleSelectEdition(id: string) {
-    if (dirty && !confirm('Discard unsaved changes?')) return;
+  async function handleSelectEdition(id: string) {
+    if (dirty && !(await ask({ title: 'Discard changes?', message: 'Discard unsaved changes?', confirmLabel: 'Discard', danger: true }))) return;
     const target = editions.find((e) => e.id === id);
     if (!target) return;
     setSelectedId(id);
@@ -93,8 +95,8 @@ export function useEditionForm() {
     setJustSaved(false);
   }
 
-  function handleNewEdition() {
-    if (dirty && !confirm('Discard unsaved changes?')) return;
+  async function handleNewEdition() {
+    if (dirty && !(await ask({ title: 'Discard changes?', message: 'Discard unsaved changes?', confirmLabel: 'Discard', danger: true }))) return;
     setSelectedId(null);
     setForm({ ...BLANK_FORM, year: new Date().getFullYear() });
     setTagline('');
@@ -147,7 +149,7 @@ export function useEditionForm() {
 
   async function handleDelete() {
     if (!selectedId) return;
-    if (!confirm('Delete this edition? Sports, sections and matches for it will remain but become orphaned.')) return;
+    if (!(await ask({ title: 'Delete edition?', message: 'Delete this edition? Sports, sections and matches for it will remain but become orphaned.', confirmLabel: 'Delete', danger: true }))) return;
     try {
       await deleteEdition(selectedId);
       await logAdminAction('delete', 'edition', selectedId);

@@ -10,6 +10,7 @@ import {
 import type { DrawMap } from '@/lib/firestore';
 import type { Sport, Section } from '@/types';
 import { deriveDrawLayout, type DrawLayout } from '../draw.helpers';
+import { useConfirm } from '@/app/admin/_components/FeedbackProvider';
 
 export type DrawFeedback = { kind: 'success' | 'error'; message: string };
 
@@ -41,6 +42,7 @@ export interface UseDrawReturn {
 }
 
 export function useDraw(): UseDrawReturn {
+  const ask = useConfirm();
   const { editionId, loading: editionLoading } = useCurrentEdition();
   const [sports, setSports] = useState<Sport[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
@@ -198,7 +200,7 @@ export function useDraw(): UseDrawReturn {
       setFeedback({ kind: 'error', message: 'All slots across all sports must be filled before applying.' });
       return;
     }
-    if (!confirm('This will replace slot placeholders in ALL match documents with the assigned sections. Continue?')) return;
+    if (!(await ask({ title: 'Apply the draw?', message: 'This will replace slot placeholders in ALL match documents with the assigned sections. Continue?', confirmLabel: 'Apply draw', danger: true }))) return;
 
     setApplying(true);
     setFeedback(null);
