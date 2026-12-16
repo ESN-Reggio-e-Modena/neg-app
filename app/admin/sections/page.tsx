@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Plus, Trash2, X, Edit2 } from 'lucide-react';
+import { Plus, Trash2, Edit2 } from 'lucide-react';
 import NoCurrentEdition from '@/app/admin/_components/NoCurrentEdition';
+import Modal from '@/app/admin/_components/Modal';
 import { useSectionsForm } from './_hooks/useSectionsForm';
 
 export default function SectionsPage() {
@@ -159,71 +160,63 @@ export default function SectionsPage() {
       )}
 
       {showModal && (
-        <div className="modal-overlay" onClick={closeModal}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 24px 0' }}>
-              <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{editId ? 'Edit Section' : 'Add Section'}</h2>
-              <button className="icon-btn" aria-label="Close" onClick={closeModal}>
-                <X size={20} />
+        <Modal open title={editId ? 'Edit Section' : 'Add Section'} onClose={closeModal}>
+          <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div className="admin-icon-grid">
+              <div className="form-field">
+                <label className="form-label">Flag</label>
+                <input className="form-input" value={form.flagEmoji}
+                  onChange={(e) => setForm((p) => ({ ...p, flagEmoji: e.target.value }))}
+                  style={{ fontSize: '1.4rem', textAlign: 'center' }} />
+              </div>
+              <div className="form-field">
+                <label className="form-label">Section Name</label>
+                <input className="form-input" value={form.name}
+                  onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                  placeholder="ESN Bologna" />
+              </div>
+            </div>
+            <div className="form-field">
+              <label className="form-label">Country</label>
+              <input className="form-input" value={form.country}
+                onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
+                placeholder="Italy" />
+            </div>
+            <div className="form-field">
+              <label className="form-label">Logo URL <span style={{ fontWeight: 400, color: 'var(--neg-grey)' }}>(optional)</span></label>
+              <input className="form-input" value={form.logoUrl}
+                onChange={(e) => setForm((p) => ({ ...p, logoUrl: e.target.value }))}
+                placeholder="https://firebasestorage..." />
+            </div>
+            <div>
+              <div className="form-label" style={{ marginBottom: 10 }}>Sports Participation</div>
+              {sports.length === 0 ? (
+                <div style={{ fontSize: '0.85rem', color: 'var(--neg-grey)' }}>
+                  No sports defined yet. <Link href="/admin/sports" style={{ color: 'var(--accent-ink)' }}>Add sports first</Link>.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {sports.map((sp) => (
+                    <label key={sp.id} className="check-row">
+                      <input type="checkbox" checked={form.sportIds.includes(sp.id)}
+                        onChange={() => toggleSport(sp.id)} />
+                      <span>{sp.icon} {sp.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {error && <div style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</div>}
+
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
+              <button className="btn-ghost" onClick={closeModal}>Cancel</button>
+              <button className="btn-primary" onClick={handleSave} disabled={saving}>
+                {saving ? 'Saving…' : 'Save Section'}
               </button>
             </div>
-            <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div className="admin-icon-grid">
-                <div className="form-field">
-                  <label className="form-label">Flag</label>
-                  <input className="form-input" value={form.flagEmoji}
-                    onChange={(e) => setForm((p) => ({ ...p, flagEmoji: e.target.value }))}
-                    style={{ fontSize: '1.4rem', textAlign: 'center' }} />
-                </div>
-                <div className="form-field">
-                  <label className="form-label">Section Name</label>
-                  <input className="form-input" value={form.name}
-                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    placeholder="ESN Bologna" />
-                </div>
-              </div>
-              <div className="form-field">
-                <label className="form-label">Country</label>
-                <input className="form-input" value={form.country}
-                  onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
-                  placeholder="Italy" />
-              </div>
-              <div className="form-field">
-                <label className="form-label">Logo URL <span style={{ fontWeight: 400, color: 'var(--neg-grey)' }}>(optional)</span></label>
-                <input className="form-input" value={form.logoUrl}
-                  onChange={(e) => setForm((p) => ({ ...p, logoUrl: e.target.value }))}
-                  placeholder="https://firebasestorage..." />
-              </div>
-              <div>
-                <div className="form-label" style={{ marginBottom: 10 }}>Sports Participation</div>
-                {sports.length === 0 ? (
-                  <div style={{ fontSize: '0.85rem', color: 'var(--neg-grey)' }}>
-                    No sports defined yet. <Link href="/admin/sports" style={{ color: 'var(--accent-ink)' }}>Add sports first</Link>.
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {sports.map((sp) => (
-                      <label key={sp.id} className="check-row">
-                        <input type="checkbox" checked={form.sportIds.includes(sp.id)}
-                          onChange={() => toggleSport(sp.id)} />
-                        <span>{sp.icon} {sp.name}</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {error && <div style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</div>}
-
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8 }}>
-                <button className="btn-ghost" onClick={closeModal}>Cancel</button>
-                <button className="btn-primary" onClick={handleSave} disabled={saving}>
-                  {saving ? 'Saving…' : 'Save Section'}
-                </button>
-              </div>
-            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
