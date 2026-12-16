@@ -1,0 +1,77 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Controllo statico di firestore.rules: gli invarianti che non devono mai cambiare per sbaglio.
+// Legge il file, non lo modifica e non usa né rete né emulatore (la prova con l'emulatore è in tests/rules/).
+const REGOLE = readFileSync(fileURLToPath(new URL('../firestore.rules', import.meta.url)), 'utf8');
+
+const PUBBLICHE = ['editions', 'settings', 'sports', 'sections', 'matches', 'standings', 'draws'];
+
+/** Il testo del blocco `match /<nome>/{…} { … }`, parentesi graffe bilanciate. */
+function blocco(regole: string, nome: string): string {
+  const inizio = regole.search(new RegExp(`match\\s+/${nome}/\\{`));
+  if (inizio < 0) return '';
+  const apri = regole.indexOf('{', regole.indexOf('}', inizio));
+  let livello = 0;
+  for (let i = apri; i < regole.length; i++) {
+    if (regole[i] === '{') livello++;
+    if (regole[i] === '}' && --livello === 0) return regole.slice(apri, i + 1);
+  }
+  return '';
+}
+
+/** Elenco dei problemi trovati in un testo di regole (vuoto = tutto a posto). */
+function problemi(regole: string): string[] {
+  const out: string[] = [];
+  if (/allow\s+[a-z,\s]*\b(write|create|update|delete)\b[^;]*:\s*if\s+true\s*;/.test(regole)) {
+    out.push('una scrittura è aperta a tutti (if true)');
+  }
+  for (const nome of PUBBLICHE) {
+    const b = blocco(regole, nome);
+    if (!/allow\s+read\s*:\s*if\s+true\s*;/.test(b)) out.push(`${nome}: la lettura pubblica è sparita`);
+    if (!/allow\s+write\s*:\s*if\s+isAdmin\(\)\s*;/.test(b)) out.push(`${nome}: la scrittura non è riservata a isAdmin()`);
+  }
+  const audit = blocco(regole, 'auditLog');
+  if (!/allow\s+update\s*:\s*if\s+false\s*;/.test(audit)) out.push('auditLog: gli aggiornamenti non sono vietati');
+  if (!/allow\s+delete\s*:\s*if\s+false\s*;/.test(audit)) out.push('auditLog: le cancellazioni non sono vietate');
+  if (!/allow\s+read\s*:\s*if\s+isAdmin\(\)\s*;/.test(audit)) out.push('auditLog: la lettura non è riservata a isAdmin()');
+  if (!/function\s+isAdmin\(\)\s*\{\s*return\s+request\.auth\s*!=\s*null\s*;/.test(regole)) out.push('isAdmin() non richiede più l\'accesso');
+  return out;
+}
+
+/** Copia delle regole con una sostituzione; si assicura che la modifica sia davvero avvenuta. */
+function manomessa(da: string | RegExp, a: string): string {
+  const testo = REGOLE.replace(da, a);
+  expect(testo, 'la manomissione di prova non ha cambiato nulla').not.toBe(REGOLE);
+  return testo;
+}
+
+describe('firestore.rules', () => {
+  it('le regole vere rispettano tutti gli invarianti', () => {
+    expect(problemi(REGOLE)).toEqual([]);
+  });
+
+  it('nessuna scrittura è aperta a tutti', () => {
+    const p = problemi(manomessa('allow write: if isAdmin();', 'allow write: if true;'));
+    expect(p).toContain('una scrittura è aperta a tutti (if true)');
+  });
+
+  it('il log di audit è immutabile', () => {
+    expect(problemi(manomessa('allow update: if false;', 'allow update: if isAdmin();'))).toContain('auditLog: gli aggiornamenti non sono vietati');
+    expect(problemi(manomessa('allow delete: if false;', 'allow delete: if isAdmin();'))).toContain('auditLog: le cancellazioni non sono vietate');
+  });
+
+  it('il log di audit lo legge solo chi è autenticato', () => {
+    expect(problemi(manomessa(/allow read:\s+if isAdmin\(\);/, 'allow read: if true;'))).toContain('auditLog: la lettura non è riservata a isAdmin()');
+  });
+
+  it('le collezioni pubbliche: lettura libera e scrittura solo con isAdmin()', () => {
+    const senzaLettura = manomessa(/(match \/editions\/\{editionId\} \{\s*allow read:) if true;/, '$1 if isAdmin();');
+    expect(problemi(senzaLettura)).toContain('editions: la lettura pubblica è sparita');
+  });
+
+  it('isAdmin() richiede l\'accesso', () => {
+    expect(problemi(manomessa('return request.auth != null;', 'return true;'))).toContain('isAdmin() non richiede più l\'accesso');
+  });
+});
