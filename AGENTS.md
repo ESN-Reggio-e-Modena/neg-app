@@ -31,10 +31,13 @@ lib/scoring/         PURE scoring engine — no I/O, fully unit-tested
 lib/firestore/       All Firestore access; barrel index.ts, private _client.ts
 lib/hooks.ts         useEditionData — edition-scoped Firestore subscription hook
 lib/siteConfig.ts    Single customisation point (site name, organiser, fallbacks, sport page ids)
+lib/useEscapeKey.ts  Esc closes menus and dialogs
+app/admin/_components/  Modal (dialog) and FeedbackProvider (useConfirm / useNotify)
 lib/time.ts          Deterministic date/time formatting (no new Date(iso) parsing)
 types/index.ts       Shared domain types (Edition, Sport, Section, Match, Standings…)
 functions/src/       Cloud Function: standings recompute on match writes
 firestore.rules      Security rules (public read, signed-in write)
+.github/workflows/ci.yml  CI: lint, typecheck, test, build, rules tests
 ```
 
 Route-local code lives beside its route: `page.tsx` plus `_components/` and
@@ -69,6 +72,10 @@ Route-local code lives beside its route: `page.tsx` plus `_components/` and
    draw replaces any team ID matching a draw-map key). The engine filters all
    three with `isRealTeam()`; UI checks the specific sentinel each view cares
    about.
+9. **Console feedback and styling.** No `confirm()` / `alert()`: use `useConfirm()` and
+   `useNotify()` from `app/admin/_components/FeedbackProvider`. Dialogs use `Modal`.
+   No `<style>` blocks in components: put CSS in a `.css` file beside the component.
+   `lib/structure.test.ts` enforces all three.
 
 ## Where different changes belong
 
@@ -88,6 +95,7 @@ Route-local code lives beside its route: `page.tsx` plus `_components/` and
 npm run lint          # ESLint (includes eslint-plugin-react-compiler rules)
 npm test              # Vitest unit tests (scoring engine + helper modules)
 npm run typecheck     # tsc --noEmit
+npm run test:rules    # firestore.rules on the emulator (needs Java; also runs on GitHub)
 npm run dev           # dev server (needs .env.local, see README)
 npm run build         # static export → ./out (needs real Firebase env values)
 node functions/scripts/sync-shared.mjs   # after touching lib/scoring/

@@ -91,8 +91,15 @@ seeds SF/F/3rd as results come in.
 - `lib/time.ts` — manual ISO parsing for all display dates (SSR-safe).
 - `lib/sportTheme.ts`, `lib/flags.ts` — pure lookups (theme per sport name,
   flag emoji → ISO code).
-- `types/index.ts` — domain shapes shared by browser code; `functions/src/index.ts`
-  duplicates the minimal subset it needs (deliberate, keeps functions standalone).
+- `types/index.ts` — domain shapes shared by browser code. `sync-shared.mjs` also
+  copies it to `functions/src/_shared/domain.ts`, which `functions/src/index.ts`
+  imports: one definition, no hand-kept duplicate.
+- `app/admin/_components/` — `Modal` (role=dialog, focus trap, Esc, scroll lock) and
+  `FeedbackProvider` (`useConfirm()`, `useNotify()`); the console never uses the
+  browser's `confirm()` / `alert()`. `lib/useEscapeKey.ts` closes the mobile menus.
+- `lib/structure.test.ts`, `lib/repoStandards.test.ts`, `lib/firestoreRules.test.ts` —
+  guard tests (no `confirm`/`alert`, no `<style>` blocks, no organiser emails on public
+  pages, standard repo files, Node version, CI workflow, shape of the security rules).
 
 ## Decisions worth knowing
 
@@ -101,9 +108,9 @@ seeds SF/F/3rd as results come in.
 - **Data, not code, per edition.** City, dates, venues, organisers, partners,
   rules PDF, points table — all live in `editions/{id}`; components fall back
   to sensible defaults when fields are absent.
-- **Engine duplication is deliberate.** `lib/scoring` must build without the
-  functions toolchain and vice versa; the sync script trades DRY for
-  deployment isolation. Tests run against the client copy.
+- **Engine duplication is deliberate.** `lib/scoring` (and `types/index.ts`) must build
+  without the functions toolchain and vice versa; the sync script copies them into
+  `functions/src/_shared/` (generated, git-ignored). Tests run against the client copy.
 - **One security role.** Any signed-in user may write everything (see
   `firestore.rules` header for the hardening checklist before public sign-up).
 - **Placeholder sentinels.** `'TBD'` and `'BYE'` are written by the seed and

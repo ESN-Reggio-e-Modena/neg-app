@@ -12,8 +12,10 @@ National Erasmus Games (NEG): sito pubblico e console `/admin` per i tornei dei 
 ## Mappa dei file
 - `app/(public)/`, `components/public/`, `components/Navbar.tsx`, `components/Footer.tsx`: sito pubblico (testi in inglese).
 - `app/admin/`: console. Ogni pagina ha `page.tsx`, `_hooks/` e `<pagina>.helpers.ts`. `app/admin/seed/` sono dati di prova del 2026.
-- `lib/scoring/`: motore di punteggio, puro e con test: **fonte di verità**. `functions/src/_shared/` ne è una copia generata (non si modifica).
+- `lib/scoring/`: motore di punteggio, puro e con test: **fonte di verità**. `functions/src/_shared/` ne è una copia generata, insieme a `types/index.ts` → `_shared/domain.ts` (non si modifica).
 - `lib/siteConfig.ts`: **punto unico di personalizzazione** (nome del sito, organizzatore, anno e paese di riserva, id degli sport con pagina). Niente valori di un'edizione (città, partner, regolamento) nei componenti: vanno nell'edizione in Firestore.
+- `app/admin/_components/`: pezzi condivisi della console: `Modal` (finestre) e `FeedbackProvider` (`useConfirm()` per le conferme, `useNotify()` per gli errori). `lib/useEscapeKey.ts` chiude i menu con Esc.
+- `.github/workflows/ci.yml`: i controlli che GitHub lancia a ogni modifica. `SECURITY.md` e `CONTRIBUTING.md`: segnalazioni e regole per chi contribuisce.
 - `lib/firestore/`: tutto l'accesso ai dati. `lib/time.ts` formatta le date. `lib/sportTheme.ts` ha i colori degli sport.
 - `functions/`: Cloud Function che ricalcola le classifiche (`src/index.ts`) e `scripts/sync-shared.mjs` (risponde a `--help`).
 - `firestore.rules`: regole di sicurezza. `firebase.json` e `.firebaserc`: progetto e pubblicazione.
@@ -23,6 +25,7 @@ National Erasmus Games (NEG): sito pubblico e console `/admin` per i tornei dei 
 ## Comandi
 - `npm install`, `npm run dev` (locale, <http://localhost:3000>, serve `.env.local`).
 - `npm test` (Vitest), `npm run lint`, `npm run typecheck`: **tutti e tre devono passare** dopo ogni modifica.
+- `npm run test:rules`: prova `firestore.rules` sull'emulatore (serve Java; gira anche su GitHub). Non fa parte di `npm test`.
 - Prove senza toccare i dati veri: `npm run emulators` (un terminale) e `npm run dev:emulators` (un altro); passi nel README, «Prove in locale con dati finti». Non mettere mai `NEXT_PUBLIC_USE_EMULATORS` in `.env.local`.
 - `npm run build` (sito in `out/`): senza un progetto vero usa i valori finti scritti nel README, sezione «Configurazione».
 - `node functions/scripts/sync-shared.mjs` dopo ogni modifica a `lib/scoring/`; `cd functions && npm run build` controlla anche le Functions.
@@ -33,6 +36,7 @@ National Erasmus Games (NEG): sito pubblico e console `/admin` per i tornei dei 
 - **Non allentare `firestore.rules`** (per esempio aprire le scritture a tutti o togliere l'immutabilità del log di audit).
 - **Il motore di punteggio è la fonte di verità** (`RULES.md`, `lib/scoring/`): ogni modifica va con i test, poi `node functions/scripts/sync-shared.mjs`, e `RULES.md` si aggiorna se cambia il comportamento. Non toccare `functions/src/_shared/`.
 - Design ESN (skill `esn-design-system`): i colori sono **solo token** (`app/esn-tokens.css`; mai esadecimali nel resto del codice) e il TESTO non usa i colori pieni del marchio ma `--accent-ink`, `--t-*-ink`, `--danger`, `--ok`, `--warn` (contrasto AA). Niente gradienti, sfocature, ombre colorate, maiuscolo forzato o lettere spaziate; testo da almeno 13 px; aree toccabili da almeno 44 px (`.btn-*`, `.icon-btn`, link); niente emoji decorative. `lib/design.test.ts` e `lib/sportTheme.test.ts` controllano queste regole: se falliscono, correggi il file che indicano, non il test. Font Lato e Kelson Sans, logo ESN (`components/EsnLogo.tsx`; i file in `public/logo/` e `docs/assets/` non si modificano). Il sito è oggi solo a tema chiaro: la grafica non si rifà senza una richiesta esplicita.
+- Console: niente `confirm()` né `alert()` (si usano `useConfirm()` e `useNotify()`), le finestre usano `Modal`, e nei componenti niente blocchi `<style>` (gli stili stanno in un `.css` accanto). Lo controlla `lib/structure.test.ts`: se fallisce, correggi il codice, non il test.
 - Gli id degli sport con pagina pubblica sono elencati in `app/(public)/sports/[sportId]/page.tsx`: uno sport nuovo non ha pagina finché non si aggiunge lì il suo id.
 - `/admin/seed` sostituisce i dati dell'edizione `2026` con dati di prova: non lanciarlo e non proporlo sul progetto vero.
 - Nessun LLM in questo progetto: non aggiungerne.

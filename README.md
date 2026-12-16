@@ -146,6 +146,17 @@ Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new 
 
 A ogni modifica caricata su GitHub gli stessi controlli (lint, tipi, test, build del sito e delle Functions, prove delle regole) partono da soli. `npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
 
+## Limiti noti
+Cose che chi rivede il progetto deve sapere, dette senza giri di parole:
+- **Chiunque abbia un account Firebase può scrivere i dati.** Le regole (`firestore.rules`) fanno scrivere a ogni utente collegato, non solo agli organizzatori: va bene finché le credenziali le hanno solo persone fidate e la registrazione libera è spenta. Prima di aprirla va stretta (guida nel commento in cima al file).
+- **Le prove delle regole sull'emulatore e i controlli automatici su GitHub sono scritti ma non sono ancora mai partiti** nel luogo dove il progetto è stato preparato (mancava Java): la prima esecuzione vera sarà su GitHub. `npm test`, `npm run lint`, `npm run typecheck` e le due build sono invece stati lanciati e passano.
+- **Le pagine della console (`/admin`) non hanno prove automatiche** e stanno dietro il login: dopo una modifica vanno provate a mano.
+- **Le pagine pubbliche degli sport esistono solo per gli id elencati in `lib/siteConfig.ts`.** Uno sport nuovo non ha pagina finché non si aggiunge il suo id (vedi «Nuova edizione»).
+- **Pagine degli sport, CSS sbagliato da sempre** (`app/(public)/sports/[sportId]/SportPageClient.css`, commento «KNOWN ISSUE»): una parentesi fuori posto fa valere a ogni larghezza regole pensate per il telefono. Non è stato corretto perché cambia l'aspetto su computer: va deciso guardando una pagina sport con dati veri.
+- **Circa 830 stili sono scritti dentro i componenti** (`style={{ … }}`) invece che in file CSS. Funziona, ma rende più difficile cambiare la grafica. I blocchi `<style>` interi sono invece già stati spostati in file `.css`.
+- **`npm audit` segnala 3 avvisi «high» su `zod`**, che arriva da `eslint-plugin-react-compiler`: è uno strumento che serve solo a chi sviluppa e non finisce nel sito pubblico. Non lanciare `npm audit fix --force`.
+- **La storia di git contiene un indirizzo email personale** in molti vecchi commit. Toglierlo vuol dire riscrivere la storia: lo può fare solo chi gestisce il repository (istruzioni in `CONTRIBUTING.md`).
+
 ## Privacy
 - Il sito non usa cookie propri né strumenti di analisi.
 - La sezione «Venues» (Match Locations) della home incorpora una **mappa di Google Maps**: quando si carica, Google riceve l'indirizzo IP di chi guarda la pagina. Sotto la mappa il sito lo dice.
@@ -307,6 +318,8 @@ app/
   admin/             Back office (login, edition, sports, sections, matches,
                      draw, standings, seed) — gated by app/admin/layout.tsx
 components/          Shared + public UI components (home sections, schedule cards)
+app/admin/_components/  Console building blocks: Modal (accessible dialog) and
+                     FeedbackProvider (useConfirm / useNotify, instead of confirm() / alert())
 lib/
   firebase.ts        Firebase SDK init (reads NEXT_PUBLIC_* env)
   auth.tsx           Auth context / useAuth()
@@ -315,6 +328,7 @@ lib/
   firestore/         All Firestore reads/writes; barrel index.ts + one module
                      per collection (_client.ts is private wiring)
   siteConfig.ts      Single customisation point: site name, organiser, fallbacks, sport page ids
+  useEscapeKey.ts    Esc closes menus and dialogs
   time.ts            Deterministic date/time formatting helpers
   hooks.ts           useEditionData() realtime-subscription hook
   scoring/           Pure, unit-tested scoring engine (points, standings,
@@ -322,7 +336,9 @@ lib/
 functions/
   src/index.ts       Cloud Function: recompute standings on any match write
   src/_shared/       COPY of lib/scoring + types/index.ts (domain.ts), used server-side (see note below)
-firestore.rules      Security rules
+firestore.rules      Security rules (checked by lib/firestoreRules.test.ts and, on GitHub, by tests/rules/ on the emulator)
+.github/workflows/ci.yml  Lint, typecheck, tests, builds and rules tests on every push / pull request
+SECURITY.md / CONTRIBUTING.md  How to report a problem / how to contribute
 firebase.json        Hosting / Functions / Firestore / emulators config (npm run emulators)
 types/index.ts       Shared TypeScript types (Edition, Sport, Section, Match…)
 docs/                ARCHITECTURE.md and FEATURES.md (feature → code map)
@@ -427,7 +443,8 @@ Firebase console. Until then, only hand out credentials to trusted organisers.
 ## Contributing / maintenance notes
 
 - **Branch off `main`**, open a PR. Keep changes scoped.
-- **Run `npm test` and `npm run build`** before pushing; both must be green.
+- **Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run build`** before pushing; all must be green (GitHub runs them too). See `CONTRIBUTING.md`.
+- Console code never calls `confirm()` / `alert()` or defines `<style>` blocks; `lib/structure.test.ts` enforces it.
 - The codebase targets the **React Compiler** — avoid `setState` directly in an
   effect body and `try/finally` in components (the compiler can't optimise them;
   prefer derived state, the during-render adjust pattern, or cleanup-time resets).
