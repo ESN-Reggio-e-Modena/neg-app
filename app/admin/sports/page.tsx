@@ -101,22 +101,22 @@ export default function SportsPage() {
           <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div className="admin-icon-grid">
               <div className="form-field">
-                <label className="form-label">Icon</label>
-                <input className="form-input" value={form.icon}
+                <label className="form-label" htmlFor="sports-icon">Icon</label>
+                <input id="sports-icon" className="form-input" value={form.icon}
                   onChange={(e) => setForm((p) => ({ ...p, icon: e.target.value }))}
                   style={{ fontSize: '1.4rem', textAlign: 'center' }} />
               </div>
               <div className="form-field">
-                <label className="form-label">Sport Name</label>
-                <input className="form-input" value={form.name}
+                <label className="form-label" htmlFor="sports-sport-name">Sport Name</label>
+                <input id="sports-sport-name" className="form-input" value={form.name}
                   onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                   placeholder="e.g. Futsal" />
               </div>
             </div>
 
             <div className="form-field">
-              <label className="form-label">Groups (one per line)</label>
-              <textarea
+              <label className="form-label" htmlFor="sports-groups-one-per-line">Groups (one per line)</label>
+              <textarea id="sports-groups-one-per-line"
                 className="form-input"
                 rows={4}
                 value={form.groups}
@@ -127,8 +127,8 @@ export default function SportsPage() {
             </div>
 
             <div className="form-field">
-              <label className="form-label">Stat type</label>
-              <select
+              <label className="form-label" htmlFor="sports-stat-type">Stat type</label>
+              <select id="sports-stat-type"
                 className="form-input"
                 value={form.statType}
                 onChange={(e) => setForm((p) => ({ ...p, statType: e.target.value as 'goals' | 'points' | 'sets' }))}
@@ -140,8 +140,8 @@ export default function SportsPage() {
             </div>
 
             <div className="form-field">
-              <label className="form-label">Win points</label>
-              <input
+              <label className="form-label" htmlFor="sports-win-points">Win points</label>
+              <input id="sports-win-points"
                 type="number"
                 className="form-input"
                 min={1}
@@ -162,8 +162,8 @@ export default function SportsPage() {
               </label>
               {form.drawsAllowed && (
                 <div style={{ marginTop: 8 }}>
-                  <label className="form-label">Draw points</label>
-                  <input
+                  <label className="form-label" htmlFor="sports-draw-points">Draw points</label>
+                  <input id="sports-draw-points"
                     type="number"
                     className="form-input"
                     min={0}
@@ -176,8 +176,8 @@ export default function SportsPage() {
             </div>
 
             <div className="form-field">
-              <label className="form-label">Teams advancing (per group)</label>
-              <input
+              <label className="form-label" htmlFor="sports-teams-advancing-per-group">Teams advancing (per group)</label>
+              <input id="sports-teams-advancing-per-group"
                 type="number"
                 className="form-input"
                 min={1}

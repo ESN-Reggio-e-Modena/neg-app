@@ -40,6 +40,7 @@ export default function SetEditor({
             type="number"
             min={0}
             value={s.scoreA}
+            aria-label={`Set ${i + 1}, team A score`}
             onChange={(e) => updateSet(i, 'scoreA', Number(e.target.value))}
             className="score-input"
             autoFocus={i === 0}
@@ -51,6 +52,7 @@ export default function SetEditor({
             type="number"
             min={0}
             value={s.scoreB}
+            aria-label={`Set ${i + 1}, team B score`}
             onChange={(e) => updateSet(i, 'scoreB', Number(e.target.value))}
             className="score-input"
             style={{ width: inputW, padding: '2px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}

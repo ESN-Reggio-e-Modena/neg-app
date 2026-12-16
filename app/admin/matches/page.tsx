@@ -184,6 +184,7 @@ export default function MatchesPage() {
             <input
               type="text"
               placeholder="Search teams, venues, stage..."
+              aria-label="Search matches"
               value={searchQuery}
               onChange={(e) => changeSearch(e.target.value)}
               className="form-input"

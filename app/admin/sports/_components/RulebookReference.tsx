@@ -73,6 +73,7 @@ export default function RulebookReference({
                 </label>
                 <input
                   type="number"
+                  aria-label={`Points for ${ordinal(p)} place`}
                   className="form-input"
                   style={{ width: 72, padding: '4px 8px' }}
                   value={localPts[p] ?? ''}

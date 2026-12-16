@@ -79,3 +79,21 @@ describe('stili', () => {
     expect(conRegola(['app', 'components'], /<style[\s>]/)).toEqual([]);
   });
 });
+
+describe('accessibilità', () => {
+  it('ogni campo di un modulo ha un nome per chi usa uno screen reader', () => {
+    // Un <input>, <select> o <textarea> ha un nome se: ha aria-label o aria-labelledby, ha un id (e il file ha un
+    // <label htmlFor>), è nascosto, oppure sta dentro un <label>. Il solo placeholder non basta.
+    const senzaNome: string[] = [];
+    for (const p of sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))) {
+      const src = senzaCommenti(p);
+      for (const m of src.matchAll(/<(input|select|textarea)\b[^>]*?(?:=>[^>]*?)*>/g)) {
+        const tag = m[0];
+        const dentroLabel = (src.slice(0, m.index).match(/<label\b/g) ?? []).length > (src.slice(0, m.index).match(/<\/label>/g) ?? []).length;
+        const nome = /aria-label|aria-labelledby|type="hidden"/.test(tag) || (/\bid=/.test(tag) && /htmlFor/.test(src)) || dentroLabel;
+        if (!nome) senzaNome.push(`${p}: <${m[1]}> senza aria-label né <label>`);
+      }
+    }
+    expect(senzaNome).toEqual([]);
+  });
+});

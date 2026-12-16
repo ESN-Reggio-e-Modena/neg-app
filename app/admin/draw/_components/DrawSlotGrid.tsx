@@ -81,6 +81,7 @@ export function DrawSlotGrid({
                   </div>
                   <select
                     className="form-select"
+                    aria-label={`Team for slot ${slotNum}`}
                     value={assignedId}
                     onChange={(e) => updateSlot(slotId, e.target.value)}
                     style={{
