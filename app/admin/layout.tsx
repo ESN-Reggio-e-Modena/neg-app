@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import EsnLogo from '@/components/EsnLogo';
+import { FeedbackProvider } from './_components/FeedbackProvider';
 import {
   LayoutDashboard, Globe, Dumbbell, Users, Shuffle, CalendarDays, LogOut, ChevronRight, Trophy, Menu, X,
   ScrollText,
@@ -23,6 +24,14 @@ const NAV = [
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <FeedbackProvider>
+      <AdminShell>{children}</AdminShell>
+    </FeedbackProvider>
+  );
+}
+
+function AdminShell({ children }: { children: React.ReactNode }) {
   const { user, loading, signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
