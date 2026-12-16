@@ -1,7 +1,7 @@
 import { SITE } from '@/lib/siteConfig';
 import SportPageClient from './SportPageClient';
 
-// Gli id con una pagina pubblica si elencano in lib/siteConfig.ts (SITE.sportPageIds).
+// Ids with a public page are listed in lib/siteConfig.ts (SITE.sportPageIds).
 export function generateStaticParams() {
   return SITE.sportPageIds.map((sportId) => ({ sportId }));
 }

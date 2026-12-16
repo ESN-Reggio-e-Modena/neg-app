@@ -42,9 +42,18 @@ describe('privacy', () => {
 });
 
 describe('console accessibile', () => {
+  // Si usano useConfirm() e useNotify() (app/admin/_components/FeedbackProvider.tsx).
+  const DIALOGO_DEL_BROWSER = /(?<![\w.])(?:(?:window|globalThis|self)\.)?(?:confirm|alert)\(/;
+
   it('nessun confirm() o alert() del browser in app/', () => {
-    // Si usano useConfirm() e useNotify() (app/admin/_components/FeedbackProvider.tsx).
-    expect(conRegola(['app'], /(?<![\w.])(confirm|alert)\(/)).toEqual([]);
+    expect(conRegola(['app'], DIALOGO_DEL_BROWSER)).toEqual([]);
+  });
+
+  it('il controllo riconosce anche window.confirm( e globalThis.alert(, ma non un metodo con lo stesso nome', () => {
+    expect(DIALOGO_DEL_BROWSER.test('if (window.confirm("x")) go();')).toBe(true);
+    expect(DIALOGO_DEL_BROWSER.test('globalThis.alert("x");')).toBe(true);
+    expect(DIALOGO_DEL_BROWSER.test('const ok = await ask.confirm(opts);')).toBe(false);
+    expect(DIALOGO_DEL_BROWSER.test('const ok = await confirmQueue.confirm(opts);')).toBe(false);
   });
 
   it('i due menu mobili si chiudono con Esc', () => {
