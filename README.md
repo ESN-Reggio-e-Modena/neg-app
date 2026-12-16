@@ -146,6 +146,12 @@ Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new 
 
 A ogni modifica caricata su GitHub gli stessi controlli (lint, tipi, test, build del sito e delle Functions, prove delle regole) partono da soli. `npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
 
+## Privacy
+- Il sito non usa cookie propri né strumenti di analisi.
+- La sezione «Venues» (Match Locations) della home incorpora una **mappa di Google Maps**: quando si carica, Google riceve l'indirizzo IP di chi guarda la pagina. Sotto la mappa il sito lo dice.
+- Gli organizzatori hanno anche un campo `email` nell'edizione, ma **nessuna pagina pubblica lo mostra** (lo controlla `lib/structure.test.ts`).
+- Nel codice, nei test e nei commit non devono comparire dati personali di giocatori, squadre o organizzatori.
+
 ## Design
 Il sito segue il design system ESN (cartella `design-system`, regole in `DESIGN.md`, skill `esn-design-system`) per le parti **misurabili**, e `npm test` le controlla: se un test fallisce, il messaggio dice file e riga da correggere (`lib/design.test.ts`, `lib/sportTheme.test.ts`).
 - **Colori solo da token.** Gli esadecimali stanno in un unico file, `app/esn-tokens.css` (copia del tema chiaro di `design-system/esn.css`: il test li confronta quando le due cartelle sono vicine). Il resto del codice usa `var(--…)`; le variabili `--neg-*` di `app/globals.css` sono nomi storici che puntano a quei token.

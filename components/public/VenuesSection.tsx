@@ -150,6 +150,7 @@ export default function VenuesSection() {
 
           {/* Map Frame */}
           {iframeSrc && (
+            <div>
             <div style={{
               border: '1.5px solid var(--neg-line)',
               borderRadius: 'var(--radius-lg)',
@@ -171,6 +172,10 @@ export default function VenuesSection() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
+            </div>
+            <p style={{ fontSize: 13, color: 'var(--neg-mute)', margin: '8px 0 0' }}>
+              Map provided by Google Maps. Loading it shares your IP address with Google.
+            </p>
             </div>
           )}
         </div>

@@ -1,0 +1,40 @@
+import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Test «di struttura»: difetti che una revisione contesterebbe e che non devono tornare.
+// Leggono i sorgenti; nessuna rete e nessuna scrittura. Il messaggio dice quale file correggere.
+const RADICE = fileURLToPath(new URL('..', import.meta.url));
+
+function file(dir: string, out: string[] = []): string[] {
+  for (const nome of readdirSync(dir)) {
+    if (nome === 'node_modules' || nome === '_shared') continue;
+    const p = join(dir, nome);
+    if (statSync(p).isDirectory()) file(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+/** File sorgente (ts, tsx, css) sotto le cartelle indicate, con percorso relativo alla radice. */
+function sorgenti(cartelle: string[], conTest = false): string[] {
+  return cartelle
+    .flatMap((c) => file(join(RADICE, c)))
+    .map((p) => relative(RADICE, p).split(sep).join('/'))
+    .filter((p) => /\.(tsx?|css)$/.test(p) && (conTest || !/\.test\.tsx?$/.test(p)));
+}
+const testo = (p: string) => readFileSync(join(RADICE, p), 'utf8');
+const conRegola = (cartelle: string[], regola: RegExp) => sorgenti(cartelle).filter((p) => regola.test(testo(p)));
+
+describe('privacy', () => {
+  it('nessun componente pubblico mostra l\'email degli organizzatori', () => {
+    expect(conRegola(['app/(public)', 'components'], /\.email\b/)).toEqual([]);
+  });
+
+  it('chi incorpora Google Maps lo dichiara a chi guarda la pagina', () => {
+    const senzaNota = conRegola(['app', 'components'], /google\.com\/maps/)
+      .filter((p) => !/shares your IP address with Google/.test(testo(p)));
+    expect(senzaNota).toEqual([]);
+  });
+});
