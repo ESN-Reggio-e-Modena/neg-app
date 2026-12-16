@@ -395,7 +395,7 @@ firebase deploy --only functions
 ```
 
 `firebase.json` is already configured: Hosting serves `./out`, Functions deploy
-from `./functions` (Node 20), and the emulator suite is wired for local dev
+from `./functions` (Node 22), and the emulator suite is wired for local dev
 (`firebase emulators:start`).
 
 ---
