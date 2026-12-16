@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -95,5 +95,18 @@ describe('accessibilità', () => {
       }
     }
     expect(senzaNome).toEqual([]);
+  });
+});
+
+describe('errori', () => {
+  it('il sito ha una pagina per gli errori imprevisti e una per gli indirizzi che non esistono', () => {
+    expect(['app/error.tsx', 'app/not-found.tsx'].filter((p) => !existsSync(join(RADICE, p)))).toEqual([]);
+  });
+
+  it('nella console un errore catturato non finisce solo nella console del browser: chi lavora deve saperlo', () => {
+    const silenziosi = sorgenti(['app/admin']).filter((p) => p.includes('/_hooks/')).filter((p) =>
+      [...senzaCommenti(p).matchAll(/catch\s*(?:\([^)]*\))?\s*\{([^}]*)\}/g)]
+        .some(([, corpo]) => /console\.(error|warn)/.test(corpo) && !/notify\(|setError\(/.test(corpo)));
+    expect(silenziosi).toEqual([]);
   });
 });
