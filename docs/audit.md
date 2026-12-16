@@ -1,6 +1,6 @@
 # Audit di prontezza per la produzione
 
-Data: 2026-12-16. Ramo `audit-produzione` (6 commit sopra `main`, circa 450 righe aggiunte). Riuso previsto: **su un nuovo progetto Firebase**, non sullo stesso. Tutto quanto segue è misurato con i comandi indicati; dove non si è potuto misurare, c'è scritto.
+Data: 2026-12-16. Ramo `audit-produzione` (7 commit sopra `main`, circa 500 righe aggiunte). Riuso previsto: **su un nuovo progetto Firebase**, non sullo stesso. Tutto quanto segue è misurato con i comandi indicati; dove non si è potuto misurare, c'è scritto.
 
 ## Prima e dopo
 
@@ -19,15 +19,15 @@ Il motore di punteggio è puro e sincronizzato con le Functions; la configurazio
 
 | Gravità | `file:riga` | Evidenza | Stato |
 |---|---|---|---|
-| Importante | `lib/scoring/groups.ts:4,59` | `setsWon` era definita anche in `sets.ts`: una regola sui set andava cambiata in due posti | Risolto, commit `fdbdeac`; test `lib/structure.test.ts:114` fallisce se torna una definizione doppia (provato sul codice di prima) |
+| Importante | `lib/scoring/groups.ts:4,59` | `setsWon` era definita anche in `sets.ts`: una regola sui set andava cambiata in due posti | Risolto, commit `fdbdeac`; test `lib/structure.test.ts:115` fallisce se torna una definizione doppia (provato sul codice di prima) |
 | Minore | `app/(public)/overall/page.tsx:229`, `app/(public)/sports/[sportId]/_components/Empty.tsx:3`; `StaffList.tsx:23`, `OCList.tsx:21` | `Empty` e `initials` copiati | Backlog: duplicazione piccola, non ostacola le modifiche |
 
 ## 2. Usabilità
 
 | Gravità | `file:riga` | Evidenza | Stato |
 |---|---|---|---|
-| Importante | `app/` (assenti `error.tsx`, `not-found.tsx`) | un errore di rendering o un indirizzo sbagliato mostravano la schermata generica di Next | Risolto, `19f1996`; test `lib/structure.test.ts:101` |
-| Minore | `app/admin/matches/_hooks/useMatchForm.ts:75-76` | se il ricalcolo delle classifiche falliva, l'errore andava solo nella console del browser | Risolto, `19f1996`; test `lib/structure.test.ts:101` |
+| Importante | `app/` (assenti `error.tsx`, `not-found.tsx`) | un errore di rendering o un indirizzo sbagliato mostravano la schermata generica di Next | Risolto, `19f1996`; test `lib/structure.test.ts:102` |
+| Minore | `app/admin/matches/_hooks/useMatchForm.ts:75-76` | se il ricalcolo delle classifiche falliva, l'errore andava solo nella console del browser | Risolto, `19f1996`; test `lib/structure.test.ts:106` |
 
 ## 3. Accessibilità e responsive
 
@@ -35,8 +35,8 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 
 | Gravità | `file:riga` | Evidenza | Stato |
 |---|---|---|---|
-| Importante | `MatchFormModal.tsx:38-110`, `sections/page.tsx:168-190`, `sports/page.tsx:105-185` | 16 `<label>` accanto al campo ma non collegate (`htmlFor`/`id`): lo screen reader non legge il nome | Risolto, `f055f80` |
-| Importante | `SetEditor.tsx:39-60`, `MatchCard.tsx:79-100`, `MatchRow.tsx:71-92`, `matches/page.tsx:187`, `DrawSlotGrid.tsx:84`, `RulebookReference.tsx:74`, `edition/page.tsx:74` | 9 campi senza alcun nome | Risolto, `f055f80`; test `lib/structure.test.ts:83` fallisce sul codice di `main` (verificato rimettendolo) |
+| Importante | `MatchFormModal.tsx:38-110`, `sections/page.tsx:168-190`, `sports/page.tsx:105-185` | 17 `<label>` accanto al campo ma non collegate (`htmlFor`/`id`): lo screen reader non legge il nome | Risolto, `f055f80` |
+| Importante | `SetEditor.tsx:39-60`, `MatchCard.tsx:79-100`, `MatchRow.tsx:71-92`, `matches/page.tsx:187`, `DrawSlotGrid.tsx:84`, `RulebookReference.tsx:74`, `edition/page.tsx:74` | 10 campi senza alcun nome | Risolto, `f055f80`; test `lib/structure.test.ts:84` fallisce sul codice di `main` (verificato rimettendolo) |
 | Importante | `SportPageClient.css:9-16` | parentesi fuori posto: regole pensate per telefono valgono a ogni larghezza; il visualizzatore PDF non si nasconde su telefono | **Aperto**: correggerlo cambia l'aspetto su desktop; il commento nel file chiede una prova con dati veri |
 | Minore | `app/globals.css:521` | `overflow-x: hidden` su `html, body` nasconde gli overflow: il controllo misura gli elementi, non `scrollWidth` | Backlog |
 
@@ -65,7 +65,7 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 | Build riproducibile | Sì | `.nvmrc` 22, `engines >=22`, `package-lock.json`; build da zero dopo `npm ci` |
 | Gestione errori | Sì | `app/error.tsx`, `app/not-found.tsx` (`19f1996`) |
 | Test, lint, tipi verdi; copertura non inferiore | Sì | tabella «Prima e dopo» |
-| Accessibilità pagine pubbliche | Sì | `a11y-check.mjs`: 0 problemi |
+| Accessibilità pagine pubbliche, senza dati | Sì | `a11y-check.mjs`: 0 problemi (9 pagine × 3 larghezze) |
 | Accessibilità e layout della console con dati | **Non verificabile** | serve account e Firestore |
 | Job CI «accessibilita» | **Non verificabile** | serve un push; YAML valido (`yaml.safe_load`), stesso comando provato in locale |
 | Prove delle regole sull'emulatore | **Non verificabile** | Java assente |
@@ -76,6 +76,9 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 - I 3 test di `sport.helpers.test.ts` (`43171b5`) descrivono il comportamento esistente: passano anche sul codice di prima. Li ho aggiunti perché la copertura, dopo le correzioni, era scesa (20,44 %); i 4 test nuovi in `lib/structure.test.ts` falliscono tutti sul codice di `main` (verificato rimettendolo).
 - `axe-core`, `playwright` e `coverage-v8` restano fuori da `package.json`: la copertura non è un comando permanente.
 
+- La copertura è risalita con test su codice già esistente (`sport.helpers.ts`), non con test delle pagine nuove `error.tsx` e `not-found.tsx`: nel progetto non ci sono test di componente.
+- Revisione finale con un secondo lettore: 3 difetti importanti dello script di controllo (server che cade su un file mancante, overflow cieco dentro `overflow: hidden`, build vecchia non riconosciuta) e il testo dell'avviso sulle classifiche sono stati corretti, ognuno con la prova prima/dopo. Restano elencati come minori nel backlog.
+
 ## Backlog
 
-Test delle Functions; regole di scrittura per ruolo; `.firebaserc`; CSS delle pagine sport (con dati veri); `overflow-x` su `html, body`; duplicati `Empty` e `initials`; prova della console con emulatori (serve Java).
+Rifiniture minori dei controlli (il test delle etichette non verifica che `htmlFor` e `id` coincidano; il test dei `catch` guarda solo `_hooks`; messaggio se manca axe-core; etichetta di `RulebookReference.tsx:68` non collegata; versioni di playwright/axe non fissate in `AGENTS.md`; job CI nuovo non citato nel README); test delle Functions; regole di scrittura per ruolo; `.firebaserc`; CSS delle pagine sport (con dati veri); `overflow-x` su `html, body`; duplicati `Empty` e `initials`; prova della console con emulatori (serve Java).
