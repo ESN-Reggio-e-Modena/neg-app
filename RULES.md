@@ -194,7 +194,8 @@ The following are exercised by [`points.test.ts`](lib/scoring/points.test.ts)
 | Concern                             | File                                              |
 | ----------------------------------- | ------------------------------------------------- |
 | Points table, group standings, placement derivation, NO cascade | [`lib/scoring/`](lib/scoring/) |
-| Standings recompute (client-side)   | [`lib/standings.ts`](lib/standings.ts)            |
+| Standings recompute (client-side)   | [`lib/recomputeStandings.ts`](lib/recomputeStandings.ts) |
+| Which knockout slots get which team (pure plan; the Function only writes it) | [`lib/scoring/knockouts.ts`](lib/scoring/knockouts.ts) |
 | Standings recompute (Cloud Function safety-net) | [`functions/src/index.ts`](functions/src/index.ts) |
 | Match stage vocabulary (admin)      | [`app/admin/matches/matches.helpers.ts`](app/admin/matches/matches.helpers.ts) (`KNOCKOUT_STAGES`, enforced by the stage `<select>` in `MatchFormModal.tsx`) |
 | Public per-sport group + bracket + podium | [`app/(public)/sports/[sportId]/`](app/(public)/sports/[sportId]/) |

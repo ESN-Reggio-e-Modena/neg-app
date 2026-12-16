@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import Modal from './Modal';
 import { createConfirmQueue, type ConfirmOptions } from './confirmQueue';
@@ -25,8 +26,10 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const current = useSyncExternalStore(queue.subscribe, queue.current, queue.current);
   const [notices, setNotices] = useState<Notice[]>([]);
 
-  // Se la console si chiude, nessuna conferma resta in attesa.
-  useEffect(() => () => queue.cancelAll(), [queue]);
+  // Il layout della console resta montato quando si cambia pagina: la pulizia dell'effetto parte a ogni
+  // cambio di percorso e alla chiusura, così nessuna conferma resta aperta (e nessuna scrittura parte) per una pagina che non c'è più.
+  const pathname = usePathname();
+  useEffect(() => () => queue.cancelAll(), [queue, pathname]);
 
   const dismiss = useCallback((id: number) => setNotices((list) => list.filter((n) => n.id !== id)), []);
   const notify = useCallback((message: string, kind: NoticeKind = 'error') => {

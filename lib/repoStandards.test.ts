@@ -46,3 +46,18 @@ describe('file standard del repository', () => {
     expect(leggi('.gitignore')).toMatch(/^\.impeccable\/$/m);
   });
 });
+
+describe('documenti', () => {
+  it('i file citati nei documenti esistono (nessun rimando a file spostati o cancellati)', () => {
+    const documenti = ['README.md', 'RULES.md', 'CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/ARCHITECTURE.md', 'docs/FEATURES.md'];
+    const mancanti: string[] = [];
+    for (const doc of documenti) {
+      // `_shared` è generato da sync-shared.mjs e non è in git: non si controlla.
+      for (const m of leggi(doc).matchAll(/(?<![\w/.-])(?:lib|components|types|functions)\/[\w./-]+\.(?:ts|tsx|mjs|css)\b/g)) {
+        if (m[0].includes('_shared')) continue;
+        if (!existsSync(RADICE + m[0])) mancanti.push(`${doc} → ${m[0]}`);
+      }
+    }
+    expect(mancanti).toEqual([]);
+  });
+});
