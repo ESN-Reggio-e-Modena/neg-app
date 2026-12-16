@@ -1,16 +1,16 @@
 'use client';
 
 import { useCurrentEdition } from '@/lib/edition';
+import { editionTitle } from '@/lib/siteConfig';
 
 export default function OrganizerHero() {
   const { edition } = useCurrentEdition();
-  const city = edition?.city || 'Cesenatico';
-  const year = edition?.year || 2026;
+  const title = editionTitle(edition);
 
   return (
     <div style={{ marginBottom: 80 }}>
       <div className="eyebrow" style={{ marginBottom: 12 }}>
-        NEG {city} {year}
+        {title}
       </div>
       <h1
         style={{
@@ -30,7 +30,7 @@ export default function OrganizerHero() {
           margin: 0,
         }}
       >
-        Meet the dedicated people making NEG {city} {year} a reality.
+        Meet the dedicated people making {title} a reality.
       </p>
     </div>
   );

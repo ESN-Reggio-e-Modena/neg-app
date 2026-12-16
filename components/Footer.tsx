@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCurrentEdition } from '@/lib/edition';
+import { SITE, editionPlace } from '@/lib/siteConfig';
 import EsnLogo from './EsnLogo';
 
 const footerLinks = [
@@ -36,7 +37,7 @@ export default function Footer() {
               letterSpacing: '-0.03em',
               color: 'var(--neg-ink)',
             }}>
-              National Erasmus Games
+              {SITE.name}
             </span>
           </div>
           <p style={{
@@ -46,7 +47,7 @@ export default function Footer() {
             maxWidth: 340,
             lineHeight: 1.55,
           }}>
-            Organised by ESN Italy. Bringing Erasmus students together through sport.
+            Organised by {SITE.organiser.name}. Bringing Erasmus students together through sport.
           </p>
         </div>
 
@@ -68,9 +69,9 @@ export default function Footer() {
         <div>
           <div className="eyebrow" style={{ marginBottom: 18 }}>Organised by</div>
           <div style={{ marginBottom: 12 }}><EsnLogo height={40} /></div>
-          <div style={{ fontSize: '0.92rem', color: 'var(--neg-ink)' }}>ESN Italy</div>
+          <div style={{ fontSize: '0.92rem', color: 'var(--neg-ink)' }}>{SITE.organiser.name}</div>
           <div style={{ fontSize: '0.85rem', color: 'var(--neg-mute)', marginTop: 4 }}>
-            Erasmus Student Network
+            {SITE.organiser.fullName}
           </div>
         </div>
       </div>
@@ -90,13 +91,13 @@ export default function Footer() {
           fontSize: '0.8125rem',
           color: 'var(--neg-mute)',
           }}>
-          © {new Date().getFullYear()} NEG · All rights reserved
+          © {new Date().getFullYear()} {SITE.shortName} · All rights reserved
         </div>
         <div className="mono" style={{
           fontSize: '0.8125rem',
           color: 'var(--neg-mute)',
           }}>
-          {edition?.city || 'Cesenatico'} · {edition?.country || 'Italy'}
+          {editionPlace(edition)}
         </div>
       </div>
 

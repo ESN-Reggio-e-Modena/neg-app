@@ -1,3 +1,5 @@
+import { SITE } from '@/lib/siteConfig';
+
 interface HeroCityImageProps {
   coverImageUrl?: string;
   city?: string;
@@ -17,9 +19,9 @@ export default function HeroCityImage({ coverImageUrl, city, year }: HeroCityIma
           />
         ) : (
           <div className="hero-wordmark" aria-hidden="true">
-            <span className="hero-wordmark-neg">NEG</span>
-            <span className="hero-wordmark-italy">ITALY</span>
-            <span className="hero-wordmark-year">{year || 2026}</span>
+            <span className="hero-wordmark-neg">{SITE.shortName}</span>
+            <span className="hero-wordmark-italy">{SITE.wordmarkSuffix}</span>
+            <span className="hero-wordmark-year">{year || SITE.fallbackYear}</span>
           </div>
         )}
       </div>

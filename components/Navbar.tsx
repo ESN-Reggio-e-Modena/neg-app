@@ -8,6 +8,7 @@ import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSports } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
+import { SITE, editionYear, yearDigits } from '@/lib/siteConfig';
 import type { Sport } from '@/types';
 import EsnLogo from './EsnLogo';
 
@@ -20,7 +21,8 @@ export default function Navbar() {
 
   const transparent = false;
 
-  const { editionId } = useCurrentEdition();
+  const { editionId, edition } = useCurrentEdition();
+  const [yearHi, yearLo] = yearDigits(editionYear(edition));
 
   const allSports = useEditionData<Sport[]>(editionId, subscribeSports, []);
   const sports = useMemo(() => allSports.filter((s) => s.active), [allSports]);
@@ -51,11 +53,11 @@ export default function Navbar() {
           {/* ESN logo + NEG wordmark */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 0, minHeight: 'var(--tap)', textDecoration: 'none', flexShrink: 0 }}>
             <span className="nav-esn"><EsnLogo height={32} /></span>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', color: logoInk, lineHeight: 1, transition: 'color 0.3s' }}>NEG</span>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', color: logoAccent, lineHeight: 1 }}>ITALY</span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', color: logoInk, lineHeight: 1, transition: 'color 0.3s' }}>{SITE.shortName}</span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em', color: logoAccent, lineHeight: 1 }}>{SITE.wordmarkSuffix}</span>
             <span style={{ display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.8125rem', letterSpacing: '-0.01em', lineHeight: 1.05, marginLeft: 3, paddingTop: 2, alignSelf: 'flex-start' }}>
-              <span style={{ color: logoAccent }}>20</span>
-              <span style={{ color: logoYear, transition: 'color 0.3s' }}>26</span>
+              <span style={{ color: logoAccent }}>{yearHi}</span>
+              <span style={{ color: logoYear, transition: 'color 0.3s' }}>{yearLo}</span>
             </span>
           </Link>
 

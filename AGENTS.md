@@ -30,6 +30,7 @@ components/public/   Shared public-site components (home sections, schedule card
 lib/scoring/         PURE scoring engine — no I/O, fully unit-tested
 lib/firestore/       All Firestore access; barrel index.ts, private _client.ts
 lib/hooks.ts         useEditionData — edition-scoped Firestore subscription hook
+lib/siteConfig.ts    Single customisation point (site name, organiser, fallbacks, sport page ids)
 lib/time.ts          Deterministic date/time formatting (no new Date(iso) parsing)
 types/index.ts       Shared domain types (Edition, Sport, Section, Match, Standings…)
 functions/src/       Cloud Function: standings recompute on match writes
@@ -55,8 +56,9 @@ Route-local code lives beside its route: `page.tsx` plus `_components/` and
    avoid SSR/client timezone drift. Do not introduce `new Date(iso)` or
    `toLocaleDateString` for display formatting. (Only exception: relative
    "time ago" labels may use date-fns' `formatDistanceToNow`.)
-5. **Yearly content belongs in the `editions/{id}` document**, with sensible
-   fallbacks in code — not in components.
+5. **Yearly content belongs in the `editions/{id}` document**, with neutral
+   fallbacks centralised in `lib/siteConfig.ts` — never a previous edition's
+   city, sponsor or PDF hard-coded in a component.
 6. **React Compiler targets the code**: avoid `setState` directly in an effect
    body and `try/finally` in components. Prefer derived state or the
    during-render adjust pattern (see existing hooks for examples).

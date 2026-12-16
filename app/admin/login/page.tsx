@@ -91,7 +91,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="admin@esncesenatico.org"
+                  placeholder="name@example.org"
                   className="form-input"
                   style={{
                     background: 'color-mix(in srgb, var(--neg-white) 7%, transparent)',
