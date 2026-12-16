@@ -4,8 +4,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 import {
   computeStandings,
-  computeSFSeedings,
-  computeFinalSeedings,
+  planKnockoutAssignments,
 } from './_shared';
 
 initializeApp();
@@ -57,40 +56,13 @@ interface Edition {
 }
 
 // ─── Auto-assign knockout team IDs for one edition ───────────────────────────
+// What to change is decided by the pure engine (planKnockoutAssignments); this only writes it.
 async function autoAssignEditionKnockouts(
   db: Firestore,
   matches: Match[],
   sports: Sport[],
 ): Promise<void> {
-  const updates: { id: string; teamAId: string; teamBId: string }[] = [];
-
-  for (const sport of sports) {
-    const sportMatches = matches.filter((m) => m.sportId === sport.id);
-
-    const sfSeedings = computeSFSeedings(sportMatches);
-    if (sfSeedings) {
-      for (const { sfMatchId, teamAId, teamBId } of sfSeedings) {
-        const cur = sportMatches.find((m) => m.id === sfMatchId);
-        if (cur && (cur.teamAId !== teamAId || cur.teamBId !== teamBId)) {
-          updates.push({ id: sfMatchId, teamAId, teamBId });
-        }
-      }
-    }
-
-    const finalSeedings = computeFinalSeedings(sportMatches, sport.statType);
-    if (finalSeedings) {
-      const { finalMatchId, thirdMatchId, teamAF, teamBF, teamA3, teamB3 } = finalSeedings;
-      const fMatch = sportMatches.find((m) => m.id === finalMatchId);
-      const tMatch = sportMatches.find((m) => m.id === thirdMatchId);
-      if (fMatch && (fMatch.teamAId !== teamAF || fMatch.teamBId !== teamBF)) {
-        updates.push({ id: finalMatchId, teamAId: teamAF, teamBId: teamBF });
-      }
-      if (tMatch && (tMatch.teamAId !== teamA3 || tMatch.teamBId !== teamB3)) {
-        updates.push({ id: thirdMatchId, teamAId: teamA3, teamBId: teamB3 });
-      }
-    }
-  }
-
+  const updates = planKnockoutAssignments(matches, sports);
   if (updates.length === 0) return;
   const batch = db.batch();
   for (const { id, teamAId, teamBId } of updates) {
