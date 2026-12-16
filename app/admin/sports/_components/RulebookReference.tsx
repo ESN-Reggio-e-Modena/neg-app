@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { saveEdition, logAdminAction } from '@/lib/firestore';
 import { GROUP_MATCH_POINTS, DEFAULT_POINTS_TABLE } from '@/lib/scoring';
+import { rulesLink } from '@/lib/siteConfig';
 import type { Edition } from '@/types';
 import { toStrMap } from '../sports.helpers';
 
@@ -62,7 +63,7 @@ export default function RulebookReference({
     <div className="card" style={{ marginBottom: 20, padding: 18 }}>
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>NEG 2026 Rulebook</div>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>{rulesLink(edition)?.label ?? 'Rulebook'}</div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}>Final placement points</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {placements.map((p) => (

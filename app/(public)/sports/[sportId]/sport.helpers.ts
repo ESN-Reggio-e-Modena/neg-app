@@ -10,15 +10,6 @@ export const TABS: { id: Tab; label: string }[] = [
   { id: 'rules',     label: 'Rules' },
 ];
 
-// All sports use the unified NEG rulebook; falls back to today's baked PDF path
-export function getSportRulesPdf(editionOverride?: { rulesUrl?: string } | null): string {
-  return editionOverride?.rulesUrl || '/rules/NEG 2026 Rulebook.pdf';
-}
-
-export function getSportRulesLabel(editionOverride?: { rulesLabel?: string } | null): string {
-  return editionOverride?.rulesLabel || 'NEG 2026 Rulebook';
-}
-
 export function buildPodium(sportId: string, matches: Match[], statType: StatType) {
   const sm = matches.filter((m) => m.sportId === sportId);
   const f  = sm.find((m) => stageType(m.stage) === 'F' && m.status === 'finished');

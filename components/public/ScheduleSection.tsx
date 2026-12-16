@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useCurrentEdition } from '@/lib/edition';
 import { getSportTheme } from '@/lib/sportTheme';
+import { editionTitle } from '@/lib/siteConfig';
 import {
   formatDayShort,
   weekdayIndex,
@@ -34,7 +35,7 @@ export default function ScheduleSection() {
               <div className="mono" style={{
                 fontSize: 13, color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)', marginBottom: 12,
               }}>
-                NEG {edition?.city || 'Cesenatico'} {edition?.year || 2026}
+                {editionTitle(edition)}
               </div>
               <h1 style={{
                 fontSize: 'clamp(3rem, 7vw, 6rem)',

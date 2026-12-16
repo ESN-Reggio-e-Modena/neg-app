@@ -200,18 +200,18 @@ export default function EditionPage() {
         <div className="form-field">
           <label className="form-label" htmlFor="rulesUrl">Rules PDF URL</label>
           <input id="rulesUrl" className="form-input" type="text"
-            placeholder="/rules/NEG 2026 Rulebook.pdf"
+            placeholder="/rules/NEG Rulebook.pdf"
             value={rulesUrl}
             onChange={(e) => handleRulesUrlChange(e.target.value)} />
           <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>
-            Path to the PDF in /public/rules/ (e.g. /rules/NEG 2027 Rulebook.pdf).
+            Path to the PDF in /public/rules/ (e.g. /rules/NEG 2027 Rulebook.pdf). Leave empty and the public site shows no rulebook link.
           </p>
         </div>
 
         <div className="form-field">
           <label className="form-label" htmlFor="rulesLabel">Rules PDF Label</label>
           <input id="rulesLabel" className="form-input" type="text"
-            placeholder="NEG 2026 Rulebook"
+            placeholder="NEG Rulebook"
             value={rulesLabel}
             onChange={(e) => handleRulesLabelChange(e.target.value)} />
           <p style={{ fontSize: '0.8125rem', color: 'var(--neg-grey)', margin: '4px 0 0' }}>

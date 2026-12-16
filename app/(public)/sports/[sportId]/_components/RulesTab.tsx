@@ -1,10 +1,22 @@
 'use client';
 import type { Sport } from '@/types';
-import { getSportRulesPdf, getSportRulesLabel } from '../sport.helpers';
+import { rulesLink } from '@/lib/siteConfig';
 
 export function RulesTab({ sport, edition }: { sport: Sport; edition?: { rulesUrl?: string; rulesLabel?: string } | null }) {
-  const pdfUrl = getSportRulesPdf(edition);
-  const fileName = getSportRulesLabel(edition);
+  const rules = rulesLink(edition);
+
+  if (!rules) {
+    return (
+      <div style={{
+        border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)',
+        padding: '28px 24px', background: 'var(--neg-paper)', color: 'var(--neg-mute)',
+      }}>
+        The rulebook has not been published yet.
+      </div>
+    );
+  }
+  const pdfUrl = rules.url;
+  const fileName = rules.label;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>

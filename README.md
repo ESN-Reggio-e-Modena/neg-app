@@ -41,12 +41,13 @@ npm run dev                    # apri http://localhost:3000
 | Sorteggio dei gironi | Console → **Draw** (`/admin/draw`) |
 | Partite, orari, campi, risultati | Console → **Matches** (`/admin/matches`). Le classifiche si ricalcolano da sole |
 | Regole di calcolo (3 punti per vittoria, spareggi, tabellone, piazzamenti) | `lib/scoring/`, spiegate in `RULES.md`. Solo con i test (vedi «Modificarlo con Claude») |
+| Nome del sito, sigla, seconda parola del marchio («ITALY»), organizzatore, valori di riserva (anno, paese), id degli sport con pagina pubblica | **`lib/siteConfig.ts`**: è il punto unico di personalizzazione (ha i commenti e si prova con `npm test`) |
 | Testi fissi del sito (titoli, pulsanti, piè di pagina), in inglese | `components/public/*.tsx`, `components/Navbar.tsx`, `components/Footer.tsx`, `app/(public)/**/page.tsx`. Titolo della scheda del browser: `app/layout.tsx` |
 | Colori e font | I colori ESN sono in `app/esn-tokens.css` (valori ufficiali del design system: non si cambiano a mano); `app/globals.css` ha le variabili `--neg-*` e gli stili condivisi (pulsanti, campi, tabelle). Font in `public/fonts/`. Colori degli sport: `lib/sportTheme.ts`. Le regole di grafica le controlla `npm test` (vedi «Design») |
 | Logo ESN | `public/logo/` (file ufficiali, non si modificano) e `components/EsnLogo.tsx`; è usato in `components/Navbar.tsx` |
 | Logo NEG e icona della scheda | `public/logo.png`, `public/Favicon.png` |
-| Partner e loro loghi | Console → Edition → Partners (campo `logoUrl`: l'indirizzo dell'immagine). Quelli di riserva (se l'edizione non ne ha) sono in `components/public/PartnersSection.tsx` e `public/partners/` |
-| Pagine degli sport | `app/(public)/sports/[sportId]/` (gli id ammessi sono in `page.tsx`, vedi «Nuova edizione») |
+| Partner e loro loghi | Console → Edition → Partners (campo `logoUrl`: l'indirizzo dell'immagine). Se l'edizione non ne ha, il sito mostra solo chi organizza (da `lib/siteConfig.ts`); i loghi si caricano in `public/partners/` |
+| Pagine degli sport | `app/(public)/sports/[sportId]/` (gli id ammessi sono in `lib/siteConfig.ts`, vedi «Nuova edizione») |
 | Progetto Firebase | `.firebaserc` (progetto di partenza `neg-app-test`) e `.env.local` |
 | Regole di sicurezza del database | `firestore.rules` (non toccare) |
 | Ricalcolo delle classifiche sul server | `functions/src/index.ts` (non toccare) |
@@ -127,9 +128,10 @@ Ogni script in `functions/scripts/` risponde a `--help` senza fare altro.
 
 ## Nuova edizione
 Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new edition (yearly playbook)](#running-a-new-edition-yearly-playbook) nel riferimento tecnico. Alcune cose però sono scritte **nel codice** e vanno controllate prima di aprire l'edizione:
-- **Pagine degli sport.** Esistono solo per gli id elencati in `generateStaticParams()` di `app/(public)/sports/[sportId]/page.tsx` (oggi `sp-futsal`, `sp-volleyball`, `sp-basket`, `sp-beach`). La console dà ai nuovi sport un id casuale: finché quell'id non è aggiunto lì e il sito non è ricostruito e ripubblicato, la pagina dello sport dà errore 404.
-- **Intestazione.** «NEG ITALY 20/26» è scritto a mano in `components/Navbar.tsx`, anno compreso.
-- **Valori di riserva del 2026**, usati solo se nell'edizione manca il dato: città «Cesenatico» e anno 2026 (`components/Footer.tsx`, `components/public/ScheduleSection.tsx`, `components/public/hero/HeroCityImage.tsx`, `app/(public)/organizers/_components/OrganizerHero.tsx`), regolamento «NEG 2026 Rulebook.pdf» (`app/(public)/overall/page.tsx`, `app/(public)/sports/[sportId]/sport.helpers.ts`) e partner di riserva (`components/public/PartnersSection.tsx`).
+- **Pagine degli sport.** Esistono solo per gli id elencati in `SITE.sportPageIds` di `lib/siteConfig.ts` (oggi `sp-futsal`, `sp-volleyball`, `sp-basket`, `sp-beach`). La console dà ai nuovi sport un id casuale: finché quell'id non è aggiunto lì e il sito non è ricostruito e ripubblicato, la pagina dello sport dà errore 404.
+- **Anno nell'intestazione.** «NEG ITALY 20 27» segue l'anno dell'edizione corrente: se l'edizione non c'è, usa `SITE.fallbackYear` in `lib/siteConfig.ts` (oggi 2027). Anche la seconda parola del marchio («ITALY») sta lì.
+- **Niente valori del 2026 nel codice.** Città, sedi, partner e regolamento vengono sempre dall'edizione. Se un campo è vuoto il sito non inventa nulla: la città non si scrive, i partner sono solo chi organizza e il link al regolamento non compare (così il PDF dell'anno scorso non finisce sotto l'edizione nuova). Ricordati quindi di compilare **Rules PDF URL** in `/admin/edition`.
+- **Immagini del 2026.** `public/partners/` e `public/rules/NEG 2026 Rulebook.pdf` sono dell'edizione scorsa: nessun file del codice li richiama più, si possono togliere o sostituire con quelli nuovi.
 - **Dati di prova.** La pagina `/admin/seed` (non compare nel menu) sostituisce i dati dell'edizione con id `2026` con dati di prova e la imposta come corrente: non usarla sul progetto con i dati veri.
 
 ## Test
@@ -305,6 +307,7 @@ lib/
   hooks.ts           useEditionData — the one pattern for realtime subscriptions
   firestore/         All Firestore reads/writes; barrel index.ts + one module
                      per collection (_client.ts is private wiring)
+  siteConfig.ts      Single customisation point: site name, organiser, fallbacks, sport page ids
   time.ts            Deterministic date/time formatting helpers
   hooks.ts           useEditionData() realtime-subscription hook
   scoring/           Pure, unit-tested scoring engine (points, standings,

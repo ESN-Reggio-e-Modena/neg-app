@@ -194,7 +194,7 @@ export default function SportsPage() {
               </div>
 
               <p style={{ fontSize: '0.82rem', color: 'var(--neg-grey)', margin: 0, lineHeight: 1.5 }}>
-                Scoring follows the NEG 2026 Rulebook — overall points per placement are set in the editable points table below.
+                Scoring follows the edition rulebook — overall points per placement are set in the editable points table below.
                 Group-stage match points are set above (win / draw / loss).
               </p>
 

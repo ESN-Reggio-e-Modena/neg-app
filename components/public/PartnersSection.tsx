@@ -2,8 +2,11 @@
 
 import Image from 'next/image';
 import { useCurrentEdition } from '@/lib/edition';
+import { SITE } from '@/lib/siteConfig';
 
-/* ─── Fallback partner data (NEG-neutral) ────────────────────────────────── */
+/* ─── Fallback partner data ───────────────────────────────────────────────
+   Usati solo se l'edizione non ha partner (/admin/edition → Partners).
+   Contengono soltanto chi organizza: gli sponsor dell'anno si inseriscono dalla console. */
 
 interface PartnerItem {
   name: string;
@@ -12,16 +15,11 @@ interface PartnerItem {
 }
 
 const FALLBACK_TIER_1: PartnerItem[] = [
-  { name: 'ESN Italy',       src: '',                        href: 'https://www.esnitaly.org/'            },
-  { name: 'Innocent Drinks', src: '/partners/innocent.png',  href: 'https://www.innocentdrinks.co.uk/'   },
-  { name: 'Red Bull',        src: '/partners/redbull.png',   href: 'https://www.redbull.com/'             },
+  { name: SITE.organiser.name, src: '', href: SITE.organiser.url },
 ];
 
 const FALLBACK_TIER_2: PartnerItem[] = [
-  { name: 'Erasmus Student Network', src: '',                                   href: 'https://esn.org/'                          },
-  { name: 'Comune di Cesenatico',    src: '',                                   href: 'https://www.cesenatico.it/'               },
-  { name: 'Pilates Studio 22',       src: '/partners/Pilates__Studio_22.png',   href: 'https://www.instagram.com/pilatesstudio22/' },
-  { name: 'PANS & Company',          src: '/partners/pans.png',                 href: 'https://www.pans.pt/'                     },
+  { name: SITE.organiser.fullName, src: '', href: 'https://esn.org/' },
 ];
 
 /* ─── Component ──────────────────────────────────────────────────────────── */
@@ -30,7 +28,7 @@ export default function PartnersSection() {
   const { edition } = useCurrentEdition();
 
   // When edition.partners is set and non-empty, split into two tiers by index;
-  // else fall back to the hardcoded NEG-neutral constants above.
+  // else fall back to the organiser-only constants above.
   const hasEditionPartners = !!(edition?.partners?.length);
 
   const tier1: PartnerItem[] = hasEditionPartners

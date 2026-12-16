@@ -13,13 +13,6 @@ interface VenueItem {
   mapUrl?: string;
 }
 
-/* ─── Exact map queries for known venues ─────────────────────────────────── */
-const VENUE_MAP_QUERIES: Record<string, string> = {
-  'Centro Sportivo Ponente Ghezzi': 'Centro Sportivo Comunale Ponente Giorgio Ghezzi, Cesenatico, Italy',
-  'Pala Cesenatico':                'Pala Cesenatico, Cesenatico, Italy',
-  'EuroCamp Cesenatico':            'EuroCamp, Cesenatico, Italy',
-};
-
 export default function VenuesSection() {
   const { edition, editionId } = useCurrentEdition();
   const matches = useEditionData<Match[]>(editionId, subscribeMatches, []);
@@ -58,8 +51,8 @@ export default function VenuesSection() {
     // If the edition venue has an explicit mapUrl, use it directly (returned as-is, not as a query)
     if (activeVenueItem.mapUrl) return null; // handled separately in the iframe src
 
-    const lookup = VENUE_MAP_QUERIES[activeVenueItem.name];
-    const query = lookup ?? `${activeVenueItem.name}${activeVenueItem.address ? `, ${activeVenueItem.address}` : ''}`;
+    // Posizione sulla mappa = nome + indirizzo della sede (si impostano da /admin/edition → Venues).
+    const query = `${activeVenueItem.name}${activeVenueItem.address ? `, ${activeVenueItem.address}` : ''}`;
     return encodeURIComponent(query);
   }, [activeVenueItem, edition]);
 

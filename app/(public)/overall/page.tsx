@@ -8,6 +8,7 @@ import { useEditionData } from '@/lib/hooks';
 import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Standings, Section, Sport } from '@/types';
 import { emojiToIso } from '@/lib/flags';
+import { rulesLink } from '@/lib/siteConfig';
 
 function ordinal(n: number): string {
   if (n === 1) return '1st';
@@ -25,8 +26,7 @@ export default function OverallPage() {
   const sports = useEditionData<Sport[]>(editionId, subscribeSports, []);
 
   const pointsTable = edition?.pointsTable ?? DEFAULT_POINTS_TABLE;
-  const rulesUrl   = edition?.rulesUrl   || '/rules/NEG 2026 Rulebook.pdf';
-  const rulesLabel = edition?.rulesLabel || 'NEG 2026 Rulebook';
+  const rules = rulesLink(edition);
 
   const POINTS_TO_PLACEMENT = useMemo<Record<number, number>>(
     () => Object.fromEntries(Object.entries(pointsTable).map(([k, v]) => [v, Number(k)])),
@@ -157,7 +157,7 @@ export default function OverallPage() {
         </div>
       )}
 
-      {standings && <PointsLegend pointsTable={pointsTable} rulesUrl={rulesUrl} rulesLabel={rulesLabel} />}
+      {standings && <PointsLegend pointsTable={pointsTable} rules={rules} />}
 
       <style>{`
         @media (max-width: 760px) {
@@ -168,13 +168,13 @@ export default function OverallPage() {
   );
 }
 
-function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Record<number, number>; rulesUrl: string; rulesLabel: string }) {
+function PointsLegend({ pointsTable, rules }: { pointsTable: Record<number, number>; rules: { url: string; label: string } | null }) {
   const placements = Object.keys(pointsTable).map(Number).sort((a, b) => a - b);
   return (
     <div style={{ marginTop: 56, paddingTop: 32, borderTop: '1px solid var(--neg-line)', display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="eyebrow" style={{ color: 'var(--neg-mute)' }}>{rulesLabel} · Points per placement</div>
+          <div className="eyebrow" style={{ color: 'var(--neg-mute)' }}>{rules ? `${rules.label} · ` : ''}Points per placement</div>
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
             {placements.map((p) => (
               <div key={p} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -187,7 +187,8 @@ function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Reco
           </div>
         </div>
 
-        {/* Rulebook download */}
+        {/* Rulebook download: solo se l'edizione ha impostato il regolamento */}
+        {rules && (
         <div style={{
           display: 'flex', flexDirection: 'column', gap: 12,
           border: '1px solid var(--neg-line)', borderRadius: 'var(--radius-lg)',
@@ -196,11 +197,11 @@ function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Reco
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <div className="eyebrow" style={{ color: 'var(--neg-mute)', fontSize: 13 }}>Official document</div>
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--neg-ink)' }}>{rulesLabel}</div>
+            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--neg-ink)' }}>{rules.label}</div>
           </div>
           <a
             id="rulebook-download"
-            href={rulesUrl}
+            href={rules.url}
             download
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 7,
@@ -222,6 +223,7 @@ function PointsLegend({ pointsTable, rulesUrl, rulesLabel }: { pointsTable: Reco
             Download PDF
           </a>
         </div>
+        )}
       </div>
     </div>
   );

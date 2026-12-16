@@ -86,6 +86,8 @@ seeds SF/F/3rd as results come in.
   realtime subscriptions.
 - `lib/auth.tsx` — `AuthProvider` / `useAuth()`; admin layout redirects to
   `/admin/login` when signed out.
+- `lib/siteConfig.ts` — the one place for site-wide constants and edition fallbacks
+  (`SITE`, `editionTitle`, `rulesLink`…). Pure; no yearly data lives in components.
 - `lib/time.ts` — manual ISO parsing for all display dates (SSR-safe).
 - `lib/sportTheme.ts`, `lib/flags.ts` — pure lookups (theme per sport name,
   flag emoji → ISO code).

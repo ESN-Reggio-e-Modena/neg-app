@@ -13,6 +13,7 @@ National Erasmus Games (NEG): sito pubblico e console `/admin` per i tornei dei 
 - `app/(public)/`, `components/public/`, `components/Navbar.tsx`, `components/Footer.tsx`: sito pubblico (testi in inglese).
 - `app/admin/`: console. Ogni pagina ha `page.tsx`, `_hooks/` e `<pagina>.helpers.ts`. `app/admin/seed/` sono dati di prova del 2026.
 - `lib/scoring/`: motore di punteggio, puro e con test: **fonte di verità**. `functions/src/_shared/` ne è una copia generata (non si modifica).
+- `lib/siteConfig.ts`: **punto unico di personalizzazione** (nome del sito, organizzatore, anno e paese di riserva, id degli sport con pagina). Niente valori di un'edizione (città, partner, regolamento) nei componenti: vanno nell'edizione in Firestore.
 - `lib/firestore/`: tutto l'accesso ai dati. `lib/time.ts` formatta le date. `lib/sportTheme.ts` ha i colori degli sport.
 - `functions/`: Cloud Function che ricalcola le classifiche (`src/index.ts`) e `scripts/sync-shared.mjs` (risponde a `--help`).
 - `firestore.rules`: regole di sicurezza. `firebase.json` e `.firebaserc`: progetto e pubblicazione.
