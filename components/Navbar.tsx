@@ -9,6 +9,7 @@ import { subscribeSports } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
 import { SITE, editionYear, yearDigits } from '@/lib/siteConfig';
+import { useEscapeKey } from '@/lib/useEscapeKey';
 import type { Sport } from '@/types';
 import EsnLogo from './EsnLogo';
 
@@ -18,6 +19,7 @@ const trailingLinks = [{ href: '/overall', label: 'Leaderboard' }, { href: '/org
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  useEscapeKey(open, () => setOpen(false));
 
   const transparent = false;
 
