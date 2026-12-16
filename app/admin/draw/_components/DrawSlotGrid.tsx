@@ -71,7 +71,7 @@ export function DrawSlotGrid({
                         ? (isDuplicate ? 'color-mix(in srgb, var(--neg-pink) 12%, transparent)' : 'color-mix(in srgb, var(--neg-green) 12%, transparent)')
                         : 'var(--neg-off)',
                       color: assignedId
-                        ? (isDuplicate ? 'var(--neg-magenta)' : 'var(--neg-green)')
+                        ? (isDuplicate ? 'var(--t-magenta-ink)' : 'var(--t-green-ink)')
                         : 'var(--neg-grey)',
                       fontWeight: 700,
                       fontSize: '0.8125rem',
@@ -84,7 +84,6 @@ export function DrawSlotGrid({
                     value={assignedId}
                     onChange={(e) => updateSlot(slotId, e.target.value)}
                     style={{
-                      fontSize: '0.88rem',
                       padding: '8px 12px',
                       border: isDuplicate ? '1px solid var(--neg-magenta)' : undefined,
                     }}

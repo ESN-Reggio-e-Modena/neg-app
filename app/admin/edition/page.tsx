@@ -235,7 +235,7 @@ export default function EditionPage() {
         <div className="form-field">
           <label className="form-label" htmlFor="venuesJson">Venues (JSON array)</label>
           <textarea id="venuesJson" className="form-textarea"
-            style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
+            style={{ fontFamily: 'monospace' }}
             rows={8}
             value={venuesJson}
             onChange={(e) => handleVenuesJsonChange(e.target.value)}
@@ -248,7 +248,7 @@ export default function EditionPage() {
         <div className="form-field">
           <label className="form-label" htmlFor="organizersJson">Organizers (JSON array)</label>
           <textarea id="organizersJson" className="form-textarea"
-            style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
+            style={{ fontFamily: 'monospace' }}
             rows={8}
             value={organizersJson}
             onChange={(e) => handleOrganizersJsonChange(e.target.value)}
@@ -261,7 +261,7 @@ export default function EditionPage() {
         <div className="form-field">
           <label className="form-label" htmlFor="partnersJson">Partners (JSON array)</label>
           <textarea id="partnersJson" className="form-textarea"
-            style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}
+            style={{ fontFamily: 'monospace' }}
             rows={8}
             value={partnersJson}
             onChange={(e) => handlePartnersJsonChange(e.target.value)}

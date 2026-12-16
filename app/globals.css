@@ -235,6 +235,26 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn-primary:hover { background: var(--neg-ink); color: var(--neg-paper); }
 
+.btn-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ok);
+  color: var(--neg-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  min-height: var(--tap);
+  padding: 10px 22px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--ok);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+}
+.btn-ok:hover { background: color-mix(in srgb, var(--ok) 85%, black); color: var(--neg-white); }
+
 .btn-danger {
   display: inline-flex;
   align-items: center;
@@ -445,6 +465,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:fo
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* Sulle superfici blu notte l'anello arancio non arriva a 3:1: si usa il bianco */
+.admin-sidebar :focus-visible, .admin-login :focus-visible { outline-color: var(--neg-white); }
+.admin-login .form-input:focus { outline-color: var(--neg-white); }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 8px; height: 8px; }

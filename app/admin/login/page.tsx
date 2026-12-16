@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div style={{
+    <div className="admin-login" style={{
       minHeight: '100vh',
       background: 'var(--neg-dark)',
       display: 'flex',

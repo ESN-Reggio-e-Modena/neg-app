@@ -73,7 +73,7 @@ export default function RulebookReference({
                 <input
                   type="number"
                   className="form-input"
-                  style={{ width: 72, padding: '4px 8px', fontSize: '0.85rem' }}
+                  style={{ width: 72, padding: '4px 8px' }}
                   value={localPts[p] ?? ''}
                   onChange={(e) =>
                     setLocalPts((prev) => ({ ...prev, [p]: e.target.value }))

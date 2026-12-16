@@ -144,7 +144,7 @@ export default function MatchCard({
           ) : (
             <button
               type="button"
-              aria-label="Edit score"
+              aria-label={`Edit score: ${isSets && match.sets && match.sets.length > 0 ? `${setsWon(match.sets).a}–${setsWon(match.sets).b}` : `${match.scoreA}–${match.scoreB}`}`}
               onClick={() => onStartEditScore(match.id, match.scoreA, match.scoreB)}
               style={{
                 display: 'flex',
@@ -201,7 +201,7 @@ export default function MatchCard({
           </button>
         )}
         {match.status === 'live' && (
-          <button className="btn-primary" style={{ padding: '8px 12px', fontSize: '0.8125rem', background: 'var(--neg-green)' }} onClick={() => onStatusChange(match.id, 'finished')}>
+          <button className="btn-ok" style={{ padding: '8px 12px', fontSize: '0.8125rem' }} onClick={() => onStatusChange(match.id, 'finished')}>
             <CheckCircle size={12} /> Finish
           </button>
         )}

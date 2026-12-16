@@ -201,7 +201,7 @@ export default function MatchRow({
             </button>
           )}
           {match.status === 'live' && (
-            <button className="btn-primary" style={{ padding: '7px 10px', fontSize: '0.8125rem', background: 'var(--neg-green)' }}
+            <button className="btn-ok" style={{ padding: '7px 10px', fontSize: '0.8125rem' }}
               onClick={() => onStatusChange(match.id, 'finished')}>
               <CheckCircle size={12} /> Finish
             </button>
