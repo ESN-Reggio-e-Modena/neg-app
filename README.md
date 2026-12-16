@@ -142,8 +142,9 @@ Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new 
 | `npm run typecheck` | Controllo dei tipi |
 | `npm run build` | Costruzione del sito in `out/` (serve `.env.local` o i valori finti) |
 | `cd functions && npm run build` | Copia del motore e controllo dei tipi delle Functions |
+| `npm run test:rules` | Prova le regole di `firestore.rules` contro l'emulatore di Firestore. Serve **Java** e la Firebase CLI; non fa parte di `npm test` e gira su GitHub (`.github/workflows/ci.yml`). `npm test` ha già un controllo statico delle regole (`lib/firestoreRules.test.ts`) |
 
-`npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
+A ogni modifica caricata su GitHub gli stessi controlli (lint, tipi, test, build del sito e delle Functions, prove delle regole) partono da soli. `npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
 
 ## Design
 Il sito segue il design system ESN (cartella `design-system`, regole in `DESIGN.md`, skill `esn-design-system`) per le parti **misurabili**, e `npm test` le controlla: se un test fallisce, il messaggio dice file e riga da correggere (`lib/design.test.ts`, `lib/sportTheme.test.ts`).
