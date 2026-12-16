@@ -12,6 +12,7 @@ import { SITE, editionYear, yearDigits } from '@/lib/siteConfig';
 import { useEscapeKey } from '@/lib/useEscapeKey';
 import type { Sport } from '@/types';
 import EsnLogo from './EsnLogo';
+import './Navbar.css';
 
 const staticLinks  = [{ href: '/', label: 'Home' }, { href: '/schedule', label: 'Schedule' }];
 const trailingLinks = [{ href: '/overall', label: 'Leaderboard' }, { href: '/organizers', label: 'Organizers' }];
@@ -136,51 +137,6 @@ export default function Navbar() {
 
 
 
-        <style>{`
-          .nav-link {
-            position: relative;
-            min-height: var(--tap);
-            padding: 8px 8px;
-            font-family: var(--font-heading);
-            font-size: 0.8125rem;
-            font-weight: 700;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            white-space: nowrap;
-            transition: color 0.15s;
-          }
-          .nav-esn {
-            display: flex;
-            align-items: center;
-            margin-right: 14px;
-            padding-right: 14px;
-            border-right: 1px solid var(--neg-line);
-          }
-          /* underline for active/hovered links */
-          .nav-link::after {
-            content: '';
-            position: absolute;
-            left: 8px; right: 8px; bottom: 2px;
-            height: 2px;
-            background: var(--neg-ink);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.22s cubic-bezier(0.2, 0.6, 0.2, 1);
-          }
-          .nav-link[data-active="true"]::after,
-          .nav-link:hover::after { transform: scaleX(1); }
-
-          /* Logo + 4 sports need ~1200px of header: below 1280px the menu button takes over */
-          @media (max-width: 1279px) {
-            .desktop-nav { display: none !important; }
-            .mobile-menu-btn { display: flex !important; }
-          }
-          @media (max-width: 820px) {
-            .nav-inner { padding: 0 20px !important; }
-          }
-        `}</style>
       </header>
 
       <div style={{ height: 68 }} aria-hidden="true" />

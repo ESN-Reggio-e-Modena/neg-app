@@ -8,6 +8,7 @@ import { useEditionData } from '@/lib/hooks';
 import { getSportTheme } from '@/lib/sportTheme';
 import { getGroupLabels } from '@/lib/scoring';
 import type { Sport, Match } from '@/types';
+import './SportCards.css';
 
 export default function SportCards() {
   const { editionId } = useCurrentEdition();
@@ -47,18 +48,6 @@ export default function SportCards() {
         </div>
       </div>
 
-      <style>{`
-        .sport-cards-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          gap: 16px;
-        }
-        @media (max-width: 600px) {
-          .sport-cards-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
     </section>
   );
 }
@@ -217,11 +206,6 @@ function SportCard({ sport, matches }: {
         </div>
       </div>
 
-      <style>{`
-        .sport-card:hover {
-          transform: translateY(-4px);
-        }
-      `}</style>
     </Link>
   );
 }

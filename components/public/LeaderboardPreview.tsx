@@ -6,6 +6,7 @@ import { subscribeStandings, subscribeSections } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import type { Standings, Section } from '@/types';
 import { emojiToIso } from '@/lib/flags';
+import './LeaderboardPreview.css';
 
 export default function LeaderboardPreview() {
   const { editionId } = useCurrentEdition();
@@ -139,11 +140,6 @@ export default function LeaderboardPreview() {
         </div>
       </div>
 
-      <style>{`
-        .leaderboard-row:hover {
-          background: color-mix(in srgb, var(--neg-ink) 2%, transparent) !important;
-        }
-      `}</style>
     </section>
   );
 }

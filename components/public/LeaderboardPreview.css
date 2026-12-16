@@ -1,0 +1,3 @@
+.leaderboard-row:hover {
+  background: color-mix(in srgb, var(--neg-ink) 2%, transparent) !important;
+}

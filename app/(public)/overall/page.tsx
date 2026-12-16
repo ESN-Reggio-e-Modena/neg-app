@@ -9,6 +9,7 @@ import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Standings, Section, Sport } from '@/types';
 import { emojiToIso } from '@/lib/flags';
 import { rulesLink } from '@/lib/siteConfig';
+import './page.css';
 
 function ordinal(n: number): string {
   if (n === 1) return '1st';
@@ -159,11 +160,6 @@ export default function OverallPage() {
 
       {standings && <PointsLegend pointsTable={pointsTable} rules={rules} />}
 
-      <style>{`
-        @media (max-width: 760px) {
-          .page-shell { padding: 40px 16px 88px !important; }
-        }
-      `}</style>
     </div>
   );
 }

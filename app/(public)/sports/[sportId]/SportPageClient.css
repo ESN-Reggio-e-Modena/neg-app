@@ -1,0 +1,38 @@
+.match-row:hover { background: var(--neg-soft) !important; }
+.form-col { display: table-cell; }
+@media (max-width: 860px) {
+  .form-col { display: none !important; }
+  .standings-row { cursor: pointer; }
+  .standings-row:active { background: var(--neg-soft) !important; }
+}
+/*
+ * KNOWN ISSUE (kept as it was in the original code, no visual change in this review):
+ * the rules below were meant to live inside @media (max-width: 860px), but the query
+ * above closed too early, so they have always applied at EVERY width. Moving them back
+ * inside the query changes how the sport pages look on desktop: do it only after
+ * checking a sport page with real data, on a computer and on a phone.
+ * The same typo left this rule (intended for phones) never active:
+ *   @media (max-width: 640px) { .rules-pdf-viewer { display: none !important; } }
+ */
+.sport-hero-inner { padding: 32px 24px 0 !important; }
+.sport-tabs-inner {
+  padding: 0 20px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sport-tabs-inner::-webkit-scrollbar {
+  display: none;
+}
+.sport-content { padding: 32px 24px 80px !important; }
+.sport-hero-grid { grid-template-columns: 1fr !important; }
+.sport-vector-wrap { display: none !important; }
+.overview-grid { grid-template-columns: 1fr !important; }
+.bracket-grid { grid-template-columns: 1fr !important; }
+.match-row {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 12px !important;
+}
+.match-row > div:last-child { flex-direction: row !important; justify-content: flex-start !important; }
+.match-row > div:last-child > div { text-align: left !important; }

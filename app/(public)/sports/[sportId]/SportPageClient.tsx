@@ -7,6 +7,7 @@ import { OverviewTab } from './_components/OverviewTab';
 import { GroupStandingsTab } from './_components/GroupStandingsTab';
 import { BracketTab } from './_components/BracketTab';
 import { RulesTab } from './_components/RulesTab';
+import './SportPageClient.css';
 
 export default function SportPageClient({ sportId }: { sportId: string }) {
   const [tab, setTab] = useState<Tab>('overview');
@@ -109,41 +110,6 @@ export default function SportPageClient({ sportId }: { sportId: string }) {
         {tab === 'rules'     && <RulesTab sport={sport} edition={edition} />}
       </div>
 
-      <style>{`
-        .match-row:hover { background: var(--neg-soft) !important; }
-        .form-col { display: table-cell; }
-        @media (max-width: 860px) {
-          .form-col { display: none !important; }
-          .standings-row { cursor: pointer; }
-          .standings-row:active { background: var(--neg-soft) !important; }
-        }
-          .sport-hero-inner { padding: 32px 24px 0 !important; }
-          .sport-tabs-inner {
-            padding: 0 20px !important;
-            overflow-x: auto;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-          }
-          .sport-tabs-inner::-webkit-scrollbar {
-            display: none;
-          }
-          .sport-content { padding: 32px 24px 80px !important; }
-          .sport-hero-grid { grid-template-columns: 1fr !important; }
-          .sport-vector-wrap { display: none !important; }
-          .overview-grid { grid-template-columns: 1fr !important; }
-          .bracket-grid { grid-template-columns: 1fr !important; }
-          .match-row {
-            grid-template-columns: 1fr !important;
-            grid-template-rows: auto auto auto !important;
-            gap: 12px !important;
-          }
-          .match-row > div:last-child { flex-direction: row !important; justify-content: flex-start !important; }
-          .match-row > div:last-child > div { text-align: left !important; }
-        }
-        @media (max-width: 640px) {
-          .rules-pdf-viewer { display: none !important; }
-        }
-      `}</style>
     </>
   );
 }

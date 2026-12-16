@@ -9,6 +9,7 @@ import { getSportTheme } from '@/lib/sportTheme';
 import { fmtTime } from '@/lib/time';
 import { Flag } from '@/components/public/Flag';
 import type { Match, Sport, Section } from '@/types';
+import './LiveMatchesSection.css';
 
 export default function LiveMatchesSection() {
   const { editionId } = useCurrentEdition();
@@ -202,22 +203,6 @@ export default function LiveMatchesSection() {
         </div>
       </div>
 
-      <style>{`
-        .live-matches-grid {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 16px;
-        }
-        .live-match-card:hover {
-          border-color: var(--neg-ink) !important;
-          box-shadow: var(--shadow-md);
-        }
-        @media (max-width: 700px) {
-          .live-matches-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
     </section>
   );
 }

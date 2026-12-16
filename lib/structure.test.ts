@@ -57,3 +57,9 @@ describe('console accessibile', () => {
     expect(fuori).toEqual([]);
   });
 });
+
+describe('stili', () => {
+  it('nessun blocco <style> dentro i componenti: gli stili stanno in file .css accanto al componente', () => {
+    expect(conRegola(['app', 'components'], /<style[\s>]/)).toEqual([]);
+  });
+});

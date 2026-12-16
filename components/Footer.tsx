@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useCurrentEdition } from '@/lib/edition';
 import { SITE, editionPlace } from '@/lib/siteConfig';
 import EsnLogo from './EsnLogo';
+import './Footer.css';
 
 const footerLinks = [
   { href: '/', label: 'Overview' },
@@ -101,25 +102,6 @@ export default function Footer() {
         </div>
       </div>
 
-      <style>{`
-        .footer-link {
-          display: inline-flex;
-          align-items: center;
-          min-height: var(--tap);
-          font-size: 0.92rem;
-          color: var(--neg-mute);
-          text-decoration: none;
-          transition: color 0.15s;
-          width: fit-content;
-        }
-        .footer-link:hover { color: var(--neg-ink); }
-        @media (max-width: 720px) {
-          .footer-grid {
-            grid-template-columns: 1fr !important;
-            gap: 40px !important;
-          }
-        }
-      `}</style>
     </footer>
   );
 }

@@ -11,6 +11,7 @@ import {
 } from '@/lib/time';
 import { useScheduleData } from './schedule/useScheduleData';
 import { MatchCard } from './schedule/MatchCard';
+import './ScheduleSection.css';
 
 export default function ScheduleSection() {
   const { edition } = useCurrentEdition();
@@ -260,28 +261,6 @@ export default function ScheduleSection() {
         )}
       </div>
 
-      <style>{`
-        @media (max-width: 860px) {
-          .schedule-hero-inner { padding: 32px 24px 0 !important; }
-          .schedule-hero-grid { flex-direction: column !important; }
-          .schedule-hero-vector { display: none !important; }
-        }
-        @media (max-width: 600px) {
-          .match-grid {
-            grid-template-columns: 1fr !important;
-          }
-          .day-tabs-scroll {
-            grid-template-columns: repeat(2, 1fr) !important;
-          }
-          .day-tab {
-            padding: 14px 12px !important;
-          }
-        }
-        .day-tabs-scroll { scrollbar-width: none; }
-        .day-tabs-scroll::-webkit-scrollbar { display: none; }
-        .day-tab:hover { border-color: var(--neg-ink) !important; }
-        .sport-pill:hover { opacity: 0.85; }
-      `}</style>
     </section>
     </>
   );
