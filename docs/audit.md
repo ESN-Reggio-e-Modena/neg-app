@@ -1,6 +1,6 @@
 # Audit di prontezza per la produzione
 
-Data: 2026-12-16. Ramo `audit-produzione` (7 commit sopra `main`, circa 500 righe aggiunte). Riuso previsto: **su un nuovo progetto Firebase**, non sullo stesso. Tutto quanto segue è misurato con i comandi indicati; dove non si è potuto misurare, c'è scritto.
+Data: 2026-12-16. Ramo `audit-produzione` (9 commit sopra `main`, circa 490 righe aggiunte in 21 file). Riuso previsto: **su un nuovo progetto Firebase**, non sullo stesso. Tutto quanto segue è misurato con i comandi indicati; dove non si è potuto misurare, c'è scritto.
 
 ## Prima e dopo
 
@@ -35,9 +35,9 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 
 | Gravità | `file:riga` | Evidenza | Stato |
 |---|---|---|---|
-| Importante | `MatchFormModal.tsx:38-110`, `sections/page.tsx:168-190`, `sports/page.tsx:105-185` | 17 `<label>` accanto al campo ma non collegate (`htmlFor`/`id`): lo screen reader non legge il nome | Risolto, `f055f80` |
-| Importante | `SetEditor.tsx:39-60`, `MatchCard.tsx:79-100`, `MatchRow.tsx:71-92`, `matches/page.tsx:187`, `DrawSlotGrid.tsx:84`, `RulebookReference.tsx:74`, `edition/page.tsx:74` | 10 campi senza alcun nome | Risolto, `f055f80`; test `lib/structure.test.ts:84` fallisce sul codice di `main` (verificato rimettendolo) |
-| Importante | `SportPageClient.css:9-16` | parentesi fuori posto: regole pensate per telefono valgono a ogni larghezza; il visualizzatore PDF non si nasconde su telefono | **Aperto**: correggerlo cambia l'aspetto su desktop; il commento nel file chiede una prova con dati veri |
+| Importante | `MatchFormModal.tsx:38-110`, `sections/page.tsx:167-186`, `sports/page.tsx:104-179` | 17 `<label>` accanto al campo ma non collegate (`htmlFor`/`id`): lo screen reader non legge il nome | Risolto, `f055f80` |
+| Importante | `SetEditor.tsx:39-60`, `app/admin/matches/_components/MatchCard.tsx:79-100`, `app/admin/matches/_components/MatchRow.tsx:71-92`, `matches/page.tsx:187`, `DrawSlotGrid.tsx:84` (righe dell'`aria-label`), `RulebookReference.tsx:74`, `edition/page.tsx:74` | 10 campi senza alcun nome | Risolto, `f055f80`; test `lib/structure.test.ts:84` fallisce sul codice di `main` (verificato rimettendolo) |
+| Importante | `SportPageClient.css:7` e `17-…` (il commento «KNOWN ISSUE» è alle righe 8-16) | parentesi fuori posto: regole pensate per telefono valgono a ogni larghezza; il visualizzatore PDF non si nasconde su telefono | **Aperto**: correggerlo cambia l'aspetto su desktop; il commento nel file chiede una prova con dati veri |
 | Minore | `app/globals.css:521` | `overflow-x: hidden` su `html, body` nasconde gli overflow: il controllo misura gli elementi, non `scrollWidth` | Backlog |
 
 ## 4. Documentazione per agenti
@@ -49,8 +49,9 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 | Gravità | `file:riga` | Evidenza | Stato |
 |---|---|---|---|
 | Importante | `.firebaserc:3` | progetto `neg-app-test`: su un nuovo progetto va cambiato (`firebase use <id>`, `README.md:411`) | **Aperto**: file protetto, non toccato |
-| Importante | `firestore.rules:12-14` | `isAdmin()` è «utente collegato»: chi ha un account scrive i dati | **Aperto**: file protetto; limite già scritto in `README.md:149`, con la correzione indicata nel commento delle regole |
+| Importante | `firestore.rules:14-15` | `isAdmin()` è «utente collegato»: chi ha un account scrive i dati | **Aperto**: file protetto; limite già scritto in `README.md:149`, con la correzione indicata nel commento delle regole |
 | Importante | `functions/src/index.ts` | 77 righe senza test | **Aperto**: cartella protetta |
+| Importante | `lib/scoring/placements.ts:11-17` | nei tornei a set la finale è decisa dai punti totali (`scoreA > scoreB`), mentre il podio della pagina sport (`display.ts:6`) conta i set vinti: set 25-20, 10-25, 15-13 danno 2-1 ad A ma 50-58 a B, quindi classifica generale e pagina sport possono assegnare l'oro a squadre diverse | **Aperto**: cambia il punteggio del torneo (motore di riferimento, `RULES.md`); serve la scelta degli organizzatori, poi test e sincronizzazione. Trovato dalla revisione finale, esisteva già su `main` |
 | Minore | `README.md:218` | indirizzo «Live» del vecchio progetto | Risolto, `ef2033e` |
 | Minore | `AGENTS.md` (Commands) | diceva che la build voleva valori veri | Risolto, `ef2033e` |
 
@@ -77,8 +78,8 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 - `axe-core`, `playwright` e `coverage-v8` restano fuori da `package.json`: la copertura non è un comando permanente.
 
 - La copertura è risalita con test su codice già esistente (`sport.helpers.ts`), non con test delle pagine nuove `error.tsx` e `not-found.tsx`: nel progetto non ci sono test di componente.
-- Revisione finale con un secondo lettore: 3 difetti importanti dello script di controllo (server che cade su un file mancante, overflow cieco dentro `overflow: hidden`, build vecchia non riconosciuta) e il testo dell'avviso sulle classifiche sono stati corretti, ognuno con la prova prima/dopo. Restano elencati come minori nel backlog.
+- Revisione finale con un secondo lettore: 3 difetti importanti dello script di controllo (server che cade su un file mancante, overflow cieco dentro `overflow: hidden`, build vecchia non riconosciuta) e il testo dell'avviso sulle classifiche sono stati corretti, ognuno con la prova prima/dopo. Nel backlog restano solo le rifiniture minori elencate sotto.
 
 ## Backlog
 
-Rifiniture minori dei controlli (il test delle etichette non verifica che `htmlFor` e `id` coincidano; il test dei `catch` guarda solo `_hooks`; messaggio se manca axe-core; etichetta di `RulebookReference.tsx:68` non collegata; versioni di playwright/axe non fissate in `AGENTS.md`; job CI nuovo non citato nel README); test delle Functions; regole di scrittura per ruolo; `.firebaserc`; CSS delle pagine sport (con dati veri); `overflow-x` su `html, body`; duplicati `Empty` e `initials`; prova della console con emulatori (serve Java).
+Rifiniture minori dei controlli (il test delle funzioni duplicate non vede arrow function né funzioni indentate; il rilevatore di overflow non vede contenuto che esce a sinistra e usa un'attesa fissa di 1,5 s; il controllo di «build vecchia» ignora `public/` e `types/`; i test di `sport.helpers` non provano l'ordinamento per data né il caso a set; il test delle etichette non verifica che `htmlFor` e `id` coincidano; il test dei `catch` guarda solo `_hooks`; messaggio se manca axe-core; etichetta di `RulebookReference.tsx:68` non collegata; versioni di playwright/axe non fissate in `AGENTS.md`; job CI nuovo non citato nel README); test delle Functions; regole di scrittura per ruolo; `.firebaserc`; CSS delle pagine sport (con dati veri); `overflow-x` su `html, body`; duplicati `Empty` e `initials`; prova della console con emulatori (serve Java).
