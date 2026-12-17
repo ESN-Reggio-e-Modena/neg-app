@@ -5,7 +5,7 @@
 import { access, readdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HELP = `a11y-check.mjs: controlla accessibilità e layout delle pagine pubbliche del sito
@@ -88,11 +88,18 @@ async function pagesFromOut() {
 function startServer() {
   const root = normalize(outDir);
   const server = createServer(async (req, res) => {
-    const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    let path;
+    try {
+      path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    } catch {
+      res.writeHead(400).end('bad request');
+      return;
+    }
     const file = normalize(join(root, path === '/' ? 'index.html' : path));
     const candidates = extname(file) ? [file] : [`${file}.html`, join(file, 'index.html')];
     for (const candidate of candidates) {
-      if (!candidate.startsWith(root)) break;
+      // the trailing separator keeps a sibling folder like "out-secret" outside
+      if (candidate !== root && !candidate.startsWith(root + sep)) break;
       try {
         const data = await readFile(candidate);
         res.writeHead(200, { 'content-type': TYPES[extname(candidate)] ?? 'application/octet-stream' });
