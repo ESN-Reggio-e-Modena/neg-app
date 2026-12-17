@@ -10,13 +10,13 @@ describe('sport.helpers', () => {
     expect(getRecentForm([], 'sec-x', 'Group 1', 'goals', 5).length).toBeLessThanOrEqual(5);
   });
 
-  // Partite finte: squadre «sec-a»… e risultati inventati.
+  // Made-up matches: teams 'sec-a'… and invented results.
   const match = (over: Partial<Match>): Match => ({
     id: 'm', editionId: 'e', sportId: 'sp-futsal', teamAId: 'sec-a', teamBId: 'sec-b', status: 'finished',
     scoreA: 0, scoreB: 0, venue: '', datetime: '2027-07-01T10:00', stage: 'Group 1', ...over,
   });
 
-  it('buildPodium: vincitore, secondo e terzo posto dalle partite finite', () => {
+  it('buildPodium: winner, runner-up and third place from finished matches', () => {
     const ms = [
       match({ stage: 'F', teamAId: 'sec-a', teamBId: 'sec-b', scoreA: 1, scoreB: 3 }),
       match({ stage: '3rd', teamAId: 'sec-c', teamBId: 'sec-d', scoreA: 2, scoreB: 0 }),
@@ -24,13 +24,13 @@ describe('sport.helpers', () => {
     expect(buildPodium('sp-futsal', ms, 'goals').map((p) => [p.sectionId, p.placement])).toEqual([['sec-b', 1], ['sec-a', 2], ['sec-c', 3]]);
   });
 
-  it('buildPodium: nessun podio se la finale è pari, non finita o con BYE', () => {
+  it('buildPodium: no podium when the final is tied, unfinished or has a BYE', () => {
     expect(buildPodium('sp-futsal', [match({ stage: 'F', scoreA: 2, scoreB: 2 })], 'goals')).toEqual([]);
     expect(buildPodium('sp-futsal', [match({ stage: 'F', status: 'upcoming', scoreA: 2 })], 'goals')).toEqual([]);
     expect(buildPodium('sp-futsal', [match({ stage: 'F', teamBId: 'BYE', scoreA: 2 })], 'goals')).toEqual([]);
   });
 
-  it('getRecentForm: ultime partite del girone, dalla più vecchia, con V/P/S dal punto di vista della squadra', () => {
+  it('getRecentForm: latest group matches, oldest first, W/D/L from the team perspective', () => {
     const ms = [
       match({ id: '1', datetime: '2027-07-01T10:00', scoreA: 3, scoreB: 1 }),
       match({ id: '2', datetime: '2027-07-02T10:00', teamAId: 'sec-c', teamBId: 'sec-a', scoreA: 2, scoreB: 2 }),
