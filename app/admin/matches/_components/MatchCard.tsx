@@ -80,6 +80,7 @@ export default function MatchCard({
                 type="number"
                 min={0}
                 value={tempScoreA}
+                aria-label="Score of team A"
                 onChange={(e) => onTempScoreAChange(Number(e.target.value))}
                 className="score-input"
                 autoFocus
@@ -94,6 +95,7 @@ export default function MatchCard({
                 type="number"
                 min={0}
                 value={tempScoreB}
+                aria-label="Score of team B"
                 onChange={(e) => onTempScoreBChange(Number(e.target.value))}
                 className="score-input"
                 style={{ width: 56, padding: '3px 4px', textAlign: 'center', borderColor: 'var(--neg-blue)' }}

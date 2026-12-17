@@ -60,3 +60,31 @@ jobs:
       - run: npm ci
       - name: Prove delle regole con l'emulatore
         run: npx --yes firebase-tools@15.17.0 emulators:exec --only firestore --project demo-neg-rules "npx vitest run --config vitest.rules.config.mts"
+
+  accessibilita:
+    name: Accessibilità e layout (pagine pubbliche, 360/768/1280 px)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build del sito (con valori Firebase finti)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: fake-api-key
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: localhost
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-neg
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-neg.appspot.com
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          NEXT_PUBLIC_FIREBASE_APP_ID: 1:000000000000:web:0000000000000000
+      # Strumenti usati solo qui: versioni fisse e fuori da package.json (--no-save).
+      - name: Installa browser e axe-core
+        run: |
+          npm install --no-save playwright@1.66.0 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Controllo axe e overflow
+        run: node scripts/a11y-check.mjs

@@ -73,6 +73,7 @@ export default function EditionPage() {
         {editions.length > 0 && (
           <select
             className="form-select"
+            aria-label="Edition being edited"
             style={{ width: 'auto', minWidth: 220, flex: '0 1 auto' }}
             value={selectedId ?? '__new__'}
             onChange={(e) => e.target.value === '__new__' ? handleNewEdition() : handleSelectEdition(e.target.value)}

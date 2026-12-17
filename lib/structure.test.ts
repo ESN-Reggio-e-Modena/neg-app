@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -77,5 +77,49 @@ describe('console accessibile', () => {
 describe('stili', () => {
   it('nessun blocco <style> dentro i componenti: gli stili stanno in file .css accanto al componente', () => {
     expect(conRegola(['app', 'components'], /<style[\s>]/)).toEqual([]);
+  });
+});
+
+describe('accessibilità', () => {
+  it('ogni campo di un modulo ha un nome per chi usa uno screen reader', () => {
+    // Un <input>, <select> o <textarea> ha un nome se: ha aria-label o aria-labelledby, ha un id (e il file ha un
+    // <label htmlFor>), è nascosto, oppure sta dentro un <label>. Il solo placeholder non basta.
+    const senzaNome: string[] = [];
+    for (const p of sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))) {
+      const src = senzaCommenti(p);
+      for (const m of src.matchAll(/<(input|select|textarea)\b[^>]*?(?:=>[^>]*?)*>/g)) {
+        const tag = m[0];
+        const dentroLabel = (src.slice(0, m.index).match(/<label\b/g) ?? []).length > (src.slice(0, m.index).match(/<\/label>/g) ?? []).length;
+        const nome = /aria-label|aria-labelledby|type="hidden"/.test(tag) || (/\bid=/.test(tag) && /htmlFor/.test(src)) || dentroLabel;
+        if (!nome) senzaNome.push(`${p}: <${m[1]}> senza aria-label né <label>`);
+      }
+    }
+    expect(senzaNome).toEqual([]);
+  });
+});
+
+describe('errori', () => {
+  it('il sito ha una pagina per gli errori imprevisti e una per gli indirizzi che non esistono', () => {
+    expect(['app/error.tsx', 'app/not-found.tsx'].filter((p) => !existsSync(join(RADICE, p)))).toEqual([]);
+  });
+
+  it('nella console un errore catturato non finisce solo nella console del browser: chi lavora deve saperlo', () => {
+    const silenziosi = sorgenti(['app/admin']).filter((p) => p.includes('/_hooks/')).filter((p) =>
+      [...senzaCommenti(p).matchAll(/catch\s*(?:\([^)]*\))?\s*\{([^}]*)\}/g)]
+        .some(([, corpo]) => /console\.(error|warn)/.test(corpo) && !/notify\(|setError\(/.test(corpo)));
+    expect(silenziosi).toEqual([]);
+  });
+});
+
+describe('motore di punteggio', () => {
+  it('ogni funzione di calcolo è scritta una volta sola in lib/scoring (nessuna copia da tenere allineata)', () => {
+    const definizioni = new Map<string, string[]>();
+    for (const p of sorgenti(['lib/scoring']).filter((f) => f.endsWith('.ts'))) {
+      for (const [, nome] of senzaCommenti(p).matchAll(/^(?:export )?function (\w+)/gm)) {
+        definizioni.set(nome, [...(definizioni.get(nome) ?? []), p]);
+      }
+    }
+    const doppie = [...definizioni].filter(([, file]) => file.length > 1).map(([nome, file]) => `${nome}: ${file.join(', ')}`);
+    expect(doppie).toEqual([]);
   });
 });

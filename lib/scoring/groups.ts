@@ -1,6 +1,7 @@
 import type { Match, MatchStage } from './_match-types';
 import type { StageType, GroupRow, SportScoringConfig } from './types';
 import { DEFAULT_CONFIG } from './types';
+import { setsWon } from './sets';
 
 export function stageType(stage: string | undefined): StageType {
   if (!stage) return 'unknown';
@@ -26,13 +27,6 @@ export function getGroupLabels(matches: Match[]): string[] {
   const labels = new Set<string>();
   for (const mm of matches) if (isGroupStage(mm.stage)) labels.add(groupLabel(mm.stage));
   return [...labels].sort();
-}
-
-function setsWon(mm: Match): { a: number; b: number } {
-  if (!mm.sets || mm.sets.length === 0) return { a: 0, b: 0 };
-  let a = 0, b = 0;
-  for (const s of mm.sets) { if (s.scoreA > s.scoreB) a++; else if (s.scoreB > s.scoreA) b++; }
-  return { a, b };
 }
 
 export function computeGroupStandings(
@@ -62,7 +56,7 @@ export function computeGroupStandings(
     const b = ensure(mm.teamBId);
     a.played++; b.played++;
 
-    const sets = setsWon(mm);
+    const sets = setsWon(mm.sets ?? []);
     a.setsFor += sets.a; a.setsAgainst += sets.b;
     b.setsFor += sets.b; b.setsAgainst += sets.a;
     a.scoreFor += mm.scoreA; a.scoreAgainst += mm.scoreB;

@@ -73,6 +73,7 @@ export function useMatchForm({
     } catch (e) {
       // Non-blocking — the Cloud Function fallback will recompute server-side.
       console.error('Standings recompute failed:', e);
+      notify('The change was saved, but the standings could not be updated from here. The server recomputes them shortly; if they look wrong after a minute, reload the page.');
     }
   }
 

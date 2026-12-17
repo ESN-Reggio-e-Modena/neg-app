@@ -164,27 +164,27 @@ export default function SectionsPage() {
           <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div className="admin-icon-grid">
               <div className="form-field">
-                <label className="form-label">Flag</label>
-                <input className="form-input" value={form.flagEmoji}
+                <label className="form-label" htmlFor="sections-flag">Flag</label>
+                <input id="sections-flag" className="form-input" value={form.flagEmoji}
                   onChange={(e) => setForm((p) => ({ ...p, flagEmoji: e.target.value }))}
                   style={{ fontSize: '1.4rem', textAlign: 'center' }} />
               </div>
               <div className="form-field">
-                <label className="form-label">Section Name</label>
-                <input className="form-input" value={form.name}
+                <label className="form-label" htmlFor="sections-section-name">Section Name</label>
+                <input id="sections-section-name" className="form-input" value={form.name}
                   onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                   placeholder="ESN Bologna" />
               </div>
             </div>
             <div className="form-field">
-              <label className="form-label">Country</label>
-              <input className="form-input" value={form.country}
+              <label className="form-label" htmlFor="sections-country">Country</label>
+              <input id="sections-country" className="form-input" value={form.country}
                 onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
                 placeholder="Italy" />
             </div>
             <div className="form-field">
-              <label className="form-label">Logo URL <span style={{ fontWeight: 400, color: 'var(--neg-grey)' }}>(optional)</span></label>
-              <input className="form-input" value={form.logoUrl}
+              <label className="form-label" htmlFor="sections-logo-url">Logo URL <span style={{ fontWeight: 400, color: 'var(--neg-grey)' }}>(optional)</span></label>
+              <input id="sections-logo-url" className="form-input" value={form.logoUrl}
                 onChange={(e) => setForm((p) => ({ ...p, logoUrl: e.target.value }))}
                 placeholder="https://firebasestorage..." />
             </div>
