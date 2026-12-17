@@ -1,0 +1,25 @@
+.audit-row {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  grid-template-columns: 150px minmax(0, 220px) auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+  background: transparent;
+  border: none;
+}
+.audit-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audit-entity { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .audit-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px 10px;
+    padding: 12px 14px;
+  }
+  .audit-time { grid-column: 1; grid-row: 1; }
+  .audit-action { grid-column: 2; grid-row: 1; justify-self: end; }
+  .audit-chevron { grid-column: 3; grid-row: 1; }
+  .audit-email { grid-column: 1 / -1; grid-row: 2; }
+  .audit-entity { grid-column: 1 / -1; grid-row: 3; }
+}

@@ -276,7 +276,7 @@ export default function MatchesPage() {
         </div>
       </div>
 
-      <div className="table-wrapper admin-desktop-table">
+      <div className="table-wrapper admin-desktop-table" tabIndex={0}>
         <table>
           <thead>
             <tr>

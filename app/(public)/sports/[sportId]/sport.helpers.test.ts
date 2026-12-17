@@ -41,4 +41,27 @@ describe('sport.helpers', () => {
     expect(getRecentForm(ms, 'sec-a', 'Group 1', 'goals')).toEqual(['W', 'D', 'L']);
     expect(getRecentForm(ms, 'sec-a', 'Group 1', 'goals', 2)).toEqual(['D', 'L']);
   });
+
+  it('getRecentForm: sorts by date even when the matches arrive out of order', () => {
+    const ms = [
+      match({ id: '3', datetime: '2027-07-03T10:00', teamAId: 'sec-d', teamBId: 'sec-a', scoreA: 4, scoreB: 0 }),
+      match({ id: '1', datetime: '2027-07-01T10:00', scoreA: 3, scoreB: 1 }),
+      match({ id: '2', datetime: '2027-07-02T10:00', teamAId: 'sec-c', teamBId: 'sec-a', scoreA: 2, scoreB: 2 }),
+    ];
+    expect(getRecentForm(ms, 'sec-a', 'Group 1', 'goals')).toEqual(['W', 'D', 'L']);
+  });
+
+  it('buildPodium and getRecentForm: sets-based matches are decided by sets won, not total points', () => {
+    // Team A wins 2-1 in sets but loses 50-58 on total points.
+    const sets = { sets: [{ scoreA: 25, scoreB: 20 }, { scoreA: 10, scoreB: 25 }, { scoreA: 15, scoreB: 13 }] };
+    const ms = [
+      match({ id: 'f', stage: 'F', teamAId: 'sec-a', teamBId: 'sec-b', scoreA: 50, scoreB: 58, ...sets }),
+      match({ id: 't', stage: '3rd', teamAId: 'sec-c', teamBId: 'sec-d', scoreA: 50, scoreB: 58, ...sets }),
+      match({ id: 'g', stage: 'Group 1', teamAId: 'sec-a', teamBId: 'sec-e', scoreA: 50, scoreB: 58, ...sets }),
+    ];
+    expect(buildPodium('sp-futsal', ms, 'sets').map((p) => [p.sectionId, p.placement])).toEqual([
+      ['sec-a', 1], ['sec-b', 2], ['sec-c', 3],
+    ]);
+    expect(getRecentForm(ms, 'sec-a', 'Group 1', 'sets')).toEqual(['W']);
+  });
 });

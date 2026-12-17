@@ -96,6 +96,32 @@ describe('accessibilità', () => {
     }
     expect(senzaNome).toEqual([]);
   });
+
+  it('uno <span> con aria-label ha un ruolo (le bandiere sono role="img")', () => {
+    const senzaRuolo: string[] = [];
+    for (const p of sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))) {
+      const src = senzaCommenti(p);
+      for (const m of src.matchAll(/<span\b[^>]*\baria-label=[^>]*?\/?>/g)) {
+        if (!/\brole=/.test(m[0])) senzaRuolo.push(`${p}: <span> con aria-label senza role`);
+      }
+    }
+    expect(senzaRuolo).toEqual([]);
+  });
+
+  it('ogni <label htmlFor> punta a un id presente nello stesso file', () => {
+    const orfane: string[] = [];
+    for (const p of sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))) {
+      const src = senzaCommenti(p);
+      const ids = new Set(
+        [...src.matchAll(/\bid=(?:"([^"]+)"|\{\s*([^}]+?)\s*\})/g)].map((m) => (m[1] ?? m[2]).trim()),
+      );
+      for (const m of src.matchAll(/<label\b[^>]*\bhtmlFor=(?:"([^"]+)"|\{\s*([^}]+?)\s*\})[^>]*>/g)) {
+        const target = (m[1] ?? m[2]).trim();
+        if (!ids.has(target)) orfane.push(`${p}: <label htmlFor=${target}> senza id corrispondente`);
+      }
+    }
+    expect(orfane).toEqual([]);
+  });
 });
 
 describe('errori', () => {
@@ -104,7 +130,7 @@ describe('errori', () => {
   });
 
   it('nella console un errore catturato non finisce solo nella console del browser: chi lavora deve saperlo', () => {
-    const silenziosi = sorgenti(['app/admin']).filter((p) => p.includes('/_hooks/')).filter((p) =>
+    const silenziosi = sorgenti(['app/admin']).filter((p) =>
       [...senzaCommenti(p).matchAll(/catch\s*(?:\([^)]*\))?\s*\{([^}]*)\}/g)]
         .some(([, corpo]) => /console\.(error|warn)/.test(corpo) && !/notify\(|setError\(/.test(corpo)));
     expect(silenziosi).toEqual([]);
@@ -115,9 +141,11 @@ describe('motore di punteggio', () => {
   it('ogni funzione di calcolo è scritta una volta sola in lib/scoring (nessuna copia da tenere allineata)', () => {
     const definizioni = new Map<string, string[]>();
     for (const p of sorgenti(['lib/scoring']).filter((f) => f.endsWith('.ts'))) {
-      for (const [, nome] of senzaCommenti(p).matchAll(/^(?:export )?function (\w+)/gm)) {
-        definizioni.set(nome, [...(definizioni.get(nome) ?? []), p]);
-      }
+      const src = senzaCommenti(p);
+      const nomi = new Set<string>();
+      for (const [, nome] of src.matchAll(/^\s*(?:export\s+)?(?:async\s+)?function\s+(\w+)/gm)) nomi.add(nome);
+      for (const [, nome] of src.matchAll(/^\s*(?:export\s+)?(?:const|let)\s+(\w+)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]+?)?=>/gm)) nomi.add(nome);
+      for (const nome of nomi) definizioni.set(nome, [...(definizioni.get(nome) ?? []), p]);
     }
     const doppie = [...definizioni].filter(([, file]) => file.length > 1).map(([nome, file]) => `${nome}: ${file.join(', ')}`);
     expect(doppie).toEqual([]);

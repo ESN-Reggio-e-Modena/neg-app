@@ -136,7 +136,7 @@ export default function AdminStandingsPage() {
         <EmptyState>No rows for this view yet.</EmptyState>
       ) : (
         <>
-          <div className="table-wrapper admin-desktop-table">
+          <div className="table-wrapper admin-desktop-table" tabIndex={0}>
             <table>
               <thead>
                 <tr>

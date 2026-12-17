@@ -4,6 +4,10 @@
   gap: 48px;
   align-items: stretch;
 }
+/* Long venue names wrap instead of widening the grid column past the viewport. */
+.venues-grid-layout > * { min-width: 0; }
+.venue-row-btn { max-width: 100%; }
+.venue-name { min-width: 0; overflow-wrap: anywhere; }
 .venue-row-btn:hover {
   background: color-mix(in srgb, var(--neg-ink) 2%, transparent) !important;
 }

@@ -71,7 +71,7 @@ export default function OverallPage() {
       ) : rows.length === 0 ? (
         <Empty title="No standings yet" body="Rankings will appear once results are recorded." />
       ) : (
-        <div className="table-wrapper">
+        <div className="table-wrapper" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -103,7 +103,7 @@ export default function OverallPage() {
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                         {iso
-                          ? <span className={`fi fi-${iso} fis flag flag--lg`} aria-label={section?.country ?? ''} />
+                          ? <span role="img" className={`fi fi-${iso} fis flag flag--lg`} aria-label={section?.country ?? ''} />
                           : <span className="flag flag--lg flag-empty" aria-hidden="true" />
                         }
                         <div>

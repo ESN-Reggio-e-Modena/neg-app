@@ -104,7 +104,7 @@ export default function LeaderboardPreview() {
                       <td style={{ padding: '20px 24px', verticalAlign: 'middle' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                           {iso ? (
-                            <span className={`fi fi-${iso} fis flag flag--lg`} aria-label={section?.country ?? ''} />
+                            <span role="img" className={`fi fi-${iso} fis flag flag--lg`} aria-label={section?.country ?? ''} />
                           ) : (
                             <span className="flag flag--lg flag-empty" aria-hidden="true" />
                           )}

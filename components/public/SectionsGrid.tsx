@@ -85,6 +85,7 @@ export default function SectionsGrid() {
                 >
                   {iso ? (
                     <span
+                      role="img"
                       className={`fi fi-${iso} fis flag flag--xl`}
                       aria-label={section.country || section.name}
                     />

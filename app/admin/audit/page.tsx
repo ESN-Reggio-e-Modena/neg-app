@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react';
 import { getAuditLog } from '@/lib/firestore';
 import { formatDatetime } from '@/lib/time';
 import type { AuditEntry } from '@/types';
+import './page.css';
 
 const OK     = { bg: 'var(--ok-bg)',     fg: 'var(--ok)' };
 const INFO   = { bg: 'var(--info-bg)',   fg: 'var(--info)' };
@@ -75,32 +76,27 @@ export default function AdminAuditPage() {
           return (
             <div key={e.id} style={{ borderBottom: '1px solid var(--neg-line)' }}>
               <button
+                className="audit-row"
                 onClick={() => setExpandedId(expanded ? null : e.id)}
                 disabled={!hasDiff}
-                style={{
-                  width: '100%', display: 'grid', textAlign: 'left',
-                  gridTemplateColumns: '150px 220px auto 1fr auto',
-                  gap: 12, alignItems: 'center',
-                  padding: '12px 20px', background: 'transparent', border: 'none',
-                  cursor: hasDiff ? 'pointer' : 'default',
-                }}
+                style={{ cursor: hasDiff ? 'pointer' : 'default' }}
               >
-                <span style={{ fontSize: '0.82rem', color: 'var(--neg-grey)', fontVariantNumeric: 'tabular-nums' }}>
+                <span className="audit-time" style={{ fontSize: '0.82rem', color: 'var(--neg-grey)', fontVariantNumeric: 'tabular-nums' }}>
                   {formatDatetime(e.timestamp)}
                 </span>
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span className="audit-email" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
                   {e.adminEmail}
                 </span>
-                <span style={{
+                <span className="audit-action" style={{
                   fontSize: '0.8125rem', fontWeight: 700, padding: '3px 10px', borderRadius: 999,
                   background: style.bg, color: style.fg,
                 }}>
                   {e.action}
                 </span>
-                <span style={{ fontSize: '0.85rem', color: 'var(--neg-ink)' }}>
+                <span className="audit-entity" style={{ fontSize: '0.85rem', color: 'var(--neg-ink)' }}>
                   {e.entity}<span style={{ color: 'var(--neg-mute)' }}> · {e.entityId}</span>
                 </span>
-                <span style={{ fontSize: '0.8125rem', color: 'var(--neg-mute)' }}>{hasDiff ? (expanded ? '▾' : '▸') : ''}</span>
+                <span className="audit-chevron" style={{ fontSize: '0.8125rem', color: 'var(--neg-mute)' }}>{hasDiff ? (expanded ? '▾' : '▸') : ''}</span>
               </button>
               {expanded && (
                 <div style={{ padding: '0 20px 16px', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
