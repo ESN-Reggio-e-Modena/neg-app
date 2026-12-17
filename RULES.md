@@ -93,6 +93,11 @@ match outcomes. The admin never enters placements by hand.
 | 3rd (tied)| If `3rd` isn't finished yet but both `SF`s are, **both SF losers** share placement 3 transiently. |
 | 5th (tied)| Every section participating in the sport that does **not** appear in any `SF`/`F`/`3rd` match. |
 
+In sports scored by sets (`statType: 'sets'`), the winner of the `F`, `3rd` and `SF`
+matches is the side that **won more sets**, not the side with more total points
+(the same rule as the group tables and the public podium). A match with no set data
+falls back to its scores.
+
 Sections still alive but without a determined slot (e.g., the Final hasn't
 been played) have `placement: undefined` and earn 0 points until decided.
 
