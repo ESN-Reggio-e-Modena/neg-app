@@ -92,17 +92,59 @@ Route-local code lives beside its route: `page.tsx` plus `_components/` and
 ## Commands
 
 ```bash
+npm ci                # install exactly what package-lock.json says (Node 22, see .nvmrc)
 npm run lint          # ESLint (includes eslint-plugin-react-compiler rules)
-npm test              # Vitest unit tests (scoring engine + helper modules)
+npm test              # Vitest unit tests (scoring engine + helper modules + lib/structure.test.ts)
 npm run typecheck     # tsc --noEmit
 npm run test:rules    # firestore.rules on the emulator (needs Java; also runs on GitHub)
 npm run dev           # dev server (needs .env.local, see README)
-npm run build         # static export → ./out (needs real Firebase env values)
 node functions/scripts/sync-shared.mjs   # after touching lib/scoring/
 cd functions && npm run build            # sync + typecheck functions
 ```
 
-`lint`, `typecheck`, and `test` are all gates — all three must be green.
+Build (static export → `./out`). It needs Firebase values: the real ones in `.env.local`, or these fake
+ones, which make the site open empty and never touch real data (this is what CI uses; exits 0):
+
+```bash
+NEXT_PUBLIC_FIREBASE_API_KEY=fake-api-key NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost \
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-neg NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=demo-neg.appspot.com \
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=000000000000 \
+NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:0000000000000000 npm run build
+```
+
+Accessibility and layout of the public pages (axe + horizontal overflow at 360/768/1280 px), after a build.
+The tools are not in `package.json`; install them on demand (Google Chrome is used locally, Chromium in CI):
+
+```bash
+npm install --no-save playwright axe-core
+node scripts/a11y-check.mjs      # exits 1 on any serious/critical violation or overflow; --help explains
+```
+
+`lint`, `typecheck`, and `test` are all gates — all three must be green. The a11y check does not see
+`/admin` beyond the login page (it needs data and an account): `lib/structure.test.ts` covers form labels there.
+
+## How to add a module
+
+1. **Pick the place** from "Where different changes belong". Pure logic goes in a file with no React and no Firestore
+   (`lib/scoring/` or `app/admin/<route>/<route>.helpers.ts`); Firestore access only in `lib/firestore/`.
+2. **Create the file** next to what it serves. Example: a new Firestore collection gets its own
+   `lib/firestore/<collection>.ts` (model: `lib/firestore/audit.ts`), then one line `export * from './<collection>';`
+   in `lib/firestore/index.ts`. Components import from `@/lib/firestore`, never from the file.
+3. **Add its type** to `types/index.ts` if the domain changes, then run `node functions/scripts/sync-shared.mjs`.
+4. **Write the test first** (next section), then the code.
+5. **Check**: `npm run lint && npm run typecheck && npm test`, and `npm run build` with the fake values above.
+   Changes under `lib/scoring/` also need `cd functions && npm run build` and an update of `RULES.md` if behaviour changes.
+
+## How to add a test
+
+- **Where**: next to the code, `<name>.test.ts` (Vitest runs `lib/**`, `app/**`, `components/**`). Examples:
+  `lib/scoring/groups.test.ts`, `app/admin/draw/draw.helpers.test.ts`. Rules about the shape of the codebase go
+  in `lib/structure.test.ts`; design rules (colours, sizes) in `lib/design.test.ts`.
+- **How**: write the failing test, run it alone (`npx vitest run path/to/file.test.ts`) and read why it fails, write
+  the smallest code that passes, then run `npm test`. Use made-up names, never real people (see CLAUDE.md).
+- **Not unit-testable here**: pages and components (no component tests). Cover them with a rule in
+  `lib/structure.test.ts` or the a11y check, and say in the PR what was checked by hand.
+- **If a structure/design test fails**, fix the file it names, not the test.
 
 ## Read before modifying
 

@@ -215,7 +215,7 @@ Everything that changes from year to year (host city, dates, branding, rules,
 teams, schedule…) is **data**, edited from the admin UI — not code. Running a
 new edition is an admin task, not a redeploy.
 
-🔗 **Live:** https://neg-app-test.web.app
+🔗 **Live:** the address depends on the Firebase project you deploy to (`https://<project-id>.web.app`); see the section on deployment.
 
 ---
 
