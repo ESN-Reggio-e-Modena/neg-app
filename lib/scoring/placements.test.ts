@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { derivePlacements } from './placements';
+import { DEFAULT_CONFIG, type SportScoringConfig } from './types';
 import type { Match } from './_match-types';
 
 const mt = (stage: string, a: string, b: string, sa: number, sb: number, status: Match['status'] = 'finished'): Match => ({
@@ -52,5 +53,39 @@ describe('derivePlacements', () => {
     expect(p.get('qfLoser')).toBe(5);
     // qfWinner is in SF so it has a real placement (SF loser gets 3, not 5)
     expect(p.get('qfWinner')).not.toBe(5);
+  });
+
+  describe('sets-based sports', () => {
+    const SETS: SportScoringConfig = { ...DEFAULT_CONFIG, statType: 'sets' };
+    // Team A wins 2-1 in sets but loses 50-58 on total points.
+    const setsMatch = (stage: string, a: string, b: string): Match => ({
+      ...mt(stage, a, b, 50, 58),
+      sets: [{ scoreA: 25, scoreB: 20 }, { scoreA: 10, scoreB: 25 }, { scoreA: 15, scoreB: 13 }],
+    });
+
+    it('decides the final by sets won, not by total points', () => {
+      const p = derivePlacements([setsMatch('F', 'a', 'b')], ['a', 'b'], SETS);
+      expect(p.get('a')).toBe(1);
+      expect(p.get('b')).toBe(2);
+    });
+
+    it('decides the 3rd-place match and the semi-final losers by sets won', () => {
+      const third = derivePlacements([setsMatch('3rd', 'c', 'd')], ['c', 'd'], SETS);
+      expect(third.get('c')).toBe(3);
+      expect(third.get('d')).toBe(4);
+      const sf = derivePlacements([setsMatch('SF', 'e', 'f')], ['e', 'f'], SETS);
+      expect(sf.get('f')).toBe(3);
+      expect(sf.has('e')).toBe(false);
+    });
+
+    it('falls back to the scores when a sets-based match has no set data', () => {
+      const p = derivePlacements([mt('F', 'a', 'b', 3, 1)], ['a', 'b'], SETS);
+      expect(p.get('a')).toBe(1);
+    });
+
+    it('keeps using total points when the sport is not sets-based', () => {
+      const p = derivePlacements([setsMatch('F', 'a', 'b')], ['a', 'b']);
+      expect(p.get('b')).toBe(1);
+    });
   });
 });
