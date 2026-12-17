@@ -68,8 +68,8 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 | Test, lint, tipi verdi; copertura non inferiore | Sì | tabella «Prima e dopo» |
 | Accessibilità pagine pubbliche, senza dati | Sì | `a11y-check.mjs`: 0 problemi (9 pagine × 3 larghezze) |
 | Accessibilità e layout della console con dati | **Non verificabile** | serve account e Firestore |
-| Job CI «accessibilita» | **Non verificabile** | serve un push; YAML valido (`yaml.safe_load`), stesso comando provato in locale |
-| Prove delle regole sull'emulatore | **Non verificabile** | Java assente |
+| Job CI «accessibilita» | Sì | verde su GitHub nella PR n. 1 (2m19s), dopo il push; stesso comando provato in locale |
+| Prove delle regole sull'emulatore | Sì, solo su GitHub | verde nel job «Regole di sicurezza» della PR n. 1 (46s); in locale non eseguibile, Java assente |
 | Pronto per un nuovo progetto Firebase | **No, 2 punti aperti** | `.firebaserc:3`; regole di scrittura |
 
 ## Deviazioni dai criteri
@@ -82,4 +82,4 @@ Pagine pubbliche e `/admin/login` senza dati: nessuna violazione serious o criti
 
 ## Backlog
 
-Rifiniture minori dei controlli (il test delle funzioni duplicate non vede arrow function né funzioni indentate; il rilevatore di overflow non vede contenuto che esce a sinistra e usa un'attesa fissa di 1,5 s; il controllo di «build vecchia» ignora `public/` e `types/`; i test di `sport.helpers` non provano l'ordinamento per data né il caso a set; il test delle etichette non verifica che `htmlFor` e `id` coincidano; il test dei `catch` guarda solo `_hooks`; messaggio se manca axe-core; etichetta di `RulebookReference.tsx:68` non collegata; versioni di playwright/axe non fissate in `AGENTS.md`; job CI nuovo non citato nel README); test delle Functions; regole di scrittura per ruolo; `.firebaserc`; CSS delle pagine sport (con dati veri); `overflow-x` su `html, body`; duplicati `Empty` e `initials`; prova della console con emulatori (serve Java).
+Rifiniture minori dei controlli (il test delle funzioni duplicate non vede arrow function né funzioni indentate; il rilevatore di overflow non vede contenuto che esce a sinistra e usa un'attesa fissa di 1,5 s; il controllo di «build vecchia» ignora `public/` e `types/`; i test di `sport.helpers` non provano l'ordinamento per data né il caso a set; il test delle etichette non verifica che `htmlFor` e `id` coincidano; il test dei `catch` guarda solo `_hooks`; messaggio se manca axe-core; etichetta di `RulebookReference.tsx:68` non collegata; versioni di playwright/axe non fissate in `AGENTS.md`; job CI nuovo non citato nel README); test delle Functions; regole di scrittura per ruolo; `.firebaserc`; CSS delle pagine sport (con dati veri); `overflow-x` su `html, body`; duplicati `Empty` e `initials`; prova della console con emulatori in locale (serve Java).
