@@ -10,7 +10,6 @@
     "dev:emulators": "NEXT_PUBLIC_USE_EMULATORS=1 NEXT_PUBLIC_FIREBASE_API_KEY=fake-api-key NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-neg NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=demo-neg.appspot.com NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=000000000000 NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:0000000000000000 next dev",
     "emulators": "firebase emulators:start --only firestore,auth --project demo-neg",
     "build": "next build",
-    "start": "next start",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore --project demo-neg-rules \"vitest run --config vitest.rules.config.mts\"",
     "test:watch": "vitest",

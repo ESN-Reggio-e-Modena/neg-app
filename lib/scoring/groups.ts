@@ -19,7 +19,7 @@ export function isGroupStage(stage: string | undefined): boolean {
   return stageType(stage) === 'group';
 }
 
-export function groupLabel(stage: MatchStage): string {
+function groupLabel(stage: MatchStage): string {
   return stage.trim();
 }
 

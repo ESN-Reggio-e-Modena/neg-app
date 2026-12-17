@@ -1,5 +1,5 @@
 // Minimal structural types the pure engine needs, so it has zero app/build coupling.
-export type MatchStatus = 'upcoming' | 'live' | 'finished';
+type MatchStatus = 'upcoming' | 'live' | 'finished';
 export type MatchStage = string;
 export interface ScoreSet { scoreA: number; scoreB: number }
 export interface Match {

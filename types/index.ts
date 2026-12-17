@@ -65,7 +65,7 @@ export interface ScoreSet {
 //   - 'SF'  semi-final
 //   - 'F'   final
 //   - '3rd' 3rd-place playoff
-export type MatchStage = string;
+type MatchStage = string;
 
 export interface Match {
   id: string;
@@ -83,7 +83,7 @@ export interface Match {
 }
 
 // ─── Standings ───────────────────────────────────────────────────────────────
-export interface StandingRow {
+interface StandingRow {
   sectionId: string;
   points: number;
   breakdown: Record<string, number>; // sportId → points

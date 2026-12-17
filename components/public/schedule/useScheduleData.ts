@@ -11,9 +11,7 @@ import {
 } from '@/lib/time';
 import { computeDayLabel, type ScheduleEvent } from './helpers';
 
-export type { ScheduleEvent };
-
-export interface ScheduleDay {
+interface ScheduleDay {
   date: string;
   events: ScheduleEvent[];
   label: string;

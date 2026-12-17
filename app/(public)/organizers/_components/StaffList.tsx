@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
 import { inkOf } from '@/lib/sportTheme';
+import { initials } from '../organizers.helpers';
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 
@@ -16,17 +17,6 @@ interface StaffTeam {
   team: string;
   accentVar: string;
   members: StaffMember[];
-}
-
-/* ─── Helpers ───────────────────────────────────────────────────────────── */
-
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
 }
 
 /* ─── MemberCard (no role shown in staff section) ───────────────────────── */

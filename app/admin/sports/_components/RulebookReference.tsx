@@ -68,10 +68,11 @@ export default function RulebookReference({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {placements.map((p) => (
               <div key={p} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <label style={{ fontSize: '0.82rem', fontWeight: 600, width: 36, flexShrink: 0 }}>
+                <label htmlFor={`points-${p}`} style={{ fontSize: '0.82rem', fontWeight: 600, width: 36, flexShrink: 0 }}>
                   {ordinal(p)}
                 </label>
                 <input
+                  id={`points-${p}`}
                   type="number"
                   aria-label={`Points for ${ordinal(p)} place`}
                   className="form-input"

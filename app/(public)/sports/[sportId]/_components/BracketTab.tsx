@@ -7,7 +7,7 @@ import { Flag } from '@/components/public/Flag';
 import { Empty } from './Empty';
 import { buildPodium } from '../sport.helpers';
 
-export const BRACKET_STAGES: { key: ReturnType<typeof stageType>; label: string }[] = [
+const BRACKET_STAGES: { key: ReturnType<typeof stageType>; label: string }[] = [
   { key: 'PI',  label: 'Play-in' },
   { key: 'QF',  label: 'Quarter-finals' },
   { key: 'SF',  label: 'Semi-finals' },

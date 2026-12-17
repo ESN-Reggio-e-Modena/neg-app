@@ -12,7 +12,7 @@ import type { Sport, Section } from '@/types';
 import { deriveDrawLayout, type DrawLayout } from '../draw.helpers';
 import { useConfirm } from '@/app/admin/_components/FeedbackProvider';
 
-export type DrawFeedback = { kind: 'success' | 'error'; message: string };
+type DrawFeedback = { kind: 'success' | 'error'; message: string };
 
 export interface UseDrawReturn {
   editionId: string | null;

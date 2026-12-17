@@ -100,7 +100,8 @@ Per provare la console e salvare cose **senza toccare il progetto vero** si usan
 1. In un terminale: `npm run emulators`. Lascialo acceso; il pannello degli emulatori è su <http://127.0.0.1:4000>.
 2. In un secondo terminale: `npm run dev:emulators`. Apre il sito su <http://localhost:3000> collegato agli emulatori (usa valori finti scritti nello script: **non serve** `.env.local` e non lo cambia).
 3. Nel pannello → Authentication → «Add user»: crea un utente qualsiasi (per esempio `prova@example.com` con una password a tua scelta). Entra con quello su `/admin/login`.
-4. Apri `/admin/seed`, premi «Seed demo data» e conferma con «OK» nella finestra che compare: ora il sito ha sport, squadre e partite finte, e puoi provare tutta la console. È l'unico caso in cui `/admin/seed` è sicuro.
+4. Apri `/admin/seed`, premi «Seed demo data» e conferma con «Seed demo data» nella finestra che compare: ora il sito ha sport, squadre e partite finte, e puoi provare tutta la console. È l'unico caso in cui `/admin/seed` è sicuro.
+5. (Facoltativo) Con gli emulatori e `dev:emulators` accesi, `node scripts/smoke-emulators.mjs` crea da solo l'utente di prova, lancia il seed e controlla tutte le pagine pubbliche e della console a 360/768/1280 px con i dati caricati (axe, layout, errori in console, ricalcolo classifiche). Serve `npm install --no-save playwright@1.66.0 axe-core@4.14.1`. Scrive solo negli emulatori.
 Per spegnere tutto `Ctrl+C` nei due terminali. Il sito pubblicato e `npm run build` non sono mai collegati agli emulatori: lo script `dev:emulators` è l'unico che lo fa.
 
 ## Pubblicare
@@ -117,7 +118,6 @@ Qui non c'è la pubblicazione automatica: si pubblica a mano, da chi ha accesso 
 | `npm run test:watch` | Come `npm test`, ma si rilancia da solo a ogni modifica |
 | `npm run lint` | Controllo dello stile e delle regole del codice (ESLint) |
 | `npm run typecheck` | Controllo dei tipi (TypeScript) |
-| `npm run start` | Non funziona (il sito è un export statico). Per vedere la versione costruita: `npm run build`, poi `npx serve@latest out` |
 | `node functions/scripts/sync-shared.mjs` | Copia il motore di punteggio da `lib/scoring/` e i tipi da `types/` in `functions/src/_shared/`. `--help` spiega scopo, uso ed esempio |
 | `cd functions && npm run build` | Lancia la copia di sopra e controlla i tipi delle Functions |
 | `cd functions && npm run serve` | Prova le Functions con l'emulatore (serve la Firebase CLI) |
@@ -142,15 +142,17 @@ Si fa quasi tutta dalla console, senza cambiare il codice: segui [Running a new 
 | `npm run typecheck` | Controllo dei tipi |
 | `npm run build` | Costruzione del sito in `out/` (serve `.env.local` o i valori finti) |
 | `cd functions && npm run build` | Copia del motore e controllo dei tipi delle Functions |
-| `npm run test:rules` | Prova le regole di `firestore.rules` contro l'emulatore di Firestore. Serve **Java** e la Firebase CLI; non fa parte di `npm test` e gira su GitHub (`.github/workflows/ci.yml`). `npm test` ha già un controllo statico delle regole (`lib/firestoreRules.test.ts`) |
+| `node scripts/a11y-check.mjs` | Controlla accessibilità (axe) e layout a 360/768/1280 px delle pagine pubbliche e di `/admin/login` costruite in `out/`; serve `npm install --no-save playwright@1.66.0 axe-core@4.14.1`. Non vede la console con dati |
+| `node scripts/smoke-emulators.mjs` | Con emulatori e `dev:emulators` accesi: login, seed, ricalcolo classifiche e controllo di tutte le 16 pagine pubbliche e della console a 360/768/1280 px con i dati di prova (axe, layout, errori in console). Scrive solo negli emulatori; stessi strumenti di `a11y-check.mjs`. Non gira in CI |
+| `npm run test:rules` | Prova le regole di `firestore.rules` contro l'emulatore di Firestore. Serve **Java 21** e la Firebase CLI; non fa parte di `npm test` e gira su GitHub (`.github/workflows/ci.yml`). `npm test` ha già un controllo statico delle regole (`lib/firestoreRules.test.ts`) |
 
-A ogni modifica caricata su GitHub gli stessi controlli (lint, tipi, test, build del sito e delle Functions, prove delle regole) partono da soli. `npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
+A ogni modifica caricata su GitHub gli stessi controlli (lint, tipi, test, build del sito e delle Functions, prove delle regole, controllo di accessibilità e layout) partono da soli. `npm test`, `npm run lint` e `npm run typecheck` devono finire senza errori prima di salvare una modifica; prima di pubblicare lancia anche `npm run build`. Le pagine non hanno test automatici: dopo una modifica apri il sito e guardalo, da telefono e da computer.
 
 ## Limiti noti
 Cose che chi rivede il progetto deve sapere, dette senza giri di parole:
 - **Chiunque abbia un account Firebase può scrivere i dati.** Le regole (`firestore.rules`) fanno scrivere a ogni utente collegato, non solo agli organizzatori: va bene finché le credenziali le hanno solo persone fidate e la registrazione libera è spenta. Prima di aprirla va stretta (guida nel commento in cima al file).
-- **Le prove delle regole sull'emulatore non girano sul computer dove il progetto è stato preparato** (manca Java): girano su GitHub a ogni modifica (scheda *Actions*, lavoro «Regole di sicurezza»), e il primo giro, del 16 dicembre 2026, è passato. Per lanciarle a mano serve Java e `npm run test:rules`.
-- **Le pagine della console (`/admin`) non hanno prove automatiche** e stanno dietro il login: dopo una modifica vanno provate a mano.
+- **Le prove delle regole sull'emulatore richiedono Java 21** e la Firebase CLI: `npm run test:rules`. Se `java` non è nel PATH ma Java è installato con Homebrew: `export JAVA_HOME=$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home; export PATH="$JAVA_HOME/bin:$PATH"`. Girano anche su GitHub a ogni modifica (scheda *Actions*, lavoro «Regole di sicurezza»).
+- **La console (`/admin`) non è coperta dai controlli automatici di GitHub**: sta dietro il login e serve un database. In locale si prova con gli emulatori e `node scripts/smoke-emulators.mjs` (vedi «Prove in locale con dati finti»); dopo una modifica che tocca la console va comunque aperta e guardata a mano.
 - **Le pagine pubbliche degli sport esistono solo per gli id elencati in `lib/siteConfig.ts`.** Uno sport nuovo non ha pagina finché non si aggiunge il suo id (vedi «Nuova edizione»).
 - **Pagine degli sport, CSS sbagliato da sempre** (`app/(public)/sports/[sportId]/SportPageClient.css`, commento «KNOWN ISSUE»): una parentesi fuori posto fa valere a ogni larghezza regole pensate per il telefono. Non è stato corretto perché cambia l'aspetto su computer: va deciso guardando una pagina sport con dati veri.
 - **Circa 830 stili sono scritti dentro i componenti** (`style={{ … }}`) invece che in file CSS. Funziona, ma rende più difficile cambiare la grafica. I blocchi `<style>` interi sono invece già stati spostati in file `.css`.
@@ -188,7 +190,6 @@ Il sito segue il design system ESN (cartella `design-system`, regole in `DESIGN.
 | `⨯ Another next dev server is already running.` | C'è già un `npm run dev` acceso in un altro terminale: usa quello (l'indirizzo è scritto nel messaggio) oppure chiudilo con `Ctrl+C` |
 | Porta 3000 occupata da un altro programma | `npm run dev -- -p 3001` |
 | `Page "/(public)/sports/[sportId]/page" is missing param … in "generateStaticParams()"` in locale, oppure la pagina di uno sport dà 404 sul sito | L'id di quello sport non è tra quelli di `SITE.sportPageIds` in `lib/siteConfig.ts`: vedi «Nuova edizione» |
-| `"next start" does not work with "output: export"` | È normale: per vedere la versione costruita usa `npm run build` e poi `npx serve@latest out` |
 | `src/index.ts(…): error TS2307: Cannot find module './_shared'` (nelle Functions) | Manca la copia del motore di punteggio: `node functions/scripts/sync-shared.mjs` oppure `cd functions && npm run build` |
 | Nella console esce «Invalid email or password.» | L'account deve esistere in Firebase console → Authentication → Users: crealo lì e riprova |
 | `command not found: next` o `Cannot find module` | Lancia `npm install` nella cartella del progetto (e in `functions/` per le Functions) |
@@ -330,14 +331,13 @@ lib/
   siteConfig.ts      Single customisation point: site name, organiser, fallbacks, sport page ids
   useEscapeKey.ts    Esc closes menus and dialogs
   time.ts            Deterministic date/time formatting helpers
-  hooks.ts           useEditionData() realtime-subscription hook
   scoring/           Pure, unit-tested scoring engine (points, standings,
                      group advancement, placements, tie-breaks…)
 functions/
   src/index.ts       Cloud Function: recompute standings on any match write
   src/_shared/       COPY of lib/scoring + types/index.ts (domain.ts), used server-side (see note below)
 firestore.rules      Security rules (checked by lib/firestoreRules.test.ts and, on GitHub, by tests/rules/ on the emulator)
-.github/workflows/ci.yml  Lint, typecheck, tests, builds and rules tests on every push / pull request
+.github/workflows/ci.yml  Lint, typecheck, tests, builds, rules tests and accessibility/layout check on every push / pull request
 SECURITY.md / CONTRIBUTING.md  How to report a problem / how to contribute
 firebase.json        Hosting / Functions / Firestore / emulators config (npm run emulators)
 types/index.ts       Shared TypeScript types (Edition, Sport, Section, Match…)

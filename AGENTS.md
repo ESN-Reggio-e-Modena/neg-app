@@ -37,7 +37,7 @@ lib/time.ts          Deterministic date/time formatting (no new Date(iso) parsin
 types/index.ts       Shared domain types (Edition, Sport, Section, Match, Standings…)
 functions/src/       Cloud Function: standings recompute on match writes
 firestore.rules      Security rules (public read, signed-in write)
-.github/workflows/ci.yml  CI: lint, typecheck, test, build, rules tests
+.github/workflows/ci.yml  CI: lint, typecheck, test, build, rules tests, accessibility/layout check
 ```
 
 Route-local code lives beside its route: `page.tsx` plus `_components/` and
@@ -96,11 +96,14 @@ npm ci                # install exactly what package-lock.json says (Node 22, se
 npm run lint          # ESLint (includes eslint-plugin-react-compiler rules)
 npm test              # Vitest unit tests (scoring engine + helper modules + lib/structure.test.ts)
 npm run typecheck     # tsc --noEmit
-npm run test:rules    # firestore.rules on the emulator (needs Java; also runs on GitHub)
+npm run test:rules    # firestore.rules on the emulator (needs Java 21 + Firebase CLI; also runs on GitHub)
 npm run dev           # dev server (needs .env.local, see README)
+npm run emulators     # local Firebase emulators + npm run dev:emulators in a second terminal to exercise /admin with fake data
 node functions/scripts/sync-shared.mjs   # after touching lib/scoring/
 cd functions && npm run build            # sync + typecheck functions
 ```
+
+There is no `start` script: the app is a static export. Preview a build with `npx serve out`.
 
 Build (static export → `./out`). It needs Firebase values: the real ones in `.env.local`, or these fake
 ones, which make the site open empty and never touch real data (this is what CI uses; exits 0):
@@ -116,12 +119,16 @@ Accessibility and layout of the public pages (axe + horizontal overflow at 360/7
 The tools are not in `package.json`; install them on demand (Google Chrome is used locally, Chromium in CI):
 
 ```bash
-npm install --no-save playwright axe-core
+npm install --no-save playwright@1.66.0 axe-core@4.14.1
 node scripts/a11y-check.mjs      # exits 1 on any serious/critical violation or overflow; --help explains
 ```
 
 `lint`, `typecheck`, and `test` are all gates — all three must be green. The a11y check does not see
 `/admin` beyond the login page (it needs data and an account): `lib/structure.test.ts` covers form labels there.
+For the console and the sport pages with data, run the Firebase emulators (`npm run emulators`, then
+`npm run dev:emulators` and `/admin/seed` in the browser — emulator only, see README). With both running,
+`node scripts/smoke-emulators.mjs` creates a fake emulator user, seeds, recomputes standings and checks all
+16 public + admin routes at 360/768/1280 px (axe, overflow, console errors, route content); it writes only to the emulator.
 
 ## How to add a module
 

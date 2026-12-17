@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useCurrentEdition } from '@/lib/edition';
+import { initials } from '../organizers.helpers';
 
 /* ─── Fallback OC data (used when edition.organizers is absent/empty) ────
    No photo paths: the assets aren't shipped, so omitting them renders the
@@ -15,17 +16,6 @@ const FALLBACK_OC = [
   { name: 'Andrea Damone', role: 'First Contact Centre' },
   { name: 'Gaia Dalfino', role: 'First Contact Centre' },
 ];
-
-/* ─── Helpers ───────────────────────────────────────────────────────────── */
-
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
-}
 
 /* ─── MemberCard ─────────────────────────────────────────────────────────── */
 

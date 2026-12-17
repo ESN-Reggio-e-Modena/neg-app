@@ -5,7 +5,6 @@ import {
   getDoc,
   setDoc,
   addDoc,
-  updateDoc,
   deleteDoc,
   query,
   where,
@@ -13,8 +12,6 @@ import {
   limit,
   onSnapshot,
   writeBatch,
-  Timestamp,
-  serverTimestamp,
   QuerySnapshot,
   DocumentData,
 } from 'firebase/firestore';
@@ -28,7 +25,6 @@ export {
   getDoc,
   setDoc,
   addDoc,
-  updateDoc,
   deleteDoc,
   query,
   where,
@@ -36,8 +32,6 @@ export {
   limit,
   onSnapshot,
   writeBatch,
-  Timestamp,
-  serverTimestamp,
   db,
 };
 export type { QuerySnapshot, DocumentData };
