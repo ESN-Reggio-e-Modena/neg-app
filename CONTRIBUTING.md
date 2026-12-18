@@ -1,9 +1,13 @@
-# Come contribuire
+# Contributing
 
-Questo progetto è il sito e la console dei National Erasmus Games. Chi scrive di solito non è uno sviluppatore: va bene, il README spiega tutto in italiano semplice.
+This project is a public template for a multi-sport tournament website and
+admin console (National Erasmus Games / ESN). Organisers may not be developers:
+`README.it.md` is the plain-Italian guide for them, while this file and the
+other docs are in English.
 
-## Prima di proporre una modifica
-Lancia i tre controlli e controlla che finiscano **senza errori**:
+## Before proposing a change
+
+Run the three gates and make sure they finish **without errors**:
 
 ```bash
 npm test
@@ -11,32 +15,57 @@ npm run lint
 npm run typecheck
 ```
 
-Se hai toccato il motore di punteggio (`lib/scoring/`) o le Cloud Functions, lancia anche `node functions/scripts/sync-shared.mjs` e `cd functions && npm run build`. Su GitHub gli stessi controlli partono da soli a ogni modifica.
-
-## Regole del progetto
-Stanno in [CLAUDE.md](CLAUDE.md) (in italiano) e [AGENTS.md](AGENTS.md) (in inglese). Le più importanti:
-- niente segreti, chiavi di servizio o dati personali nel codice, nei test o nei commit;
-- non allentare `firestore.rules`;
-- il motore di punteggio (`lib/scoring/`) si cambia solo con i test;
-- i colori vengono solo dai token ESN, mai scritti a mano.
-
-## Messaggi di commit
-In italiano, chiari: che cosa cambia e perché. Un commit per argomento.
-
-## L'indirizzo email nei commit
-Ogni commit porta l'email di chi l'ha fatto, e resta nella storia per sempre. Usa l'indirizzo «noreply» di GitHub (in GitHub: Settings → Emails, l'indirizzo che finisce con `users.noreply.github.com`) e impostalo nel repository:
+If you touched the scoring engine (`lib/scoring/`) or the Cloud Functions, also
+run:
 
 ```bash
-git config user.email "<email-noreply>"
+node functions/scripts/sync-shared.mjs
+cd functions && npm run build && npm test
 ```
 
-## Togliere un'email dalla storia (solo chi gestisce il repository)
-Se un indirizzo personale è finito nei commit vecchi, l'unico modo per toglierlo è **riscrivere la storia**. È un'operazione distruttiva: la fa solo chi gestisce il repository, con una copia di sicurezza, e dopo tutti devono clonare di nuovo il progetto.
+If you changed `firestore.rules`, run `npm run test:rules` (needs Java 21 and
+the Firebase CLI). Before deploying, also run `npm run build`. GitHub runs the
+same checks on every push and pull request (see `.github/workflows/ci.yml`).
 
-1. Fai una copia di sicurezza: `git clone --mirror <indirizzo-del-repository> copia-di-sicurezza.git`.
-2. In una cartella a parte scrivi un file `mappa.txt` con una riga per ogni indirizzo da sostituire, nel formato `Nome Cognome <email-noreply> <vecchia-email>`.
-3. Con [`git filter-repo`](https://github.com/newren/git-filter-repo) lancia `git filter-repo --mailmap mappa.txt` dentro un clone nuovo.
-4. Controlla il risultato: `git log --format='%ae' | sort -u` deve mostrare solo gli indirizzi voluti.
-5. Pubblica con `git push --force --all` e avvisa chi lavora sul progetto di clonarlo di nuovo.
+## Project rules
 
-Anche così, le copie e i fork già fatti prima conservano la vecchia storia.
+They live in [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md). The essentials:
+
+- no secrets, service-account keys or personal data in code, tests or commits;
+- do not loosen `firestore.rules` — writes require the `admin` custom claim;
+- change the scoring engine only with tests, then sync it to Functions;
+- colours come only from ESN tokens, never hand-written hex/rgb values.
+
+## Commit messages
+
+Clear and scoped: what changes and why. One topic per commit.
+
+## The email address in commits
+
+Every commit carries its author's email and it stays in history. Use your
+GitHub **noreply** address (GitHub → Settings → Emails; it ends with
+`users.noreply.github.com`) and set it in the repository:
+
+```bash
+git config user.email "<github-noreply-address>"
+```
+
+From GitHub's web UI you can also enable **Keep my email addresses private** so
+commits made in the browser use the noreply address.
+
+## Removing an email from history (repository maintainers only)
+
+If a personal address is already in old commits, the only way to remove it is
+to **rewrite history**. It is destructive: only a maintainer should do it, with
+a backup copy, and everyone must clone again afterwards.
+
+1. Make a safety copy: `git clone --mirror <repo-url> backup.git`.
+2. In a separate folder write a `mailmap.txt` with one line per address to
+   replace, in the format `Full Name <noreply-address> <old-address>`.
+3. Inside a fresh clone, run [`git filter-repo`](https://github.com/newren/git-filter-repo)
+   with `git filter-repo --mailmap mailmap.txt`.
+4. Check the result: `git log --format='%ae' | sort -u` must show only the
+   addresses you want.
+5. Publish with `git push --force --all` and tell collaborators to re-clone.
+
+Existing clones and forks made before the rewrite keep the old history.

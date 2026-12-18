@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// Standard del repository che una revisione si aspetta: una sola versione di Node e i file di base presenti.
-// Nessuna rete e nessuna scrittura.
+// Standards every review expects: one Node version, base repo files, a safe template configuration.
+// No network, no writes.
 const RADICE = fileURLToPath(new URL('..', import.meta.url));
 const leggi = (p: string) => readFileSync(RADICE + p, 'utf8');
 type Pacchetto = { engines?: { node?: string }; devDependencies?: Record<string, string> };
@@ -22,7 +22,7 @@ describe('controlli automatici (GitHub Actions)', () => {
   it('usa la versione di Node di .nvmrc e lancia i controlli', () => {
     const f = leggi(FLUSSO);
     expect(f).toContain('node-version-file: .nvmrc');
-    for (const comando of ['npm ci', 'npm run lint', 'npm run typecheck', 'npm test', 'npm run build', 'firebase-tools']) {
+    for (const comando of ['npm ci', 'npm run lint', 'npm run typecheck', 'npm test', 'npm run build', 'npm test --prefix functions', 'firebase-tools']) {
       expect(f, comando).toContain(comando);
     }
   });
@@ -42,14 +42,36 @@ describe('file standard del repository', () => {
       expect(leggi(f), f).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     }
   });
-  it('.impeccable/ (strumento personale) è ignorato da git', () => {
-    expect(leggi('.gitignore')).toMatch(/^\.impeccable\/$/m);
+  it('.env.local e le chiavi di servizio restano ignorati da git', () => {
+    const g = leggi('.gitignore');
+    expect(g).toMatch(/^\.env\*$/m);
+    expect(g).toMatch(/^\*-firebase-adminsdk-\*\.json$/m);
+  });
+});
+
+describe('configurazione da template', () => {
+  it('.firebaserc usa il progetto finto demo-neg, non un progetto reale', () => {
+    const rc = JSON.parse(leggi('.firebaserc')) as { projects?: { default?: string } };
+    expect(rc.projects?.default).toBe('demo-neg');
+  });
+  it('il README principale è in inglese e spiega come usare il template', () => {
+    const r = leggi('README.md');
+    expect(r).toContain('Use this template');
+    expect(existsSync(RADICE + 'README.it.md')).toBe(true);
+  });
+  it('i documenti non rimandano al vecchio progetto o a dati interni', () => {
+    for (const f of ['README.md', 'README.it.md', 'CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/ARCHITECTURE.md', 'docs/FEATURES.md', 'docs/QUALITY.md']) {
+      expect(leggi(f), f).not.toMatch(/neg-app-test|Cesenatico|audit\.md|docs\/superpowers|scripts\/neg2026/);
+    }
   });
 });
 
 describe('documenti', () => {
   it('i file citati nei documenti esistono (nessun rimando a file spostati o cancellati)', () => {
-    const documenti = ['README.md', 'RULES.md', 'CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/ARCHITECTURE.md', 'docs/FEATURES.md'];
+    const documenti = [
+      'README.md', 'README.it.md', 'RULES.md', 'CLAUDE.md', 'AGENTS.md',
+      'CONTRIBUTING.md', 'SECURITY.md', 'docs/ARCHITECTURE.md', 'docs/FEATURES.md', 'docs/QUALITY.md',
+    ];
     const mancanti: string[] = [];
     for (const doc of documenti) {
       // `_shared` è generato da sync-shared.mjs e non è in git: non si controlla.

@@ -13,10 +13,10 @@ guards the behavior.
 | Sport cards grid | `components/public/SportCards.tsx` | played/live counts per sport | `lib/scoring.getGroupLabels` | — |
 | Schedule day groups | `app/(public)/schedule/page.tsx` → `components/public/schedule/` | `computeDayLabel`, event mapping in `helpers.ts` | `useScheduleData` (grouping), `lib/time.parseDateKey` | `components/public/schedule/helpers.test.ts` |
 | Per-sport page (tabs) | `app/(public)/sports/[sportId]/page.tsx` → `SportPageClient.tsx` | tab switch; data in `_hooks/useSportData.ts` | `useEditionData`, scoring engine, `sport.helpers.ts` | `sport.helpers.test.ts` |
-| ├ Group standings tab | `_components/GroupStandingsTab.tsx` | `computeGroupStandings`, tie-break display helpers | scoring engine | via engine tests |
-| ├ Bracket tab | `_components/BracketTab.tsx` | SF/F/3rd lookup, `'TBD'`/`'BYE'` rendering | scoring engine (`stageType`) | via engine tests |
+| ├ Group standings tab | `_components/GroupStandingsTab.tsx` | `computeGroupStandings`, tie-break display helpers | scoring engine, shared `Empty` | via engine tests |
+| ├ Bracket tab | `_components/BracketTab.tsx` | SF/F/3rd lookup, `'TBD'`/`'BYE'` rendering | scoring engine (`stageType`), shared `Empty` | via engine tests |
 | └ Rules tab | `_components/RulesTab.tsx` | PDF link resolution `getSportRulesPdf` | edition doc | — |
-| Overall leaderboard | `app/(public)/overall/page.tsx` | reads saved standings; NEG legend | `subscribeStandings` | engine `overall.test.ts` |
+| Overall leaderboard | `app/(public)/overall/page.tsx` | reads saved standings; NEG legend | `subscribeStandings`, shared `Empty` | engine `overall.test.ts` |
 | Organizers | `app/(public)/organizers/` | static lists from edition doc | edition doc | — |
 
 ## Admin console (`app/admin/`, gated by `app/admin/layout.tsx` auth redirect)
@@ -32,7 +32,7 @@ guards the behavior.
 | Group draw | `draw/page.tsx`, `_hooks/useDraw.ts`, `_components/DrawSlotGrid.tsx`, `draw.helpers.ts` | slot layout derived from the sport doc's groups + assigned sections (`deriveDrawLayout`); duplicate detection; randomize | `draws/{editionId}` (slot id → section), then rewrites matching placeholder team IDs in matches | `draw.helpers.test.ts` |
 | Match scheduling + scores | `matches/page.tsx`, `_hooks/{useMatchesData,useMatchForm,useInlineScore}.ts`, `matches.helpers.ts` | stage vocabulary (`KNOCKOUT_STAGES`), set-score editor, filters | `matches/{id}`, triggers recompute | `matches.helpers.test.ts` |
 | Standings admin | `standings/page.tsx`, `standings.helpers.ts` | manual recompute button, per-sport tables | `standings/{editionId}` | `standings.helpers.test.ts` |
-| Demo seed | `seed/page.tsx` → `seed/seed.ts` | full 2026 dataset create/wipe | everything under `2026` | — |
+| Demo seed | `seed/page.tsx` → `seed/seed.ts` | fictional demo dataset create/wipe, edition id `demo` | everything under `demo` | — |
 | Audit log viewer | `audit/page.tsx` | read-only table of latest entries, before/after JSON diff | reads `auditLog` via `getAuditLog(100)` | — |
 
 Every admin mutation above also calls `logAdminAction(...)` after success →
@@ -49,7 +49,8 @@ append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
 | Final placements + NEG points | `lib/scoring/placements.ts`, `points.ts`, `noId.ts` | rulebook cascade/tie rules | `placements*.test.ts`, `points.test.ts`, `noId.test.ts` |
 | Standings assembly | `lib/scoring/standings.ts`, `overall.ts` | per-sport + overall rows | `standings.test.ts`, `overall.test.ts` |
 | Client recompute | `lib/recomputeStandings.ts` | thin save wrapper over the engine | covered by engine tests |
-| Server safety net | `functions/src/index.ts` (`onMatchWrite`) | recompute + write the knockout plan on any match write | — |
+| Server safety net | `functions/src/index.ts` (`onMatchWrite`), `functions/src/recompute.ts` | recomputes standings + writes the knockout plan on any match write | `functions/test/recompute.test.ts` |
+| Admin claim tool | `scripts/grant-admin.mjs` | grants/revokes the `admin` custom claim; `--emulator` for local Auth | manual; `--help` |
 
 ## Cross-cutting
 
@@ -62,10 +63,11 @@ append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
   create/update/delete/set-current/apply-draw/seed/wipe. Read side:
   `/admin/audit` (one-shot query, no live listener).
 - **Domain types**: `types/index.ts`; copied to `functions/src/_shared/domain.ts` by
-  `sync-shared.mjs` and imported by `functions/src/index.ts`.
+  `sync-shared.mjs` and imported by `functions/src/index.ts` and `functions/src/recompute.ts`.
 - **Console dialogs and notices**: `app/admin/_components/Modal.tsx`,
   `FeedbackProvider.tsx` (`useConfirm`, `useNotify`); tested in `confirmQueue.test.ts`,
   `modal.helpers.test.ts`; rules enforced by `lib/structure.test.ts`.
 - **Checks on every change**: `.github/workflows/ci.yml` (lint, typecheck, test, build,
-  Functions build, rules on the emulator: `npm run test:rules`, accessibility/layout of
-  the built public pages and `/admin/login`: `node scripts/a11y-check.mjs`).
+  Functions build and tests, rules on the emulator: `npm run test:rules`,
+  accessibility/layout of the built public pages and `/admin/login`:
+  `node scripts/a11y-check.mjs`). Details in `docs/QUALITY.md`.

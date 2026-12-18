@@ -48,23 +48,13 @@ next-env.d.ts
 .firebase/
 firebase-debug.log
 firebase-debug.*.log
-*-handoff/
-
-# internal build artifacts (specs/plans) — keep out of the public repo
-docs/superpowers/
-
-# one-off 2026 data loader (contains admin creds + manifest) — never publish
-scripts/neg2026/
 
 # logs (emulators, npm, builds)
 *.log
 
-# local Claude Code settings (personal; not for the repo)
+# local editor / assistant settings (personal)
 .claude/settings.local.json
 
 # service-account keys: never commit (the NEXT_PUBLIC_* web config is public, these keys are not)
 *-firebase-adminsdk-*.json
 serviceAccount*.json
-
-# strumento personale di controllo della grafica (configurazione locale)
-.impeccable/

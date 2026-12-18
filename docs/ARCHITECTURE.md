@@ -11,7 +11,8 @@ and the decisions behind them.
 | Admin console | `app/admin/` | Authenticated CRUD over Firestore |
 | Scoring engine | `lib/scoring/` | Pure computation: points, standings, advancement, placements |
 | Data access | `lib/firestore/` | Every Firestore read/write, one module per collection |
-| Cloud Function | `functions/src/index.ts` | Server-side standings recompute safety net |
+| Cloud Function | `functions/src/index.ts`, `functions/src/recompute.ts` | Server-side standings recompute + knockout assignment safety net |
+| Admin claim tooling | `scripts/grant-admin.mjs` | Grants/revokes the `admin` custom claim used by rules |
 
 ## Dependency direction
 
@@ -65,9 +66,10 @@ server at request time; results appear live without redeploying.
 3. For match writes, the same hook calls `recomputeAndSaveStandings(...)`
    (`lib/recomputeStandings.ts`): engine computes new standings client-side and saves
    them to `standings/{editionId}` so every connected viewer updates instantly.
-4. Independently, the `onMatchWrite` Cloud Function recomputes server-side as a
-   safety net, and auto-assigns knockout team IDs once inputs are decided
-   (`computeSFSeedings` / `computeFinalSeedings`).
+4. Independently, the `onMatchWrite` Cloud Function calls `recomputeEdition(...)`
+   (`functions/src/recompute.ts`) as a safety net: it auto-assigns knockout team
+   IDs once inputs are decided (`planKnockoutAssignments`) and recomputes standings.
+   `functions/test/recompute.test.ts` covers it with an in-memory Firestore fake.
 
 ### 4. Group draw
 
@@ -92,14 +94,17 @@ seeds SF/F/3rd as results come in.
 - `lib/sportTheme.ts`, `lib/flags.ts` — pure lookups (theme per sport name,
   flag emoji → ISO code).
 - `types/index.ts` — domain shapes shared by browser code. `sync-shared.mjs` also
-  copies it to `functions/src/_shared/domain.ts`, which `functions/src/index.ts`
-  imports: one definition, no hand-kept duplicate.
+  copies it to `functions/src/_shared/domain.ts`, which `functions/src/recompute.ts`
+  and `functions/src/index.ts` import: one definition, no hand-kept duplicate.
 - `app/admin/_components/` — `Modal` (role=dialog, focus trap, Esc, scroll lock) and
   `FeedbackProvider` (`useConfirm()`, `useNotify()`); the console never uses the
   browser's `confirm()` / `alert()`. `lib/useEscapeKey.ts` closes the mobile menus.
-- `lib/structure.test.ts`, `lib/repoStandards.test.ts`, `lib/firestoreRules.test.ts` —
-  guard tests (no `confirm`/`alert`, no `<style>` blocks, no organiser emails on public
-  pages, standard repo files, Node version, CI workflow, shape of the security rules).
+- `components/public/Empty.tsx` — shared empty state for public pages.
+- `lib/structure.test.ts`, `lib/repoStandards.test.ts`, `lib/firestoreRules.test.ts`,
+  `lib/edition-agnostic.test.ts`, `lib/design.test.ts` — guard tests (no
+  `confirm`/`alert`, no `<style>` blocks, no organiser emails on public pages,
+  standard repo files, Node version, CI workflow, shape of the security rules,
+  template hygiene, ESN design rules, no real edition data in code).
 
 ## Decisions worth knowing
 
@@ -107,12 +112,19 @@ seeds SF/F/3rd as results come in.
   because all reads are client-side Firestore subscriptions.
 - **Data, not code, per edition.** City, dates, venues, organisers, partners,
   rules PDF, points table — all live in `editions/{id}`; components fall back
-  to sensible defaults when fields are absent.
+  to sensible defaults when fields are absent. The demo seed (`/admin/seed`)
+  is fictional and scoped to edition id `demo`.
 - **Engine duplication is deliberate.** `lib/scoring` (and `types/index.ts`) must build
   without the functions toolchain and vice versa; the sync script copies them into
   `functions/src/_shared/` (generated, git-ignored). Tests run against the client copy.
-- **One security role.** Any signed-in user may write everything (see
-  `firestore.rules` header for the hardening checklist before public sign-up).
+- **One admin role via custom claim.** Public reads; writes and audit-log reads
+  require `request.auth.token.admin == true` in `firestore.rules`. The claim is
+  granted with `scripts/grant-admin.mjs` (Application Default Credentials for
+  real projects, emulator REST with `--emulator`).
+- **Template configuration.** `lib/siteConfig.ts` holds site name, organiser,
+  fallbacks and the sport page ids; `.firebaserc` defaults to the placeholder
+  project `demo-neg`. Branding assets are ESN-owned and the MIT licence does not
+  cover them (see README).
 - **Placeholder sentinels.** `'TBD'` and `'BYE'` are written by the seed and
   knockout flow; `slot-*` may appear in pre-draw/imported datasets. The
   engine's `isRealTeam()` treats all three as "not a team", while individual
