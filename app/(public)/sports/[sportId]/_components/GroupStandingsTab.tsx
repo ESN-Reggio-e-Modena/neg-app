@@ -4,7 +4,7 @@ import { computeGroupStandings, getGroupLabels, groupColumns, groupDiffAndFor, s
 import type { Match, Sport, Section } from '@/types';
 import { Flag } from '@/components/public/Flag';
 import { FormSquares } from './FormSquares';
-import { Empty } from './Empty';
+import { Empty } from '@/components/public/Empty';
 import { getRecentForm } from '../sport.helpers';
 
 export function GroupStandingsTab({ sport, sportMatches, sectionMap, advancing }: { sport: Sport; sportMatches: Match[]; sectionMap: Map<string, Section>; advancing: Set<string> }) {

@@ -168,7 +168,7 @@ export default function AdminLoginPage() {
           fontSize: '0.8125rem',
           color: 'color-mix(in srgb, var(--neg-white) 75%, transparent)',
         }}>
-          Restricted access — ESN Italy organisers only
+          Restricted access — organisers only
         </p>
       </div>
     </div>

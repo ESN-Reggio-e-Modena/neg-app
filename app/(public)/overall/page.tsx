@@ -9,6 +9,7 @@ import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Standings, Section, Sport } from '@/types';
 import { emojiToIso, flagLabel } from '@/lib/flags';
 import { rulesLink } from '@/lib/siteConfig';
+import { Empty } from '@/components/public/Empty';
 import './page.css';
 
 function ordinal(n: number): string {
@@ -225,16 +226,6 @@ function PointsLegend({ pointsTable, rules }: { pointsTable: Record<number, numb
   );
 }
 
-
-function Empty({ title, body }: { title: string; body: string }) {
-  return (
-    <div style={{ padding: '80px 0', borderTop: '1px solid var(--neg-line)', borderBottom: '1px solid var(--neg-line)', textAlign: 'center' }}>
-      <div className="eyebrow eyebrow--mute" style={{ marginBottom: 16 }}>No data yet</div>
-      <h2 style={{ fontSize: '1.5rem', margin: '0 0 10px' }}>{title}</h2>
-      <p style={{ color: 'var(--neg-mute)', maxWidth: 440, margin: '0 auto', fontSize: '0.95rem' }}>{body}</p>
-    </div>
-  );
-}
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div style={{ maxWidth: 720, margin: '0 auto', padding: '120px 32px', textAlign: 'center' }}>{children}</div>;

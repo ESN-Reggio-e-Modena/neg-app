@@ -517,9 +517,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:fo
   .home-section { padding: 56px 16px; }
 }
 
-/* Prevent horizontal overflow from long words */
-html, body { overflow-x: hidden; }
-
 /* ─── Admin responsive utilities ─────────────────────────────────────────── */
 .admin-shell {
   display: flex;

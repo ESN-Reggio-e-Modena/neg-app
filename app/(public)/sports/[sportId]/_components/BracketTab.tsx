@@ -4,7 +4,7 @@ import { stageType, matchOutcome, sportConfigOf } from '@/lib/scoring';
 import type { StatType } from '@/lib/scoring';
 import type { Match, Section } from '@/types';
 import { Flag } from '@/components/public/Flag';
-import { Empty } from './Empty';
+import { Empty } from '@/components/public/Empty';
 import { buildPodium } from '../sport.helpers';
 
 const BRACKET_STAGES: { key: ReturnType<typeof stageType>; label: string }[] = [
