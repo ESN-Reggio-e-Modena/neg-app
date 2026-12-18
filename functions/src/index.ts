@@ -1,60 +1,11 @@
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore, Firestore } from 'firebase-admin/firestore';
-import {
-  computeStandings,
-  planKnockoutAssignments,
-} from './_shared';
-// Domain types: generated copy of /types/index.ts (see scripts/sync-shared.mjs).
-import type { Match, Sport, Section, Edition } from './_shared/domain';
+import { getFirestore } from 'firebase-admin/firestore';
+import { recomputeEdition } from './recompute';
+import type { Match } from './_shared/domain';
 
 initializeApp();
-
-// ─── Auto-assign knockout team IDs for one edition ───────────────────────────
-// What to change is decided by the pure engine (planKnockoutAssignments); this only writes it.
-async function autoAssignEditionKnockouts(
-  db: Firestore,
-  matches: Match[],
-  sports: Sport[],
-): Promise<void> {
-  const updates = planKnockoutAssignments(matches, sports);
-  if (updates.length === 0) return;
-  const batch = db.batch();
-  for (const { id, teamAId, teamBId } of updates) {
-    batch.update(db.collection('matches').doc(id), { teamAId, teamBId });
-  }
-  await batch.commit();
-  logger.info(`Auto-assigned ${updates.length} knockout team(s)`);
-}
-
-// ─── Recompute standings for one edition ──────────────────────────────────────
-async function recomputeEdition(editionId: string): Promise<void> {
-  const db = getFirestore();
-  const [matchSnap, sportSnap, sectionSnap, editionSnap] = await Promise.all([
-    db.collection('matches').where('editionId', '==', editionId).get(),
-    db.collection('sports').where('editionId', '==', editionId).get(),
-    db.collection('sections').where('editionId', '==', editionId).get(),
-    db.collection('editions').doc(editionId).get(),
-  ]);
-
-  const matches = matchSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Match);
-  const sports = sportSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Sport);
-  const sections = sectionSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Section);
-  const edition = editionSnap.exists
-    ? ({ id: editionSnap.id, ...editionSnap.data() } as Edition)
-    : undefined;
-
-  await autoAssignEditionKnockouts(db, matches, sports);
-
-  const standings = computeStandings(matches, sports, sections, { pointsTable: edition?.pointsTable });
-  await db.collection('standings').doc(editionId).set(standings, { merge: true });
-  logger.info(`Recomputed standings for edition ${editionId}`, {
-    editionId,
-    matchCount: matches.length,
-    finishedCount: matches.filter((m) => m.status === 'finished').length,
-  });
-}
 
 // ─── Trigger: any match write ─────────────────────────────────────────────────
 // This is the server-side safety net. The admin UI also recomputes client-side
@@ -69,7 +20,7 @@ export const onMatchWrite = onDocumentWritten('matches/{matchId}', async (event)
     return;
   }
   try {
-    await recomputeEdition(editionId);
+    await recomputeEdition(getFirestore(), editionId);
   } catch (e) {
     logger.error('Recompute failed', { editionId, error: e instanceof Error ? e.message : String(e) });
     throw e;
