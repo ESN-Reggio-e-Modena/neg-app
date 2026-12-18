@@ -1,23 +1,26 @@
 // End-to-end smoke test against the Firebase emulators: login, seed demo data through
 // the admin UI, recompute standings, then check every public + admin route with data at
-// 360/768/1280 px (axe-core serious/critical, horizontal overflow, console errors).
+// 360/768/1280 px (axe-core serious/critical, clipped content, console errors).
 // Needs `npm run emulators` + `npm run dev:emulators` running and, installed on demand,
 // `npm install --no-save playwright@1.66.0 axe-core@4.14.1`.
-// Writes ONLY to the local emulators (demo edition 2026): never point it at real Firebase.
-/* global document, window, getComputedStyle, axe */
+// Refuses to seed unless the browser is really talking to the local emulators
+// (127.0.0.1:9099 auth and 127.0.0.1:8080 Firestore): it never writes to real Firebase.
+/* global document, axe */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { AXE_TAGS, clippedContent } from './browser-checks.mjs';
 
 const HELP = `smoke-emulators.mjs: prova il sito e la console con gli emulatori Firebase
 
 Scopo
   Si collega al sito locale collegato agli emulatori (npm run dev:emulators), crea un
   utente finto nell'emulatore Auth (smoke@example.com), entra nella console, lancia il
-  seed dei dati di prova dall'interfaccia e controlla tutte le pagine pubbliche e della
-  console a 360, 768 e 1280 px con i dati caricati: axe-core (WCAG 2.0/2.1 A e AA),
-  scorrimento orizzontale, errori in console e flusso di ricalcolo classifiche.
-  Scrive SOLO nell'emulatore (edizione demo 2026): non usarlo con un sito collegato a
-  Firebase vero.
+  seed dei dati di prova dall'interfaccia e controlla 16 route (tutte le pagine pubbliche
+  e la console; login e seed fanno parte del flusso) a 360, 768 e 1280 px con i dati
+  caricati: axe-core (WCAG 2.0/2.1 A e AA), contenuto oltre i bordi, errori in console e
+  ricalcolo classifiche. Prima di scrivere verifica che il sito stia davvero usando gli
+  emulatori (richieste verso 127.0.0.1:9099 e 127.0.0.1:8080): altrimenti si ferma senza
+  toccare nulla. Scrive SOLO nell'emulatore (edizione demo 2026).
 
 Uso
   In un terminale: npm run emulators
@@ -44,7 +47,6 @@ if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) {
 const AUTH_EMULATOR = 'http://127.0.0.1:9099';
 const EMAIL = 'smoke@example.com';
 const PASSWORD = 'smoke-pass-123';
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const WIDTHS = [360, 768, 1280];
 const ROUTES = [
   '/', '/schedule', '/overall', '/organizers',
@@ -52,6 +54,12 @@ const ROUTES = [
   '/admin', '/admin/edition', '/admin/sports', '/admin/sections',
   '/admin/matches', '/admin/draw', '/admin/standings', '/admin/audit',
 ];
+const SPORT_NAMES = {
+  '/sports/sp-futsal': 'Futsal 5v5',
+  '/sports/sp-volleyball': 'Volleyball 6v6',
+  '/sports/sp-basket': 'Street Basket 3v3',
+  '/sports/sp-beach': 'Beach Volley 3v3',
+};
 
 let playwright;
 try {
@@ -95,41 +103,6 @@ async function ensureEmulatorUser() {
   }
 }
 
-// Browser-side helper passed to page.evaluate(): reports visible content clipped outside
-// the window (left or right) or outside an ancestor with overflow hidden/clip. Scroll
-// containers are fine by design; images with alt="" are decorative, not content.
-function clippedContent() {
-  const shows = (el) => (el.tagName === 'IMG' && (el.getAttribute('alt') ?? '').trim() !== '')
-    || ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
-    || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-  const limitRight = (el) => {
-    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-      const o = getComputedStyle(p).overflowX;
-      if (o === 'auto' || o === 'scroll') return Infinity;
-      if (o !== 'visible') return Math.min(window.innerWidth, p.getBoundingClientRect().right);
-    }
-    return window.innerWidth;
-  };
-  const limitLeft = (el) => {
-    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-      const o = getComputedStyle(p).overflowX;
-      if (o === 'auto' || o === 'scroll') return -Infinity;
-      if (o !== 'visible') return Math.max(0, p.getBoundingClientRect().left);
-    }
-    return 0;
-  };
-  const label = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '');
-  const bad = [];
-  for (const el of document.querySelectorAll('body *')) {
-    const box = el.getBoundingClientRect();
-    if (box.width <= 0 || getComputedStyle(el).visibility === 'hidden' || !shows(el)) continue;
-    if (box.left < window.innerWidth && box.right > limitRight(el) + 1) { bad.push(label(el)); continue; }
-    if (box.right > 0 && box.left < limitLeft(el) - 1) bad.push(label(el));
-    if (bad.length >= 3) break;
-  }
-  return bad;
-}
-
 let problems = 0;
 const fail = (msg) => { problems++; console.log('  ! ' + msg); };
 let browser;
@@ -143,9 +116,16 @@ try {
   browser = await playwright.chromium.launch(process.env.CI ? {} : { channel: 'chrome' });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
+  const hosts = new Set();
+  page.on('request', (req) => {
+    try { hosts.add(new URL(req.url()).host); } catch { /* data: or malformed URL */ }
+  });
   let tabErrors = [];
   page.on('pageerror', (e) => tabErrors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') tabErrors.push('console: ' + m.text()); });
+  const reportErrors = (step) => {
+    for (const e of tabErrors.splice(0).slice(0, 3)) fail(`${step}: ${e}`);
+  };
 
   // 1. Login through the console form (keeps this authenticated page for every width).
   await page.goto(base + '/admin/login', { waitUntil: 'load' });
@@ -155,23 +135,34 @@ try {
   await page.waitForURL('**/admin', { timeout: 30000 });
   console.log('login ok ->', page.url());
 
-  // 2. Seed demo data through the console UI (emulator only).
+  // 2. Go to the seed page, but refuse to write unless the browser is really talking to the
+  // local Firebase emulators (protects a dev server mistakenly connected to real Firebase).
   await page.goto(base + '/admin/seed', { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Seed demo data', exact: true }).waitFor({ timeout: 10000 });
+  await page.waitForTimeout(500);
+  if (!hosts.has('127.0.0.1:9099') || !hosts.has('127.0.0.1:8080')) {
+    throw new Error('il sito non risulta collegato agli emulatori Firebase (attese richieste verso 127.0.0.1:9099 e 127.0.0.1:8080): usa `npm run dev:emulators`. Nessun dato è stato scritto.');
+  }
+  reportErrors('login');
+  console.log('collegamento agli emulatori verificato');
+
+  // 3. Seed demo data through the console UI (emulator only).
   await page.getByRole('button', { name: 'Seed demo data', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.waitFor({ timeout: 10000 });
   await dialog.getByRole('button', { name: 'Seed demo data', exact: true }).click();
   await page.waitForFunction(() => /Seeded[\s\S]{0,40}sports/.test(document.body.innerText), null, { timeout: 120000 });
+  reportErrors('seed');
   console.log('seed ok');
 
-  // 3. Manual standings recompute.
+  // 4. Manual standings recompute.
   await page.goto(base + '/admin/standings', { waitUntil: 'load' });
   await page.getByRole('button', { name: 'Recompute', exact: true }).click();
   await page.waitForFunction(() => document.body.innerText.includes('Standings recomputed from match results.'), null, { timeout: 30000 });
+  reportErrors('ricalcolo');
   console.log('ricalcolo classifiche ok');
-  tabErrors = [];
 
-  // 4. Every route at every width with the seeded data.
+  // 5. Every route at every width with the seeded data.
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     console.log(`\n== larghezza ${width} px ==`);
@@ -187,7 +178,7 @@ try {
         (tags) => axe.run(document, { runOnly: { type: 'tag', values: tags } }).then((r) => r.violations
           .filter((v) => v.impact === 'serious' || v.impact === 'critical')
           .map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }))),
-        TAGS,
+        AXE_TAGS,
       );
       const wide = await page.evaluate(clippedContent);
       const text = await page.evaluate(() => document.body.innerText);
@@ -196,20 +187,47 @@ try {
       for (const v of violations) fail(`${path} @${width} axe ${v.impact} ${v.id}: ${v.targets.join(' | ')}`);
       if (overflow) fail(`${path} @${width} overflow: ${wide.join(', ')}`);
       for (const e of tabErrors.slice(0, 3)) fail(`${path} @${width} ${e}`);
-      if (width === 1280 && path === '/' && !text.includes('Cesenatico')) fail('/ non mostra la città del seed');
-      if (width === 1280 && path === '/schedule' && !/Futsal|Group|ESN/.test(text)) fail('/schedule senza dati del seed');
-      if (width === 1280 && path === '/admin/audit' && !/seed/i.test(text)) fail('/admin/audit senza la voce di seed');
+      if (width === 1280) {
+        if (path === '/' && !text.includes('Cesenatico')) fail('/ non mostra la città del seed');
+        if (path === '/schedule' && !text.includes('Futsal 5v5')) fail('/schedule senza dati del seed');
+        if (path === '/overall' && (text.includes('No standings yet') || !text.includes('Points'))) fail('/overall senza classifiche del seed');
+        if (path === '/organizers' && !text.includes('ESN Italy')) fail('/organizers senza organizzatori del seed');
+        if (SPORT_NAMES[path] && !text.includes(SPORT_NAMES[path])) fail(`${path} non mostra ${SPORT_NAMES[path]}`);
+        if (path === '/admin/audit' && !/seed/i.test(text)) fail('/admin/audit senza la voce di seed');
+      }
       if (path.startsWith('/admin') && text.length < 200) fail(`${path} sembra vuota (testo=${text.length})`);
     }
   }
+
+  // 6. Sport page Bracket tab at 360 px: its horizontally scrollable bracket must be
+  // keyboard reachable (scrollable-region-focusable) and not clip content.
+  await page.setViewportSize({ width: 360, height: 900 });
+  tabErrors = [];
+  await page.goto(base + '/sports/sp-futsal', { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Bracket', exact: true }).click();
+  await page.waitForTimeout(400);
+  await page.evaluate(axeSource);
+  const bracketViolations = await page.evaluate(
+    (tags) => axe.run(document, { runOnly: { type: 'tag', values: tags } }).then((r) => r.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }))),
+    AXE_TAGS,
+  );
+  const bracketWide = await page.evaluate(clippedContent);
+  console.log(`/sports/sp-futsal [Bracket] @360: axe=${bracketViolations.length} overflow=${bracketWide.length ? bracketWide.join(',') : 'no'} errori=${tabErrors.length}`);
+  for (const v of bracketViolations) fail(`/sports/sp-futsal [Bracket] @360 axe ${v.impact} ${v.id}: ${v.targets.join(' | ')}`);
+  if (bracketWide.length) fail(`/sports/sp-futsal [Bracket] @360 overflow: ${bracketWide.join(', ')}`);
+  for (const e of tabErrors.slice(0, 3)) fail(`/sports/sp-futsal [Bracket] @360 ${e}`);
 } catch (e) {
   fail(`interrotto: ${e instanceof Error ? e.message : String(e)}`);
-  console.error('Controlla che `npm run emulators` e `npm run dev:emulators` siano accesi e riprova.');
+  if (!(e instanceof Error) || !/emulatori Firebase|sito non raggiungibile/.test(e.message)) {
+    console.error('Controlla che `npm run emulators` e `npm run dev:emulators` siano accesi e riprova.');
+  }
 } finally {
-  if (browser) await browser.close();
+  if (browser) await browser.close().catch(() => {});
 }
 
 console.log(problems === 0
-  ? `\nOK: ${ROUTES.length} pagine × ${WIDTHS.length} larghezze, login, seed e ricalcolo senza problemi`
+  ? `\nOK: ${ROUTES.length} route × ${WIDTHS.length} larghezze, login, seed e ricalcolo senza problemi`
   : `\nFALLITO: ${problems} problemi`);
 process.exit(problems === 0 ? 0 : 1);

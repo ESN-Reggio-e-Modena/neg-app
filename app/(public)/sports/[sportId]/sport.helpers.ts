@@ -10,11 +10,17 @@ export const TABS: { id: Tab; label: string }[] = [
   { id: 'rules',     label: 'Rules' },
 ];
 
+/** Sets-based sports decide by sets won; a match without set data falls back to its scores (as in derivePlacements). */
+function outcomeFor(m: Match, statType: StatType) {
+  const effective = statType === 'sets' && (m.sets?.length ?? 0) === 0 ? 'goals' : statType;
+  return matchOutcome(m, effective);
+}
+
 export function buildPodium(sportId: string, matches: Match[], statType: StatType) {
   const sm = matches.filter((m) => m.sportId === sportId);
   const f  = sm.find((m) => stageType(m.stage) === 'F' && m.status === 'finished');
   if (!f || f.teamAId === 'BYE' || f.teamBId === 'BYE') return [];
-  const fOutcome = matchOutcome(f, statType);
+  const fOutcome = outcomeFor(f, statType);
   if (!fOutcome.decided) return [];
   const winner   = fOutcome.aWon ? f.teamAId : f.teamBId;
   const runnerUp = fOutcome.aWon ? f.teamBId : f.teamAId;
@@ -24,7 +30,7 @@ export function buildPodium(sportId: string, matches: Match[], statType: StatTyp
   ];
   const third = sm.find((m) => stageType(m.stage) === '3rd' && m.status === 'finished');
   if (third && third.teamAId !== 'BYE' && third.teamBId !== 'BYE') {
-    const tOutcome = matchOutcome(third, statType);
+    const tOutcome = outcomeFor(third, statType);
     if (tOutcome.decided) {
       podium.push({ sectionId: tOutcome.aWon ? third.teamAId : third.teamBId, placement: 3, points: pointsFor(3) });
     }
@@ -45,7 +51,7 @@ export function getRecentForm(matches: Match[], sectionId: string, group: string
     .slice(-n)
     .map((m) => {
       const isA = m.teamAId === sectionId;
-      const outcome = matchOutcome(m, statType);
+      const outcome = outcomeFor(m, statType);
       const won  = isA ? outcome.aWon : outcome.bWon;
       const lost = isA ? outcome.bWon : outcome.aWon;
       return won ? 'W' : lost ? 'L' : 'D';

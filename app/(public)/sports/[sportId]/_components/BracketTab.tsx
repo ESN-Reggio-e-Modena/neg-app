@@ -143,7 +143,7 @@ export function BracketTab({ sportId, sportMatches, matches, sectionMap, config 
       )}
 
       {hasKnockout ? (
-        <div style={{
+        <div tabIndex={0} style={{
           overflowX: 'auto',
           border: '1px solid var(--neg-line)',
           borderRadius: 'var(--radius-lg)',

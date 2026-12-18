@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as ts from 'typescript';
 
 // Test «di struttura»: difetti che una revisione contesterebbe e che non devono tornare.
 // Leggono i sorgenti; nessuna rete e nessuna scrittura. Il messaggio dice quale file correggere.
@@ -28,6 +29,127 @@ const testo = (p: string) => readFileSync(join(RADICE, p), 'utf8');
 // Le righe di solo commento non contano (possono nominare le cose che si vietano).
 const senzaCommenti = (p: string) => testo(p).split('\n').filter((r) => !/^\s*(\/\/|\/\*|\*)/.test(r)).join('\n');
 const conRegola = (cartelle: string[], regola: RegExp) => sorgenti(cartelle).filter((p) => regola.test(senzaCommenti(p)));
+
+// ─── Lettura dell'albero sintattico (TypeScript è già nelle dipendenze) ──────
+// I controlli su JSX e catch usano l'AST: niente falsi positivi da commenti o
+// stringhe, e gli attributi non vengono troncati da un ">" dentro un'espressione.
+function ast(p: string): ts.SourceFile {
+  return ts.createSourceFile(p, testo(p), ts.ScriptTarget.Latest, true, p.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+}
+function astDaTesto(codice: string, tsx = true): ts.SourceFile {
+  return ts.createSourceFile(tsx ? 'test.tsx' : 'test.ts', codice, ts.ScriptTarget.Latest, true, tsx ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+}
+type JsxElement = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
+
+function jsxElements(sf: ts.SourceFile): JsxElement[] {
+  const out: JsxElement[] = [];
+  const visita = (node: ts.Node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) out.push(node);
+    ts.forEachChild(node, visita);
+  };
+  visita(sf);
+  return out;
+}
+
+/** Attributi JSX con il loro valore testuale (stringa, template senza parti o espressione normalizzata). */
+function jsxAttrs(el: JsxElement): Map<string, string | null> {
+  const attrs = new Map<string, string | null>();
+  for (const prop of el.attributes.properties) {
+    if (!ts.isJsxAttribute(prop)) continue;
+    const nome = prop.name.getText();
+    let valore: string | null = null;
+    const init = prop.initializer;
+    if (init) {
+      if (ts.isStringLiteral(init)) valore = init.text;
+      else if (ts.isJsxExpression(init) && init.expression) {
+        const e = init.expression;
+        valore = ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)
+          ? e.text
+          : e.getText().replace(/\s+/g, ' ').trim();
+      } else valore = init.getText();
+    }
+    attrs.set(nome, valore);
+  }
+  return attrs;
+}
+
+function spanSenzaRuolo(sf: ts.SourceFile): string[] {
+  const out: string[] = [];
+  for (const el of jsxElements(sf)) {
+    if (el.tagName.getText() !== 'span') continue;
+    const attrs = jsxAttrs(el);
+    if (attrs.has('aria-label') && !attrs.has('role')) out.push('<span> con aria-label senza role');
+  }
+  return out;
+}
+
+function labelOrfane(sf: ts.SourceFile): string[] {
+  const elements = jsxElements(sf);
+  const ids = new Set<string>();
+  for (const el of elements) {
+    const id = jsxAttrs(el).get('id');
+    if (id) ids.add(id);
+  }
+  const out: string[] = [];
+  for (const el of elements) {
+    if (el.tagName.getText() !== 'label') continue;
+    const target = jsxAttrs(el).get('htmlFor');
+    if (target && !ids.has(target)) out.push(`<label htmlFor=${target}> senza id corrispondente`);
+  }
+  return out;
+}
+
+const AVVISO_UTENTE = /^(?:notify|set(?:[A-Z]\w*)?(?:Error|Status|Message|Feedback))$/;
+
+function consoleSenzaAvviso(body: ts.Node): boolean {
+  let log = false;
+  let avvisa = false;
+  const visita = (node: ts.Node) => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const nome = ts.isIdentifier(callee) ? callee.text : ts.isPropertyAccessExpression(callee) ? callee.name.text : '';
+      if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)
+        && callee.expression.text === 'console' && (nome === 'error' || nome === 'warn')) log = true;
+      if (AVVISO_UTENTE.test(nome)) avvisa = true;
+    }
+    ts.forEachChild(node, visita);
+  };
+  visita(body);
+  return log && !avvisa;
+}
+
+function erroriSilenziosi(sf: ts.SourceFile): string[] {
+  const out: string[] = [];
+  const visita = (node: ts.Node) => {
+    if (ts.isCatchClause(node) && consoleSenzaAvviso(node.block)) out.push('catch con console.error/warn senza avviso');
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+      && node.expression.name.text === 'catch' && node.arguments.length === 1) {
+      const cb = node.arguments[0];
+      const body = ts.isArrowFunction(cb) || ts.isFunctionExpression(cb) ? cb.body : null;
+      if (body && consoleSenzaAvviso(body)) out.push('.catch() con console.error/warn senza avviso');
+    }
+    ts.forEachChild(node, visita);
+  };
+  visita(sf);
+  return out;
+}
+
+/** Nomi delle funzioni (dichiarazioni e const/let con arrow o function) definite al primo livello del file. */
+function funzioniTopLevel(sf: ts.SourceFile): string[] {
+  const nomi: string[] = [];
+  for (const stmt of sf.statements) {
+    if (ts.isFunctionDeclaration(stmt) && stmt.name) nomi.push(stmt.name.text);
+    if (ts.isVariableStatement(stmt)) {
+      for (const decl of stmt.declarationList.declarations) {
+        if (ts.isIdentifier(decl.name) && decl.initializer
+          && (ts.isArrowFunction(decl.initializer) || ts.isFunctionExpression(decl.initializer))) {
+          nomi.push(decl.name.text);
+        }
+      }
+    }
+  }
+  return nomi;
+}
 
 describe('privacy', () => {
   it('nessun componente pubblico mostra l\'email degli organizzatori', () => {
@@ -98,29 +220,43 @@ describe('accessibilità', () => {
   });
 
   it('uno <span> con aria-label ha un ruolo (le bandiere sono role="img")', () => {
-    const senzaRuolo: string[] = [];
-    for (const p of sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))) {
-      const src = senzaCommenti(p);
-      for (const m of src.matchAll(/<span\b[^>]*\baria-label=[^>]*?\/?>/g)) {
-        if (!/\brole=/.test(m[0])) senzaRuolo.push(`${p}: <span> con aria-label senza role`);
-      }
-    }
+    const senzaRuolo = sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))
+      .flatMap((p) => spanSenzaRuolo(ast(p)).map((msg) => `${p}: ${msg}`));
     expect(senzaRuolo).toEqual([]);
   });
 
+  it('il controllo sui ruoli non si inganna con ">" negli attributi, data-role o commenti JSX', () => {
+    const codice = [
+      'const a = <span aria-label="x" onClick={() => go()} role="img" />;',
+      'const b = <span aria-label="x" />;',
+      'const c = <span data-role="img" aria-label="x" />;',
+      '// <span aria-label="commento" />',
+      '{/* <span aria-label="commento JSX" /> */}',
+    ].join('\n');
+    expect(spanSenzaRuolo(astDaTesto(codice))).toHaveLength(2);
+  });
+
   it('ogni <label htmlFor> punta a un id presente nello stesso file', () => {
-    const orfane: string[] = [];
-    for (const p of sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))) {
-      const src = senzaCommenti(p);
-      const ids = new Set(
-        [...src.matchAll(/\bid=(?:"([^"]+)"|\{\s*([^}]+?)\s*\})/g)].map((m) => (m[1] ?? m[2]).trim()),
-      );
-      for (const m of src.matchAll(/<label\b[^>]*\bhtmlFor=(?:"([^"]+)"|\{\s*([^}]+?)\s*\})[^>]*>/g)) {
-        const target = (m[1] ?? m[2]).trim();
-        if (!ids.has(target)) orfane.push(`${p}: <label htmlFor=${target}> senza id corrispondente`);
-      }
-    }
+    const orfane = sorgenti(['app', 'components']).filter((f) => f.endsWith('.tsx'))
+      .flatMap((p) => labelOrfane(ast(p)).map((msg) => `${p}: ${msg}`));
     expect(orfane).toEqual([]);
+  });
+
+  it('il controllo htmlFor/id legge tutto l\'attributo (anche con ">" o template literal)', () => {
+    const ok = [
+      'const a = <label onClick={() => go()} htmlFor="email">Email</label>;',
+      'const b = <input id="email" />;',
+      'const c = <label htmlFor={`points-${p}`}>P</label>;',
+      'const d = <input id={`points-${p}`} />;',
+    ].join('\n');
+    expect(labelOrfane(astDaTesto(ok))).toEqual([]);
+    const rotta = [
+      'const a = <label htmlFor={`a-${x}`}>P</label>;',
+      'const b = <input id={`a-${x}-b`} />;',
+      'const c = <label htmlFor="email">Email</label>;',
+      'const d = <input data-id="email" id="other" />;',
+    ].join('\n');
+    expect(labelOrfane(astDaTesto(rotta))).toHaveLength(2);
   });
 });
 
@@ -130,10 +266,18 @@ describe('errori', () => {
   });
 
   it('nella console un errore catturato non finisce solo nella console del browser: chi lavora deve saperlo', () => {
-    const silenziosi = sorgenti(['app/admin']).filter((p) =>
-      [...senzaCommenti(p).matchAll(/catch\s*(?:\([^)]*\))?\s*\{([^}]*)\}/g)]
-        .some(([, corpo]) => /console\.(error|warn)/.test(corpo) && !/notify\(|setError\(/.test(corpo)));
+    const silenziosi = sorgenti(['app/admin']).filter((p) => p.endsWith('.ts') || p.endsWith('.tsx'))
+      .flatMap((p) => erroriSilenziosi(ast(p)).map((msg) => `${p}: ${msg}`));
     expect(silenziosi).toEqual([]);
+  });
+
+  it('il controllo sui catch vede i blocchi annidati e i .catch(), e non segnala chi avvisa l\'utente', () => {
+    const codice = [
+      'try { a(); } catch (e) { if (x) { y(); } console.error(e); }',
+      'promise.catch((e) => console.error(e));',
+      "try { a(); } catch (e) { notify({ kind: 'error', message: String(e) }); console.error(e); }",
+    ].join('\n');
+    expect(erroriSilenziosi(astDaTesto(codice, false))).toHaveLength(2);
   });
 });
 
@@ -141,13 +285,23 @@ describe('motore di punteggio', () => {
   it('ogni funzione di calcolo è scritta una volta sola in lib/scoring (nessuna copia da tenere allineata)', () => {
     const definizioni = new Map<string, string[]>();
     for (const p of sorgenti(['lib/scoring']).filter((f) => f.endsWith('.ts'))) {
-      const src = senzaCommenti(p);
-      const nomi = new Set<string>();
-      for (const [, nome] of src.matchAll(/^\s*(?:export\s+)?(?:async\s+)?function\s+(\w+)/gm)) nomi.add(nome);
-      for (const [, nome] of src.matchAll(/^\s*(?:export\s+)?(?:const|let)\s+(\w+)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]+?)?=>/gm)) nomi.add(nome);
-      for (const nome of nomi) definizioni.set(nome, [...(definizioni.get(nome) ?? []), p]);
+      for (const nome of new Set(funzioniTopLevel(ast(p)))) {
+        definizioni.set(nome, [...(definizioni.get(nome) ?? []), p]);
+      }
     }
     const doppie = [...definizioni].filter(([, file]) => file.length > 1).map(([nome, file]) => `${nome}: ${file.join(', ')}`);
     expect(doppie).toEqual([]);
+  });
+
+  it('il controllo delle funzioni duplicate vede arrow tipizzate, generiche e function expression, ma non gli helper locali', () => {
+    const nomi = funzioniTopLevel(astDaTesto([
+      'export function una() {}',
+      'export const due: Handler = (x) => x;',
+      'export const tre = <T,>(x: T) => x;',
+      'export const quattro = function () {};',
+      'export default function cinque() { const locale = () => 1; }',
+      'function conLocale() { function interna() {} }',
+    ].join('\n'), false));
+    expect(nomi).toEqual(['una', 'due', 'tre', 'quattro', 'cinque', 'conLocale']);
   });
 });

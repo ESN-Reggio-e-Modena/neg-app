@@ -5,7 +5,7 @@ import { useCurrentEdition } from '@/lib/edition';
 import { subscribeStandings, subscribeSections } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import type { Standings, Section } from '@/types';
-import { emojiToIso } from '@/lib/flags';
+import { emojiToIso, flagLabel } from '@/lib/flags';
 import './LeaderboardPreview.css';
 
 export default function LeaderboardPreview() {
@@ -53,7 +53,7 @@ export default function LeaderboardPreview() {
           borderRadius: 'var(--radius-lg)',
           overflow: 'hidden'
         }}>
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto' }} tabIndex={0}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1.5px solid var(--neg-line)' }}>
@@ -104,7 +104,7 @@ export default function LeaderboardPreview() {
                       <td style={{ padding: '20px 24px', verticalAlign: 'middle' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                           {iso ? (
-                            <span role="img" className={`fi fi-${iso} fis flag flag--lg`} aria-label={section?.country ?? ''} />
+                            <span role="img" className={`fi fi-${iso} fis flag flag--lg`} aria-label={flagLabel(section)} />
                           ) : (
                             <span className="flag flag--lg flag-empty" aria-hidden="true" />
                           )}

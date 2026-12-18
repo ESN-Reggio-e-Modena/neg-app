@@ -1,6 +1,6 @@
 'use client';
 
-import { emojiToIso } from '@/lib/flags';
+import { emojiToIso, flagLabel } from '@/lib/flags';
 import type { Section } from '@/types';
 
 // Country flag for a section, rendered via flag-icons. Falls back to a
@@ -9,5 +9,5 @@ export function Flag({ section, size = 'lg' }: { section: Section | undefined; s
   const cls = size === 'lg' ? 'flag flag--lg' : 'flag flag--xl';
   const iso = emojiToIso(section?.flagEmoji);
   if (!section || !iso) return <span className={`${cls} flag-empty`} aria-hidden="true" />;
-  return <span role="img" className={`fi fi-${iso} fis ${cls}`} aria-label={section.country || section.name} />;
+  return <span role="img" className={`fi fi-${iso} fis ${cls}`} aria-label={flagLabel(section)} />;
 }

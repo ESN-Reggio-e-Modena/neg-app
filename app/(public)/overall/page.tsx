@@ -7,7 +7,7 @@ import { subscribeStandings, subscribeSections, subscribeSports } from '@/lib/fi
 import { useEditionData } from '@/lib/hooks';
 import { DEFAULT_POINTS_TABLE } from '@/lib/scoring';
 import type { Standings, Section, Sport } from '@/types';
-import { emojiToIso } from '@/lib/flags';
+import { emojiToIso, flagLabel } from '@/lib/flags';
 import { rulesLink } from '@/lib/siteConfig';
 import './page.css';
 
@@ -103,7 +103,7 @@ export default function OverallPage() {
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                         {iso
-                          ? <span role="img" className={`fi fi-${iso} fis flag flag--lg`} aria-label={section?.country ?? ''} />
+                          ? <span role="img" className={`fi fi-${iso} fis flag flag--lg`} aria-label={flagLabel(section)} />
                           : <span className="flag flag--lg flag-empty" aria-hidden="true" />
                         }
                         <div>

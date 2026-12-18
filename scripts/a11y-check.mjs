@@ -1,12 +1,13 @@
 // Accessibility and layout check of the static export (out/). Needs `playwright` and `axe-core`
 // (installed on demand with `npm install --no-save`, they are not in package.json).
 // The functions passed to tab.evaluate() run in the browser, where these globals exist.
-/* global document, window, getComputedStyle, requestAnimationFrame, axe */
+/* global document, requestAnimationFrame, axe */
 import { access, readdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { AXE_TAGS, clippedContent } from './browser-checks.mjs';
 
 const HELP = `a11y-check.mjs: controlla accessibilità e layout delle pagine pubbliche del sito
 
@@ -34,7 +35,6 @@ Esempio
 `;
 
 const WIDTHS = [360, 768, 1280];
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain' };
 
 function fail(message) {
@@ -73,6 +73,11 @@ async function newestSource() {
       if (!info?.isFile()) continue;
       if (info.mtimeMs > newest.time) newest = { time: info.mtimeMs, file: join(dir, rel) };
     }
+  }
+  // Root config files also change the build output.
+  for (const rel of ['next.config.ts', 'postcss.config.mjs', 'package.json', 'tsconfig.json']) {
+    const info = await stat(join(root, rel)).catch(() => null);
+    if (info?.isFile() && info.mtimeMs > newest.time) newest = { time: info.mtimeMs, file: rel };
   }
   return newest;
 }
@@ -154,41 +159,12 @@ for (const page of pages) {
     await tab.evaluate(axeSource);
     const violations = await tab.evaluate(
       (tags) => axe.run(document, { runOnly: { type: 'tag', values: tags } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }))),
-      TAGS,
+      AXE_TAGS,
     );
     // html and body have overflow-x: hidden (app/globals.css), so scrollWidth never shows a broken layout.
-    // Flag visible content that sticks out of the window on either side, or out of an ancestor that cuts
-    // it (overflow hidden/clip). Scroll containers (overflow auto/scroll) are fine by design; empty
-    // decorative boxes are not content.
-    const wide = await tab.evaluate(() => {
-      const shows = (el) => (el.tagName === 'IMG' && (el.getAttribute('alt') ?? '').trim() !== '') || ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-      const limitRight = (el) => {
-        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-          const overflowX = getComputedStyle(p).overflowX;
-          if (overflowX === 'auto' || overflowX === 'scroll') return Infinity;
-          if (overflowX !== 'visible') return Math.min(window.innerWidth, p.getBoundingClientRect().right);
-        }
-        return window.innerWidth;
-      };
-      const limitLeft = (el) => {
-        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-          const overflowX = getComputedStyle(p).overflowX;
-          if (overflowX === 'auto' || overflowX === 'scroll') return -Infinity;
-          if (overflowX !== 'visible') return Math.max(0, p.getBoundingClientRect().left);
-        }
-        return 0;
-      };
-      const label = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '');
-      const bad = [];
-      for (const el of document.querySelectorAll('body *')) {
-        const box = el.getBoundingClientRect();
-        if (box.width <= 0 || getComputedStyle(el).visibility === 'hidden' || !shows(el)) continue;
-        if (box.left < window.innerWidth && box.right > limitRight(el) + 1) { bad.push(label(el)); continue; }
-        if (box.right > 0 && box.left < limitLeft(el) - 1) bad.push(label(el));
-        if (bad.length >= 3) break;
-      }
-      return bad;
-    });
+    // The shared check (scripts/browser-checks.mjs) flags visible content (boxes and text) that sticks
+    // out of the window or of an ancestor with overflow hidden/clip on either side.
+    const wide = await tab.evaluate(clippedContent);
     const overflow = wide.length > 0;
     console.log(`${page} @${width}: ${violations.length} violazioni serious/critical, overflow ${overflow ? 'sì' : 'no'}`);
     for (const v of violations) console.log(`  - ${v.impact} ${v.id}: ${v.targets.join(' | ')}`);

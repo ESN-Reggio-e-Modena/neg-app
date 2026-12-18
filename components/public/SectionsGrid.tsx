@@ -4,7 +4,7 @@ import { useCurrentEdition } from '@/lib/edition';
 import { subscribeSections } from '@/lib/firestore';
 import { useEditionData } from '@/lib/hooks';
 import type { Section } from '@/types';
-import { emojiToIso } from '@/lib/flags';
+import { emojiToIso, flagLabel } from '@/lib/flags';
 import './SectionsGrid.css';
 
 export default function SectionsGrid() {
@@ -87,7 +87,7 @@ export default function SectionsGrid() {
                     <span
                       role="img"
                       className={`fi fi-${iso} fis flag flag--xl`}
-                      aria-label={section.country || section.name}
+                      aria-label={flagLabel(section)}
                     />
                   ) : (
                     <span className="flag flag--xl flag-empty" aria-hidden="true" />

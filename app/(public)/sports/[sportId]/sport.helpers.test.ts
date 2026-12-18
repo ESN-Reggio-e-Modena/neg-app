@@ -64,4 +64,15 @@ describe('sport.helpers', () => {
     ]);
     expect(getRecentForm(ms, 'sec-a', 'Group 1', 'sets')).toEqual(['W']);
   });
+
+  it('sets-based matches without set data fall back to the scores (same rule as derivePlacements)', () => {
+    const ms = [
+      match({ id: 'f', stage: 'F', teamAId: 'sec-a', teamBId: 'sec-b', scoreA: 3, scoreB: 1 }),
+      match({ id: 'g', stage: 'Group 1', teamAId: 'sec-a', teamBId: 'sec-c', scoreA: 2, scoreB: 0 }),
+    ];
+    expect(buildPodium('sp-futsal', ms, 'sets').map((p) => [p.sectionId, p.placement])).toEqual([
+      ['sec-a', 1], ['sec-b', 2],
+    ]);
+    expect(getRecentForm(ms, 'sec-a', 'Group 1', 'sets')).toEqual(['W']);
+  });
 });

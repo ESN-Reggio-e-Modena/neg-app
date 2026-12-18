@@ -13,3 +13,12 @@ export function emojiToIso(emoji: string | undefined | null): string | null {
   if (codepoints.some((cp) => cp < OFFSET || cp > 0x1F1FF)) return null;
   return String.fromCharCode(...codepoints.map((cp) => cp - OFFSET + 97)).toLowerCase();
 }
+
+/**
+ * Accessible name for a country flag: the country, else the section name,
+ * else a generic label so a `role="img"` flag never has an empty name.
+ */
+export function flagLabel(section: { country?: string | null; name?: string | null } | undefined | null): string {
+  const label = section?.country?.trim() || section?.name?.trim();
+  return label || 'Flag';
+}
