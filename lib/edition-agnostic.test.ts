@@ -3,12 +3,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Il sito deve restare riutilizzabile ogni anno: città, sponsor e PDF di un'edizione
-// stanno nell'edizione (Firestore), non nei componenti. Fanno eccezione i dati di prova
-// (app/admin/seed) e i test, che parlano apertamente del 2026.
+// The site must stay reusable every year: city, sponsors and PDFs of one edition
+// live in the edition document (Firestore), not in components. The demo seed is
+// fictional too, so it is checked like the rest. Tests may name old values when
+// guarding against regressions.
 const RADICE = fileURLToPath(new URL('..', import.meta.url));
 const CARTELLE = ['app', 'components', 'lib', 'types', 'functions/src'];
-const VIETATI = [/Cesenatico/i, /NEG 2026/, /esncesenatico/i];
+const VIETATI = [/Cesenatico/i, /NEG 2026/, /esncesenatico/i, /neg-app-test/i];
 
 function* file(dir: string): Generator<string> {
   for (const nome of readdirSync(dir)) {
@@ -21,7 +22,7 @@ function* file(dir: string): Generator<string> {
 
 describe('nessun dato di una singola edizione nel codice', () => {
   const sorgenti = CARTELLE.flatMap((c) => [...file(join(RADICE, c))])
-    .filter((p) => !p.includes(join('app', 'admin', 'seed')) && !/\.test\.tsx?$/.test(p));
+    .filter((p) => !/\.test\.tsx?$/.test(p));
 
   it('trova i file da controllare', () => expect(sorgenti.length).toBeGreaterThan(50));
 
