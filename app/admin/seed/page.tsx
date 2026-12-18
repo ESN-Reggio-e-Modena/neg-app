@@ -17,7 +17,7 @@ export default function SeedPage() {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
   async function handleSeed() {
-    if (!(await ask({ title: 'Seed demo data?', message: `This will replace any data under edition "${DEMO_EDITION_ID}" with fresh demo data, and set it as the current edition. Continue?`, confirmLabel: 'Seed demo data', danger: true }))) return;
+    if (!(await ask({ title: 'Seed demo data?', message: `This will replace demo data under edition "${DEMO_EDITION_ID}" with a fresh fictional dataset, and set it as the current edition. Never use it on a production project. Continue?`, confirmLabel: 'Seed demo data', danger: true }))) return;
     setStatus({ kind: 'running', action: 'seed' });
     try {
       const summary = await seedDemoData({ setAsCurrent: true });
@@ -63,9 +63,11 @@ export default function SeedPage() {
       }}>
         <AlertTriangle size={18} color="var(--neg-orange)" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
-          All demo data is scoped to the edition ID{' '}
-          <code style={{ background: 'var(--neg-off)', padding: '1px 6px', borderRadius: 'var(--radius-sm)' }}>{DEMO_EDITION_ID}</code>{' '}
-          — seeding and wiping do not touch any other edition you may have created.
+          Demo sections and matches use ids scoped to the edition ID{' '}
+          <code style={{ background: 'var(--neg-off)', padding: '1px 6px', borderRadius: 'var(--radius-sm)' }}>{DEMO_EDITION_ID}</code>.
+          Seeding also sets <code>settings/current</code> to it and uses the fixed sport ids{' '}
+          <code>sp-futsal</code>, <code>sp-volleyball</code>, <code>sp-basket</code>, <code>sp-beach</code> — it refuses
+          to run if another edition owns one of those sports. Never run this page on a production project.
         </div>
       </div>
 

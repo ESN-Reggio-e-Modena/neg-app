@@ -1,5 +1,5 @@
 import {
-  collection, doc, setDoc, deleteDoc, getDocs, query, where, writeBatch,
+  collection, doc, getDoc, setDoc, deleteDoc, getDocs, query, where, writeBatch,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { setCurrentEditionId } from '@/lib/firestore';
@@ -100,7 +100,7 @@ function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 function makeId(name: string): string {
-  return 'sec-' + slugify(name);
+  return 'demo-sec-' + slugify(name);
 }
 
 // ─── Raw section roster per sport+group ──────────────────────────────────────
@@ -199,7 +199,7 @@ function makeMatch(
 }
 
 // Round-robin helper: generate all n*(n-1)/2 pairings for a group.
-// Match ids: m-{sport}-{groupSlug}-{i}
+// Match ids: m-demo-{sport}-{groupSlug}-{i} (prefixed so other editions cannot collide)
 function roundRobin(
   sportId: string,
   groupLabel: string,
@@ -207,7 +207,7 @@ function roundRobin(
   venue: string,
   startDt: string,
 ): Omit<Match, 'editionId'>[] {
-  const slug = slugify(sportId.replace(/^sp-/, '') + '-' + groupLabel);
+  const slug = slugify('demo-' + sportId.replace(/^sp-/, '') + '-' + groupLabel);
   const matches: Omit<Match, 'editionId'>[] = [];
   let i = 0;
   for (let a = 0; a < sectionIds.length; a++) {
@@ -230,7 +230,7 @@ function roundRobin(
 // advancing must be even. All teamAId/teamBId = 'TBD'.
 function playoffSkeleton(sportId: string, advancing: number, venue: string, startDt: string): Omit<Match, 'editionId'>[] {
   if (advancing % 2 !== 0) throw new Error(`playoffSkeleton: advancing must be even, got ${advancing}`);
-  const prefix = sportId.replace(/^sp-/, '');
+  const prefix = 'demo-' + sportId.replace(/^sp-/, '');
   const matches: Omit<Match, 'editionId'>[] = [];
   const qf = Math.floor(advancing / 2); // e.g. 8 advancing → 4 QFs
   for (let i = 1; i <= qf; i++) {
@@ -306,7 +306,24 @@ export interface SeedSummary {
   matches: number;
 }
 
+// Sports use the fixed ids expected by the public sport pages (SITE.sportPageIds).
+// Firestore document ids are global, so refuse to take over a sport owned by another edition.
+async function assertDemoSportIdsAvailable(): Promise<void> {
+  for (const sport of SPORTS) {
+    const snap = await getDoc(doc(db, 'sports', sport.id));
+    if (!snap.exists()) continue;
+    const owner = snap.data().editionId;
+    if (owner !== DEMO_EDITION_ID) {
+      throw new Error(
+        `Seed refused: sports/${sport.id} belongs to edition "${String(owner)}". ` +
+        `Remove that sport or reset your local emulator data before seeding the demo.`,
+      );
+    }
+  }
+}
+
 export async function seedDemoData({ setAsCurrent = true }: { setAsCurrent?: boolean } = {}): Promise<SeedSummary> {
+  await assertDemoSportIdsAvailable();
   // Clean first so seed is idempotent.
   await wipeDemoData();
 

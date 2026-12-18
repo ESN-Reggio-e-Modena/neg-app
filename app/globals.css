@@ -61,6 +61,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* Long user-entered words (names, cities, tags) wrap instead of causing horizontal scroll. */
+  overflow-wrap: anywhere;
 }
 html[data-scroll-behavior="smooth"] {
   scroll-behavior: smooth;

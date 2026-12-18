@@ -60,7 +60,7 @@ describe('configurazione da template', () => {
     expect(existsSync(RADICE + 'README.it.md')).toBe(true);
   });
   it('i documenti non rimandano al vecchio progetto o a dati interni', () => {
-    for (const f of ['README.md', 'README.it.md', 'CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/ARCHITECTURE.md', 'docs/FEATURES.md', 'docs/QUALITY.md']) {
+    for (const f of ['README.md', 'README.it.md', 'CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'RULES.md', 'docs/ARCHITECTURE.md', 'docs/FEATURES.md', 'docs/QUALITY.md']) {
       expect(leggi(f), f).not.toMatch(/neg-app-test|Cesenatico|audit\.md|docs\/superpowers|scripts\/neg2026/);
     }
   });
@@ -75,7 +75,7 @@ describe('documenti', () => {
     const mancanti: string[] = [];
     for (const doc of documenti) {
       // `_shared` è generato da sync-shared.mjs e non è in git: non si controlla.
-      for (const m of leggi(doc).matchAll(/(?<![\w/.-])(?:lib|components|types|functions)\/[\w./-]+\.(?:ts|tsx|mjs|css)\b/g)) {
+      for (const m of leggi(doc).matchAll(/(?<![\w/.-])(?:app|scripts|public|lib|components|types|functions)\/[\w./-]+\.(?:ts|tsx|mjs|css|md|txt|json)\b/g)) {
         if (m[0].includes('_shared')) continue;
         if (!existsSync(RADICE + m[0])) mancanti.push(`${doc} → ${m[0]}`);
       }

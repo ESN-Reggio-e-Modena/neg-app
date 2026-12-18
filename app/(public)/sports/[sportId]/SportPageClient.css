@@ -18,7 +18,6 @@
   .sport-hero-grid { grid-template-columns: 1fr !important; }
   .sport-vector-wrap { display: none !important; }
   .overview-grid { grid-template-columns: 1fr !important; }
-  .bracket-grid { grid-template-columns: 1fr !important; }
   .match-row {
     grid-template-columns: 1fr !important;
     grid-template-rows: auto auto auto !important;

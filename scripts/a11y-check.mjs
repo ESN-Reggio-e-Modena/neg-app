@@ -161,7 +161,6 @@ for (const page of pages) {
       (tags) => axe.run(document, { runOnly: { type: 'tag', values: tags } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }))),
       AXE_TAGS,
     );
-    // html and body have overflow-x: hidden (app/globals.css), so scrollWidth never shows a broken layout.
     // The shared check (scripts/browser-checks.mjs) flags visible content (boxes and text) that sticks
     // out of the window or of an ancestor with overflow hidden/clip on either side.
     const wide = await tab.evaluate(clippedContent);

@@ -31,15 +31,28 @@ function problemi(regole: string): string[] {
     const b = blocco(regole, nome);
     if (!/allow\s+read\s*:\s*if\s+true\s*;/.test(b)) out.push(`${nome}: la lettura pubblica è sparita`);
     if (!/allow\s+write\s*:\s*if\s+isAdmin\(\)\s*;/.test(b)) out.push(`${nome}: la scrittura non è riservata a isAdmin()`);
+    // Le regole si sommano (OR): un'altra `allow` di scrittura nella stessa collezione
+    // deve comunque richiedere isAdmin(), altrimenti apre una scorciatoia.
+    for (const m of b.matchAll(/allow\s+([^:;]+):\s*if\s+([^;]+);/g)) {
+      const metodi = m[1].split(',').map((x) => x.trim());
+      if (metodi.some((x) => ['write', 'create', 'update', 'delete'].includes(x)) && m[2].trim() !== 'isAdmin()') {
+        out.push(`${nome}: una scrittura è concessa con una condizione diversa da isAdmin()`);
+      }
+    }
   }
   const audit = blocco(regole, 'auditLog');
   if (!/allow\s+update\s*:\s*if\s+false\s*;/.test(audit)) out.push('auditLog: gli aggiornamenti non sono vietati');
   if (!/allow\s+delete\s*:\s*if\s+false\s*;/.test(audit)) out.push('auditLog: le cancellazioni non sono vietate');
-  // Le regole si sommano (OR): una sola `allow` in più che conceda write/update/delete rende il log modificabile.
+  // Le regole si sommano (OR): una sola `allow` in più che conceda write/update/delete rende il log modificabile,
+  // e una `allow` di lettura/creazione in più deve comunque richiedere isAdmin().
   for (const m of audit.matchAll(/allow\s+([^:;]+):\s*if\s+([^;]+);/g)) {
     const metodi = m[1].split(',').map((x) => x.trim());
-    if (metodi.some((x) => ['write', 'update', 'delete'].includes(x)) && m[2].trim() !== 'false') {
+    const cond = m[2].trim();
+    if (metodi.some((x) => ['write', 'update', 'delete'].includes(x)) && cond !== 'false') {
       out.push(`auditLog: ${metodi.join(', ')} concesso con una condizione diversa da false`);
+    }
+    if (metodi.some((x) => ['read', 'create', 'get', 'list'].includes(x)) && cond !== 'isAdmin()') {
+      out.push(`auditLog: ${metodi.join(', ')} concesso con una condizione diversa da isAdmin()`);
     }
   }
   if (!/allow\s+read\s*:\s*if\s+isAdmin\(\)\s*;/.test(audit)) out.push('auditLog: la lettura non è riservata a isAdmin()');
@@ -78,13 +91,27 @@ describe('firestore.rules', () => {
     }
   });
 
-  it('il log di audit lo legge solo chi è autenticato', () => {
+  it('il log di audit lo legge e lo crea solo l\'admin', () => {
     expect(problemi(manomessa(/allow read:\s+if isAdmin\(\);/, 'allow read: if true;'))).toContain('auditLog: la lettura non è riservata a isAdmin()');
+    const conCreate = REGOLE.replace('allow create: if isAdmin();', 'allow create: if isAdmin();\n      allow create: if request.auth != null;');
+    expect(conCreate).not.toBe(REGOLE);
+    expect(problemi(conCreate)).toContain('auditLog: create concesso con una condizione diversa da isAdmin()');
   });
 
   it('le collezioni pubbliche: lettura libera e scrittura solo con isAdmin()', () => {
     const senzaLettura = manomessa(/(match \/editions\/\{editionId\} \{\s*allow read:) if true;/, '$1 if isAdmin();');
     expect(problemi(senzaLettura)).toContain('editions: la lettura pubblica è sparita');
+  });
+
+  it('una regola di scrittura in più in una collezione pubblica non aggira isAdmin()', () => {
+    for (const nome of PUBBLICHE) {
+      const conExtra = REGOLE.replace(
+        new RegExp(`(match\\s+/${nome}/\\{[\\s\\S]*?allow write: if isAdmin\\(\\);)`),
+        '$1\n      allow update: if request.auth != null;',
+      );
+      expect(conExtra, nome).not.toBe(REGOLE);
+      expect(problemi(conExtra), nome).toContain(`${nome}: una scrittura è concessa con una condizione diversa da isAdmin()`);
+    }
   });
 
   it('isAdmin() richiede l\'accesso e il custom claim admin', () => {

@@ -3,8 +3,8 @@ import { auth } from '../firebase';
 import type { AuditEntry } from '@/types';
 
 // ─── Audit Log ────────────────────────────────────────────────────────────────
-// Append-only trail of admin mutations. Reads are restricted to signed-in
-// users by firestore.rules; nothing may update or delete entries.
+// Append-only trail of admin mutations. Reads and writes require the `admin`
+// custom claim in firestore.rules; nothing may update or delete entries.
 // Call after a mutation succeeds.
 
 export type AuditAction = 'create' | 'update' | 'delete' | 'set-current' | 'apply-draw' | 'seed' | 'wipe';

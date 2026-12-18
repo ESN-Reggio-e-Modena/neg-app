@@ -13,7 +13,9 @@ Scopo
   Imposta il custom claim Firebase Auth {"admin": true} su un account organizzatore.
   Senza questo claim un utente collegato può leggere il sito ma non scrivere dati.
   Con --revoke lo toglie. Il claim viaggia nell'ID token: dopo averlo concesso o
-  tolto, l'account deve uscire e rientrare.
+  tolto, l'account deve uscire e rientrare. Togliere il claim ferma i prossimi
+  accessi; un token già emesso resta valido fino alla scadenza (circa un'ora).
+  Per un blocco immediato disattiva l'account in Firebase Auth.
 
 Credenziali
   Progetto vero: usa Application Default Credentials, mai una chiave nel repository:
@@ -28,7 +30,8 @@ Uso
   npm run admin:grant -- <email> [--project <id>] [--revoke] [--emulator]
   node scripts/grant-admin.mjs <email> [--project <id>] [--revoke] [--emulator] [--help]
 
-  --project   progetto Firebase; se manca usa il default di .firebaserc.
+  --project   progetto Firebase; se manca usa il default di .firebaserc
+              (con --emulator usa sempre demo-neg, il progetto degli emulatori).
               Il progetto finto demo-neg è ammesso solo con --emulator.
   --revoke    toglie il claim invece di concederlo.
   --emulator  usa l'emulatore Auth locale (solo sviluppo, dati finti).
@@ -53,15 +56,23 @@ function fail(message) {
 
 let email = '';
 let project = '';
+let projectGiven = false;
 let revoke = false;
 let emulator = false;
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === '--revoke') revoke = true;
   else if (arg === '--emulator') emulator = true;
-  else if (arg === '--project') project = args[++i] ?? '';
-  else if (arg === '--email') email = args[++i] ?? '';
-  else if (arg.startsWith('-')) fail(`Opzione non riconosciuta: ${arg}\nUsa --help per le istruzioni.`);
+  else if (arg === '--project') {
+    const value = args[++i];
+    if (!value || value.startsWith('-')) fail('Manca il valore per --project.\nUsa --help per le istruzioni.');
+    project = value;
+    projectGiven = true;
+  } else if (arg === '--email') {
+    const value = args[++i];
+    if (!value || value.startsWith('-')) fail('Manca il valore per --email.\nUsa --help per le istruzioni.');
+    email = value;
+  } else if (arg.startsWith('-')) fail(`Opzione non riconosciuta: ${arg}\nUsa --help per le istruzioni.`);
   else if (!email) email = arg;
   else fail(`Argomento inatteso: ${arg}\nUsa --help per le istruzioni.`);
 }
@@ -70,7 +81,12 @@ if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   fail('Manca un indirizzo email valido.\nUsa --help per le istruzioni.');
 }
 
-if (!project) {
+// The emulator scripts (package.json: emulators / dev:emulators) always use the
+// fake project demo-neg. Do not follow .firebaserc here: after the template user
+// points it at a real Firebase project, emulator accounts still live under demo-neg.
+if (emulator && !projectGiven) {
+  project = 'demo-neg';
+} else if (!projectGiven) {
   try {
     const rc = JSON.parse(readFileSync(fileURLToPath(new URL('../.firebaserc', import.meta.url)), 'utf8'));
     project = rc?.projects?.default ?? '';
@@ -123,6 +139,7 @@ try {
     const auth = getAuth(app);
     const user = await auth.getUserByEmail(email);
     await auth.setCustomUserClaims(user.uid, revoke ? null : { admin: true });
+    if (revoke) await auth.revokeRefreshTokens(user.uid);
     uid = user.uid;
   }
   console.log(
