@@ -115,7 +115,7 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=000000000000 \
 NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:0000000000000000 npm run build
 ```
 
-Accessibility and layout of the public pages (axe + horizontal overflow at 360/768/1280 px), after a build.
+Accessibility and layout of the public pages and `/admin/login` (axe + clipped content at 360/768/1280 px), after a build.
 The tools are not in `package.json`; install them on demand (Google Chrome is used locally, Chromium in CI):
 
 ```bash
@@ -127,8 +127,10 @@ node scripts/a11y-check.mjs      # exits 1 on any serious/critical violation or 
 `/admin` beyond the login page (it needs data and an account): `lib/structure.test.ts` covers form labels there.
 For the console and the sport pages with data, run the Firebase emulators (`npm run emulators`, then
 `npm run dev:emulators` and `/admin/seed` in the browser — emulator only, see README). With both running,
-`node scripts/smoke-emulators.mjs` creates a fake emulator user, seeds, recomputes standings and checks all
-16 public + admin routes at 360/768/1280 px (axe, overflow, console errors, route content); it writes only to the emulator.
+`node scripts/smoke-emulators.mjs` creates a fake emulator user, seeds, recomputes standings and checks
+16 routes (all public pages + the admin console; login and seed are part of its own flow, plus the sport
+Bracket tab) at 360/768/1280 px (axe, clipped content, console errors, route content). It refuses to seed
+unless the browser is actually talking to the local emulators (127.0.0.1:9099 and 127.0.0.1:8080).
 
 ## How to add a module
 

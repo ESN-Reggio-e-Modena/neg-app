@@ -67,4 +67,5 @@ append-only `auditLog/{id}` (see `lib/firestore/audit.ts`).
   `FeedbackProvider.tsx` (`useConfirm`, `useNotify`); tested in `confirmQueue.test.ts`,
   `modal.helpers.test.ts`; rules enforced by `lib/structure.test.ts`.
 - **Checks on every change**: `.github/workflows/ci.yml` (lint, typecheck, test, build,
-  Functions build, rules on the emulator: `npm run test:rules`).
+  Functions build, rules on the emulator: `npm run test:rules`, accessibility/layout of
+  the built public pages and `/admin/login`: `node scripts/a11y-check.mjs`).
