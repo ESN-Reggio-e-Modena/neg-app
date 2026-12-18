@@ -1,8 +1,8 @@
 # NEG Scoring & Competition Rules
 
 Reference for the scoring and competition structure implemented on the site.
-Aligned with the **NEG Rulebook 2025-12-14** and the choices the OC made for
-this edition.
+Aligned with the **NEG Rulebook** and the configurable choices stored in each
+edition.
 
 The single source of truth in code is [`lib/scoring/`](lib/scoring/) —
 this document mirrors its behaviour. If a discrepancy appears, the code wins
@@ -13,15 +13,15 @@ and this doc should be updated.
 ## 1. Sports & format
 
 Every sport runs the same shape: **group stage → knockout → final + 3rd-place
-playoff**. Internally the `Sport.format` field is the single value
-`'group-knockout'`.
+playoff**.
 
 The sports, the number of groups, their labels, and how many teams advance are
 all **edition data** (`sports/{id}` documents) — nothing here is hard-coded. The
-2026 edition runs **four** sports: futsal, volleyball, basketball (3x3) and
-beach volleyball. Group labels follow each sport's `groups` array — a numbered
-draw (`Group 1…N`) or a lettered one (`Group A…D`); the admin matches form reads
-those labels directly, so any count/labelling works without code changes.
+demo seed includes four sports as an example (futsal, volleyball, street
+basketball 3x3 and beach volleyball). Group labels follow each sport's `groups`
+array — a numbered draw (`Group 1…N`) or a lettered one (`Group A…D`); the admin
+matches form reads those labels directly, so any count/labelling works without
+code changes.
 
 **Advancement to the knockout** is distributed across groups from the sport's
 configured `advancing` size — `perGroup = floor(advancing / groupCount)` with
@@ -58,8 +58,9 @@ should be migrated.
 | Draw   | 1      |
 | Loss   | 0      |
 
-Applied across every sport this edition. Only **finished** matches count;
-live and upcoming matches don't accumulate yet.
+These are the defaults; each sport's `scoring.win` / `scoring.draw` can override
+them in the admin console. Only **finished** matches count; live and upcoming
+matches don't accumulate yet.
 
 ### Tiebreakers (in order)
 
@@ -71,9 +72,9 @@ live and upcoming matches don't accumulate yet.
 Sections that haven't played a finished match yet still appear in the
 standings table with zeros, so the public table is always complete.
 
-> **Futsal note** — the schedule is partial (each team plays 4 of the other
-> 6), so teams have **different totals of `Played`**. The public table shows
-> the `P` column prominently so this is obvious.
+> **Partial schedules** — if a group does not play a full round-robin, teams
+> can have different totals of `Played`. The public table shows the `P` column
+> prominently so this is obvious.
 
 ---
 
@@ -104,22 +105,21 @@ been played) have `placement: undefined` and earn 0 points until decided.
 ### Why we stop at 5th-tied
 
 The rulebook explicitly allows shortening the table "in case the competition
-system does not have enough athletes or rounds." For these sports the
-group stage doesn't run a true repêchage and some schedules are partial,
-so a finer 5th/6th split would be unreliable. We award placement 5 (tied) to
-everyone eliminated in the group stage and leave 6th unfilled.
+system does not have enough athletes or rounds." A finer 5th/6th split would be
+unreliable without extra data, so the engine awards placement 5 (tied) to
+everyone eliminated in the group stage and leaves 6th unfilled.
 
 ### Repêchage
 
-The rulebook mentions repêchage; in this edition that's implemented as the
-**3rd-place playoff** between the two SF losers (the `3rd` match). There is
-no secondary loser-bracket UI.
+Repêchage is implemented as the **3rd-place playoff** between the two SF losers
+(the `3rd` match). There is no secondary loser-bracket UI.
 
 ---
 
 ## 5. NEG points (final placement → overall points)
 
-The fixed table from the rulebook:
+The default table from the rulebook, editable per edition (`edition.pointsTable`;
+defaults in `DEFAULT_POINTS_TABLE`):
 
 | Placement | Points |
 | --------- | ------ |
@@ -139,10 +139,10 @@ total points).
 
 ### NO (National Organisation) handling
 
-The rulebook talks about NOs. **In this edition each ESN section is its own
-NO** — ESN Rome and ESN Italy score independently; they are not aggregated
-by country. The code still routes points through an NO function so the
-rulebook's "best-team-per-NO" rule can be activated later without a rewrite.
+The rulebook talks about NOs. **By default each section is its own NO** —
+sections are not aggregated by country or name, so each scores independently.
+The code still routes points through an NO function so the rulebook's
+"best-team-per-NO" rule can be activated later without a rewrite.
 
 ### Cascade rule (rulebook: "the following NO")
 
@@ -173,7 +173,7 @@ These are admin-discretion / informational, not encoded in the system:
 
 - **Mixed-gender team requirement** (1/3 minimum opposite gender on the field).
 - **ESNer ratio** in teams (max half ESN volunteers).
-- **Athletics / individual disciplines** — not used this edition.
+- **Athletics / individual disciplines** — not modelled by the team-sport engine.
 - **Schedule publication deadlines** (e.g., agenda 7 days before).
 
 ---

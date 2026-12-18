@@ -15,7 +15,7 @@ tournament for ESN sections. One codebase serves:
 
 Everything that changes year-to-year (city, dates, teams, branding) is **data
 in Firestore**, edited from the admin UI — never hard-coded. The demo seed is
-fictional (`demo` edition) so the repository holds no real event dataset.
+fictional (`demo` edition) so the current codebase contains no real event dataset.
 
 Stack: Next.js 16 (App Router, **static export**), React 19 + React Compiler,
 TypeScript, Tailwind v4, Firebase (Firestore realtime reads in the browser,
@@ -28,7 +28,7 @@ app/(public)/        Public routes (home, schedule, sports/[sportId], overall, o
 app/admin/           Admin routes, gated by app/admin/layout.tsx (auth redirect)
 app/admin/seed/seed.ts  Fictional demo dataset seeder (edition id "demo")
 components/public/   Shared public-site components (home sections, schedule cards, Flag, Empty)
-lib/scoring/         PURE scoring engine — no I/O, fully unit-tested
+lib/scoring/         PURE scoring engine — no I/O, unit-tested
 lib/firestore/       All Firestore access; barrel index.ts, private _client.ts
 lib/hooks.ts         useEditionData — edition-scoped Firestore subscription hook
 lib/siteConfig.ts    Single customisation point (site name, organiser, fallbacks, sport page ids)

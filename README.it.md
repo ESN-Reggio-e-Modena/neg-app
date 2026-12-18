@@ -32,6 +32,7 @@ English? Read [README.md](README.md).
    git clone <indirizzo-del-tuo-repository>
    cd <cartella>
    npm install
+   npm ci --prefix functions   # dipendenze delle Cloud Functions (servono per pubblicarle)
    ```
 3. **Provalo in locale con dati finti** (senza un progetto Firebase):
    ```bash
@@ -54,7 +55,8 @@ English? Read [README.md](README.md).
    firebase use --add           # aggiungi l'id del tuo progetto (o usa --project)
    ```
    Crea un progetto Firebase con Firestore, Authentication (Email/Password),
-   Hosting e Cloud Functions attivi. Aggiungi l'app web, incolla la sua
+   Hosting e Cloud Functions attivi. Le Cloud Functions v2 (`nodejs22`)
+   richiedono il piano a consumo **Blaze**. Aggiungi l'app web, incolla la sua
    configurazione SDK in `.env.local` e l'id del progetto in `.firebaserc`
    (`"default": "il-tuo-progetto"`).
 5. **Pubblica regole, Functions e sito**:
@@ -74,9 +76,16 @@ English? Read [README.md](README.md).
      ```
    - Entra su `/admin/login`. Dopo la modifica del claim l'utente deve uscire e
      rientrare, perché il claim viaggia nell'ID token.
+   - **Progetto già esistente?** Concedi il claim a tutti gli organizzatori
+     attuali (e falli uscire e rientrare) **prima** di pubblicare le nuove
+     `firestore.rules`: altrimenti i loro salvataggi dalla console si fermano
+     finché non ricevono il claim.
 7. **Personalizzalo** — vedi [Dove si cambia cosa](#dove-si-cambia-cosa).
 
-> `/admin/seed` legge e scrive solo documenti dell'edizione con id `demo`. Non
+> `/admin/seed` scrive documenti dell'edizione con id `demo` (sezioni e partite
+> con id `demo-*`), ma imposta anche `settings/current` su `demo` e usa gli id
+> fissi degli sport (`sp-futsal`, `sp-volleyball`, `sp-basket`, `sp-beach`):
+> si rifiuta di partire se un'altra edizione possiede uno di quegli sport. Non
 > usarlo su un progetto di produzione con edizioni vere.
 
 ## Cosa serve
@@ -171,8 +180,8 @@ che si svuotano quando li spegni. Servono la Firebase CLI
 1. In un terminale: `npm run emulators`. Lascialo acceso; il pannello è su
    <http://127.0.0.1:4000>.
 2. In un secondo terminale: `npm run dev:emulators`. Apre il sito su
-   <http://localhost:3000> collegato agli emulatori (usa valori finti scritti
-   nello script: non serve `.env.local` e non lo cambia).
+   <http://localhost:3000> collegato agli emulatori (non richiede `.env.local`:
+   i valori finti scritti nello script hanno la precedenza su quelli del file).
 3. Nel pannello → Authentication → «Add user»: crea un utente qualsiasi (per
    esempio `demo@example.org` con una password a tua scelta).
 4. Concedi il ruolo di amministratore all'utente dell'emulatore:
@@ -194,10 +203,11 @@ Per spegnere tutto `Ctrl+C` nei due terminali.
 Non c'è pubblicazione automatica: si pubblica a mano, da chi ha accesso al
 progetto Firebase, con `firebase login`, `firebase use --add`, `npm run build` e
 `firebase deploy --only hosting` (e `--only firestore:rules` / `--only
-functions` per regole e Functions). Per cambiare risultati o partite **non serve
+functions` per regole e Functions; prima installa le dipendenze con
+`npm ci --prefix functions`). Per cambiare risultati o partite **non serve
 ripubblicare**: basta la console. Si ripubblica solo quando cambia il codice.
-Chiedi sempre conferma prima di lanciare `firebase deploy`: aggiorna il sito
-vero. Passi completi nel [README.md](README.md).
+`firebase deploy` aggiorna il sito reale: controlla che il progetto attivo sia
+quello giusto. Passi completi nel [README.md](README.md).
 
 ## Script
 | Comando | Cosa fa |
@@ -219,7 +229,7 @@ vero. Passi completi nel [README.md](README.md).
 | `cd functions && npm test` | Test delle Cloud Functions (Vitest) |
 | `cd functions && npm run serve` | Prova le Functions con l'emulatore |
 | `cd functions && npm run logs` | Legge i log delle Functions pubblicate |
-| `cd functions && npm run deploy` | **Pubblica** le Functions: solo con la conferma di chi gestisce il progetto |
+| `cd functions && npm run deploy` | **Pubblica** le Functions sul progetto attivo: verifica prima l'id del progetto |
 
 Ogni script in `functions/scripts/` e `scripts/grant-admin.mjs` risponde a
 `--help` senza fare altro.
@@ -250,8 +260,9 @@ Da controllare nel codice prima di aprire l'edizione:
   link al regolamento non compare. Ricordati di compilare **Rules PDF URL** in
   `/admin/edition` e di mettere il PDF in `public/rules/`.
 - **Dati di prova.** `/admin/seed` (non compare nel menu) sostituisce i dati
-  dell'edizione con id `demo` con dati di prova e la imposta come corrente: non
-  usarla sul progetto con i dati veri.
+  dell'edizione con id `demo` con dati di prova, la imposta come corrente
+  (`settings/current`) e usa gli id fissi degli sport (`sp-*`, rifiutandosi se
+  appartengono a un'altra edizione): non usarla sul progetto con i dati veri.
 
 ## Test
 | Comando | Cosa controlla |
@@ -295,6 +306,9 @@ computer. Dettagli in [docs/QUALITY.md](docs/QUALITY.md).
   che in file CSS. Funziona, ma rende più difficile cambiare la grafica. I
   blocchi `<style>` interi sono già stati spostati in file `.css`.
 - **Il sito è solo a tema chiaro.**
+- **Dati di prova e sport fissi.** Il seed usa gli id `sp-*` attesi dalle
+  pagine sport: se un'altra edizione possiede uno di quegli sport, il seed si
+  rifiuta di partire. Il seed imposta anche `settings/current` su `demo`.
 - **`npm audit` può segnalare avvisi su dipendenze di sviluppo** (per esempio
   `zod` da `eslint-plugin-react-compiler`): non finiscono nel sito pubblico. Non
   lanciare `npm audit fix --force`.
@@ -336,11 +350,12 @@ controlla: se un test fallisce, il messaggio dice file e riga da correggere
   logo ESN è in intestazione, piè di pagina, accesso e menu della console.
 
 **Licenza e marchio.** La licenza MIT copre il codice. Il nome e i loghi ESN,
-`public/logo/`, `docs/assets/` e i font/illustrazioni inclusi restano di chi li
-possiede e non vengono relicenziati dalla MIT: sostituiscili se usi il template
-fuori da ESN. I file del logo ESN in questo template riportano la dicitura della
-sezione; se serve un logo senza sezione, sostituisci i file ufficiali in
-`public/logo/` e `docs/assets/` mantenendo le proporzioni attese da
+`public/logo/`, `docs/assets/`, Kelson Sans e le illustrazioni degli sport
+restano di chi li possiede e non vengono relicenziati dalla MIT; Lato è sotto
+SIL Open Font License (vedi [NOTICE.md](NOTICE.md)). Sostituiscili se usi il
+template fuori da ESN. I file del logo ESN in questo template riportano la
+dicitura della sezione; se serve un logo senza sezione, sostituisci i file
+ufficiali in `public/logo/` e `docs/assets/` mantenendo le proporzioni attese da
 `components/EsnLogo.tsx` (`npm test` dice se non tornano).
 
 **Non allineato** (richiede un lavoro di grafica a parte):

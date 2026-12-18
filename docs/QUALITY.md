@@ -42,7 +42,11 @@ they need an authenticated session and data.
   hard-coded anywhere (including the demo seed).
 - `tests/rules/firestore.rules.test.ts` — emulator suite (run by
   `npm run test:rules`, not `npm test`) checks success/failure for anonymous,
-  signed-in-without-claim and admin-claimed users.
+  signed-in-without-claim and admin-claimed users across every public collection
+  plus audit-log read/create/immutability.
+- `lib/grantAdmin.test.ts` — CLI argument validation for `scripts/grant-admin.mjs`
+  (`--help`, missing flag values, emulator default); real/emulator grant paths
+  are verified manually against the emulator.
 
 ## CI workflow
 
@@ -69,7 +73,8 @@ with read-only permissions and no secrets:
   `/admin/*` manually.
 - `npm run test:rules` needs Java 21 and the Firebase CLI. On macOS with
   Homebrew Java: `export JAVA_HOME=$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home; export PATH="$JAVA_HOME/bin:$PATH"`.
-- The demo seed (`/admin/seed`) is for local/emulator use only and writes to
-  edition id `demo`.
+- The demo seed (`/admin/seed`) is for local/emulator use only: it writes to
+  edition id `demo`, sets `settings/current` to it and uses the fixed `sp-*`
+  sport ids (refusing if another edition owns one of those sports).
 - Dependencies may report development-only audit warnings from tooling; do not
   run `npm audit fix --force`.

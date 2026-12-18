@@ -14,8 +14,9 @@ the architecture rules: follow them.
 
 - `app/(public)/`, `components/public/`, `components/Navbar.tsx`,
   `components/Footer.tsx`: public site (UI copy in English).
-- `app/admin/`: console. Each page has `page.tsx`, `_hooks/` and
-  `<page>.helpers.ts`. `app/admin/seed/` is a fictional demo dataset (`demo`).
+- `app/admin/`: console. Each route has `page.tsx`; larger routes add `_hooks/`
+  and `<page>.helpers.ts`, while small routes (login, audit, seed) keep logic
+  beside `page.tsx`. `app/admin/seed/` is a fictional demo dataset (`demo`).
 - `lib/scoring/`: pure scoring engine, source of truth; `functions/src/_shared/`
   is a generated copy plus `types/index.ts` → `_shared/domain.ts` (do not edit).
 - `lib/siteConfig.ts`: single customisation point (site name, organiser,
@@ -31,7 +32,7 @@ the architecture rules: follow them.
   `lib/sportTheme.ts` holds sport colours.
 - `functions/`: Cloud Function (standings recompute + knockout assignment) in
   `src/recompute.ts` and `src/index.ts`, tests in `functions/test/`, plus
-  `scripts/sync-shared.mjs` (answers `--help`).
+  `functions/scripts/sync-shared.mjs` (answers `--help`).
 - `firestore.rules`: security rules (public read, writes require the `admin`
   custom claim). `scripts/grant-admin.mjs` grants/revokes the claim.
   `firebase.json` and `.firebaserc`: project and deployment (`demo-neg` is the
@@ -90,12 +91,15 @@ the architecture rules: follow them.
   not the test.
 - Sport page ids are listed in `SITE.sportPageIds` (`lib/siteConfig.ts`): a new
   sport has no public page until its id is added and the site rebuilt.
-- `/admin/seed` replaces data under edition id `demo` with demo data: never run
-  it or suggest it on a real production project.
+- `/admin/seed` replaces data under edition id `demo` with demo data, sets
+  `settings/current` to `demo` and uses fixed `sp-*` sport ids (refusing if
+  another edition owns them): never run it or suggest it on a real production
+  project.
 - No LLM in this project: do not add one.
 - Keep docs in English (with the Italian `README.it.md` kept in sync when
-  user-facing setup changes); UI copy and code comments in English; use clear
-  commit messages.
+  user-facing setup changes). UI copy, code comments and new commits in
+  English; existing tooling scripts, CI labels and test comments may remain
+  Italian. Use clear commit messages.
 
 ## How to explain changes
 

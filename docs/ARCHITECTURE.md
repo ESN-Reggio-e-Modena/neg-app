@@ -113,7 +113,9 @@ seeds SF/F/3rd as results come in.
 - **Data, not code, per edition.** City, dates, venues, organisers, partners,
   rules PDF, points table — all live in `editions/{id}`; components fall back
   to sensible defaults when fields are absent. The demo seed (`/admin/seed`)
-  is fictional and scoped to edition id `demo`.
+  is fictional and scoped to edition id `demo` (prefixed section/match ids);
+  seeding also sets `settings/current` to `demo` and uses the fixed `sp-*`
+  sport ids, refusing if another edition owns one of those sports.
 - **Engine duplication is deliberate.** `lib/scoring` (and `types/index.ts`) must build
   without the functions toolchain and vice versa; the sync script copies them into
   `functions/src/_shared/` (generated, git-ignored). Tests run against the client copy.
@@ -125,7 +127,8 @@ seeds SF/F/3rd as results come in.
   fallbacks and the sport page ids; `.firebaserc` defaults to the placeholder
   project `demo-neg`. Branding assets are ESN-owned and the MIT licence does not
   cover them (see README).
-- **Placeholder sentinels.** `'TBD'` and `'BYE'` are written by the seed and
-  knockout flow; `slot-*` may appear in pre-draw/imported datasets. The
-  engine's `isRealTeam()` treats all three as "not a team", while individual
-  views check the specific sentinel their layout cares about.
+- **Placeholder sentinels.** The seed and knockout flow write `'TBD'`; `'BYE'`
+  and `slot-*` may appear in imported or hand-edited matches (applying a draw
+  replaces `slot-*` keys). The engine's `isRealTeam()` treats all three as "not
+  a team", while individual views check the specific sentinel their layout
+  cares about.

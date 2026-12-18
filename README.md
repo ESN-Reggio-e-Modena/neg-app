@@ -31,6 +31,7 @@ Italiano? Leggi [README.it.md](README.it.md).
    git clone <your-repo-url>
    cd <your-repo>
    npm install
+   npm ci --prefix functions   # Cloud Functions dependencies (needed to deploy Functions)
    ```
 3. **Try it locally with fake data** (no Firebase project needed):
    ```bash
@@ -52,8 +53,9 @@ Italiano? Leggi [README.it.md](README.it.md).
    firebase use --add           # add your project id (or pass --project to commands)
    ```
    Create a Firebase project with Firestore, Authentication (Email/Password),
-   Hosting and Cloud Functions enabled. Enable the web app, then paste its SDK
-   config into `.env.local` and its project id into `.firebaserc`
+   Hosting and Cloud Functions enabled. Cloud Functions v2 (`nodejs22`) requires
+   the **Blaze** billing plan. Enable the web app, then paste its SDK config
+   into `.env.local` and its project id into `.firebaserc`
    (`"default": "your-project-id"`).
 5. **Publish rules, functions and site**:
    ```bash
@@ -72,10 +74,16 @@ Italiano? Leggi [README.it.md](README.it.md).
      ```
    - Sign in at `/admin/login`. The user must sign out and back in after the
      claim is granted because the claim lives in the ID token.
+   - **Upgrading an existing project?** Grant the claim to every existing
+     organiser (and have them sign out and back in) **before** deploying the
+     new `firestore.rules`; otherwise their console writes stop until granted.
 7. **Make it yours** — see [What to customise](#what-to-customise).
 
-> `/admin/seed` only reads and writes documents scoped to the edition id
-> `demo`. Never run it against a production project that has real editions.
+> `/admin/seed` writes demo-scoped documents under edition id `demo` (sections
+> and matches use `demo-*` ids), but it also sets `settings/current` to `demo`
+> and uses the fixed sport ids (`sp-futsal`, `sp-volleyball`, `sp-basket`,
+> `sp-beach`); it refuses to run if another edition owns one of those sports.
+> Never run it against a production project that has real editions.
 
 ---
 
@@ -116,9 +124,10 @@ npm run emulators      # terminal 1 — Auth + Firestore emulators, UI at :4000
 npm run dev:emulators  # terminal 2 — site at http://localhost:3000 with fake config
 ```
 
-`dev:emulators` uses the fake Firebase values from `package.json` and does not
-read or change `.env.local`. The published site and `npm run build` never use
-the emulators; only `dev:emulators` does.
+`dev:emulators` sets fake Firebase values inline and does not require
+`.env.local` (those inline values take precedence over anything in it). The
+published site and `npm run build` never use the emulators; only `dev:emulators`
+does.
 
 Optional end-to-end check with the emulators and `dev:emulators` running:
 
@@ -171,9 +180,9 @@ Every script under `functions/scripts/` and `scripts/grant-admin.mjs` answers
 | Area | Where | Notes |
 |---|---|---|
 | Public routes | `app/(public)/`, `components/public/` | Static export (`output: 'export'`), data read in the browser from Firestore |
-| Admin console | `app/admin/` | `page.tsx` + `_hooks/` + `<route>.helpers.ts` per route; auth gate in `app/admin/layout.tsx` |
+| Admin console | `app/admin/` | `page.tsx` per route with `_hooks/` and `<route>.helpers.ts` on larger routes (login, audit and seed keep logic beside `page.tsx`); auth gate in `app/admin/layout.tsx` |
 | Shared UI building blocks | `app/admin/_components/` (`Modal`, `FeedbackProvider`), `components/public/Empty.tsx`, `lib/useEscapeKey.ts` | No `confirm()`/`alert()`, dialogs use `Modal`, no `<style>` blocks in components |
-| Scoring engine | `lib/scoring/` | Pure, no I/O or React, fully unit-tested; source of truth |
+| Scoring engine | `lib/scoring/` | Pure, no I/O or React, unit-tested; source of truth |
 | Firestore access | `lib/firestore/` | One module per collection behind the barrel `index.ts` |
 | Realtime hooks | `lib/hooks.ts` (`useEditionData`), `lib/edition.tsx`, `lib/auth.tsx` | Edition context is keyed on `settings/current` |
 | Current edition & site config | `lib/edition.tsx`, `lib/siteConfig.ts` | Yearly content lives in the edition document, not components |
@@ -320,11 +329,12 @@ The UI follows the ESN design system for the measurable parts, enforced by
   `public/logo/` and `docs/assets/`.
 
 **Licence note:** the MIT licence covers the code. The ESN name, ESN logos,
-`public/logo/`, `docs/assets/`, and bundled fonts/illustrations remain the
-property of their respective owners and are not relicensed by MIT. Replace
-them if you use this template outside ESN. The ESN logo files in this template
-carry the section wording; swap in official assets for your own section if
-needed and keep the proportions expected by `components/EsnLogo.tsx`.
+`public/logo/`, `docs/assets/`, Kelson Sans and the bundled sport illustrations
+remain the property of their respective owners and are not relicensed by MIT;
+Lato is under the SIL Open Font License (see [NOTICE.md](NOTICE.md)). Replace
+these assets if you use this template outside ESN. The ESN logo files in this
+template carry the section wording; swap in official assets for your own section
+if needed and keep the proportions expected by `components/EsnLogo.tsx`.
 
 ---
 
@@ -336,12 +346,13 @@ needed and keep the proportions expected by `components/EsnLogo.tsx`.
   `<style>` blocks have been moved to `.css` files, but moving the rest is
   cleanup work, not required to run the template.
 - The admin console beyond `/admin/login` needs a database and login, so CI
-  covers it through the emulator smoke script; open `/admin/*` after console
-  changes and check it by hand.
+  cannot cover it; run `node scripts/smoke-emulators.mjs` locally or open
+  `/admin/*` and check by hand after console changes.
 - `npm run test:rules` needs Java 21 and the Firebase CLI. On macOS with
   Homebrew Java: `export JAVA_HOME=$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home; export PATH="$JAVA_HOME/bin:$PATH"`.
 - The demo seed (`/admin/seed`) is for local/emulator use only; it writes to
-  edition id `demo`.
+  edition id `demo`, sets `settings/current` to it and uses the fixed `sp-*`
+  sport ids (refusing if another edition owns one of them).
 - Dependencies may report development-only audit warnings from tooling such as
   `eslint-plugin-react-compiler`; do not run `npm audit fix --force`.
 
@@ -356,6 +367,7 @@ needed and keep the proportions expected by `components/EsnLogo.tsx`.
 - [RULES.md](RULES.md) — tournament scoring rules
 - [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) — conventions for AI coding agents
 - [CONTRIBUTING.md](CONTRIBUTING.md) / [SECURITY.md](SECURITY.md) — contributing and reporting
+- [NOTICE.md](NOTICE.md) — third-party brand assets, fonts and licenses
 
 ---
 
