@@ -20,7 +20,7 @@ Scopo
   caricati: axe-core (WCAG 2.0/2.1 A e AA), contenuto oltre i bordi, errori in console e
   ricalcolo classifiche. Prima di scrivere verifica che il sito stia davvero usando gli
   emulatori (richieste verso 127.0.0.1:9099 e 127.0.0.1:8080): altrimenti si ferma senza
-  toccare nulla. Scrive SOLO nell'emulatore (edizione demo 2026).
+  toccare nulla. Scrive SOLO nell'emulatore (edizione demo "demo").
 
 Uso
   In un terminale: npm run emulators
@@ -88,12 +88,32 @@ async function authCall(path, body) {
     throw new Error('emulatore Auth non raggiungibile su 127.0.0.1:9099: avvia `npm run emulators`');
   }
   const json = await res.json().catch(() => ({}));
-  return { ok: res.ok, message: json?.error?.message };
+  return { ok: res.ok, message: json?.error?.message, json };
+}
+
+// The Firestore rules require the `admin` custom claim for writes. The Auth
+// emulator accepts admin operations with the `Authorization: Bearer owner` header.
+async function grantAdminClaim(uid) {
+  let res;
+  try {
+    res = await fetch(`${AUTH_EMULATOR}/identitytoolkit.googleapis.com/v1/projects/demo-neg/accounts:update`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+      body: JSON.stringify({ localId: uid, customAttributes: JSON.stringify({ admin: true }) }),
+    });
+  } catch {
+    throw new Error('emulatore Auth non raggiungibile su 127.0.0.1:9099: avvia `npm run emulators`');
+  }
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`emulatore Auth, ruolo admin: ${json?.error?.message ?? res.status}`);
 }
 
 async function ensureEmulatorUser() {
   const signUp = await authCall('signUp', { email: EMAIL, password: PASSWORD, returnSecureToken: true });
-  if (signUp.ok) return;
+  if (signUp.ok) {
+    await grantAdminClaim(signUp.json?.localId);
+    return;
+  }
   if (signUp.message !== 'EMAIL_EXISTS') {
     throw new Error(`emulatore Auth, creazione utente: ${signUp.message ?? 'errore sconosciuto'}`);
   }
@@ -101,6 +121,7 @@ async function ensureEmulatorUser() {
   if (!signIn.ok) {
     throw new Error('utente di prova già presente nell\'emulatore con un\'altra password: riavvia gli emulatori');
   }
+  await grantAdminClaim(signIn.json?.localId);
 }
 
 let problems = 0;
@@ -188,10 +209,10 @@ try {
       if (overflow) fail(`${path} @${width} overflow: ${wide.join(', ')}`);
       for (const e of tabErrors.slice(0, 3)) fail(`${path} @${width} ${e}`);
       if (width === 1280) {
-        if (path === '/' && !text.includes('Cesenatico')) fail('/ non mostra la città del seed');
+        if (path === '/' && !text.includes('Exampleville')) fail('/ non mostra la città del seed');
         if (path === '/schedule' && !text.includes('Futsal 5v5')) fail('/schedule senza dati del seed');
         if (path === '/overall' && (text.includes('No standings yet') || !text.includes('Points'))) fail('/overall senza classifiche del seed');
-        if (path === '/organizers' && !text.includes('ESN Italy')) fail('/organizers senza organizzatori del seed');
+        if (path === '/organizers' && !text.includes('NEG Demo Organisers')) fail('/organizers senza organizzatori del seed');
         if (SPORT_NAMES[path] && !text.includes(SPORT_NAMES[path])) fail(`${path} non mostra ${SPORT_NAMES[path]}`);
         if (path === '/admin/audit' && !/seed/i.test(text)) fail('/admin/audit senza la voce di seed');
       }

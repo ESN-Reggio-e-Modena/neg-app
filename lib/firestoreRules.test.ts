@@ -43,7 +43,9 @@ function problemi(regole: string): string[] {
     }
   }
   if (!/allow\s+read\s*:\s*if\s+isAdmin\(\)\s*;/.test(audit)) out.push('auditLog: la lettura non è riservata a isAdmin()');
-  if (!/function\s+isAdmin\(\)\s*\{\s*return\s+request\.auth\s*!=\s*null\s*;/.test(regole)) out.push('isAdmin() non richiede più l\'accesso');
+  if (!/function\s+isAdmin\(\)\s*\{\s*return\s+request\.auth\s*!=\s*null\s*&&\s*request\.auth\.token\.admin\s*==\s*true\s*;/.test(regole)) {
+    out.push('isAdmin() non richiede più il custom claim admin');
+  }
   return out;
 }
 
@@ -85,7 +87,10 @@ describe('firestore.rules', () => {
     expect(problemi(senzaLettura)).toContain('editions: la lettura pubblica è sparita');
   });
 
-  it('isAdmin() richiede l\'accesso', () => {
-    expect(problemi(manomessa('return request.auth != null;', 'return true;'))).toContain('isAdmin() non richiede più l\'accesso');
+  it('isAdmin() richiede l\'accesso e il custom claim admin', () => {
+    expect(problemi(manomessa('return request.auth != null && request.auth.token.admin == true;', 'return request.auth != null;')))
+      .toContain('isAdmin() non richiede più il custom claim admin');
+    expect(problemi(manomessa('return request.auth != null && request.auth.token.admin == true;', 'return true;')))
+      .toContain('isAdmin() non richiede più il custom claim admin');
   });
 });

@@ -4,15 +4,17 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ── Helper: is the requester a signed-in admin? ───────────────────────────
-    // Single-org tool: any authenticated organiser may write the shared dataset.
-    // This "sign-in == authorization" model is a REVIEWED & ACCEPTED design choice
-    // for the current single-role setup (static scanners flag it as "permissive").
-    // HARDENING before a public launch — gate on a custom claim instead:
-    //   return request.auth != null && request.auth.token.admin == true;
-    // provision it per account via admin.auth().setCustomUserClaims(uid, {admin: true}),
-    // and/or disable public sign-up in the Firebase console (Authentication → Settings).
+    // Writes require an `admin` custom claim on the Firebase Auth account. Being
+    // merely signed in is not enough.
+    //
+    // Grant it to an organiser with the included script (uses Application Default
+    // Credentials, never a committed key):
+    //   npm run admin:grant -- organiser@example.org --project <firebase-project-id>
+    // The claim lives in the ID token, so the organiser must sign out and back in
+    // after it is granted. You can also disable public sign-up in the Firebase
+    // console (Authentication → Settings) — only accounts with the claim can write.
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null && request.auth.token.admin == true;
     }
 
     // ── Editions ─────────────────────────────────────────────────────────────
